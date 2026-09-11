@@ -1,4 +1,5 @@
 import { apiRequest } from "./apiClient";
+import { resolveMediaUrl } from "./uploads.service";
 import type { Notification, NotificationCategory } from "../types/notifications";
 
 type BackendNotificationCategory = "work" | "attendance" | "survey" | "system";
@@ -12,6 +13,8 @@ type BackendNotification = {
   read: boolean;
   createdAt: string;
   imageUrl: string | null;
+  sourceType?: string | null;
+  sourceId?: string | null;
 };
 
 const CATEGORY_TO_FRONTEND: Record<BackendNotificationCategory, NotificationCategory> = {
@@ -29,8 +32,14 @@ function mapNotification(raw: BackendNotification): Notification {
     category: CATEGORY_TO_FRONTEND[raw.category] ?? "System",
     createdAt: raw.createdAt,
     read: raw.read,
-    imageUrl: raw.imageUrl ?? undefined,
+    // The backend stores whatever URL was submitted at upload time, which
+    // may be a relative "/uploads/..." path - resolve it against the API
+    // origin here (once, shared) rather than duplicating this in every
+    // notification UI that renders imageUrl.
+    imageUrl: resolveMediaUrl(raw.imageUrl ?? undefined),
     route: raw.route ?? undefined,
+    sourceType: raw.sourceType ?? undefined,
+    sourceId: raw.sourceId ?? undefined,
   };
 }
 

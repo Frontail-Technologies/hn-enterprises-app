@@ -10,6 +10,7 @@ import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import type { CustomerOption } from '@/services/customers.service';
+import { formatCustomerDisplay } from '@/utils/customerOption';
 
 const EM_DASH = '—';
 
@@ -49,7 +50,7 @@ export function CustomerPicker({
           <View style={styles.triggerCopy}>
             <Text style={[styles.label, { color: colors.muted }]}>Customer (optional)</Text>
             <Text style={[styles.value, { color: value ? colors.text : colors.muted }]} numberOfLines={1}>
-              {value?.name ?? 'Select customer'}
+              {value ? formatCustomerDisplay(value) : 'Select customer'}
             </Text>
           </View>
           <ChevronDown size={17} color={colors.muted} />
@@ -61,7 +62,7 @@ export function CustomerPicker({
         ) : null}
       </Pressable>
 
-      <Sheet visible={open} onClose={() => onOpenChange(false)} title="Select Customer">
+      <Sheet visible={open} onClose={() => onOpenChange(false)} title="Select Customer" snapPoints={['85%']}>
         <View style={styles.sheetBody}>
           <Input
             autoFocus
@@ -81,8 +82,9 @@ export function CustomerPicker({
             <ErrorState title="Couldn't load customers" description="Check your connection and try again." onRetry={onRetry} />
           ) : options.length === 0 ? (
             <EmptyState
-              title={search.trim() ? 'No matching customers' : 'No customers available'}
-              description={search.trim() ? 'Try a different search.' : undefined}
+              compact
+              title={search.trim() ? 'No customers found' : 'No customers available'}
+              description={search.trim() ? 'Try a different name or BR/TR number.' : undefined}
             />
           ) : (
             <View style={styles.options}>
@@ -103,10 +105,10 @@ export function CustomerPicker({
                   >
                     <View style={styles.optionCopy}>
                       <Text style={[styles.optionName, { color: active ? colors.primary : colors.text }]} numberOfLines={1}>
-                        {option.name}
+                        {option.name?.trim() || (option.trBpNo ? `BR/TR: ${option.trBpNo}` : 'Unnamed Customer')}
                       </Text>
                       <Text style={[styles.optionMeta, { color: colors.muted }]} numberOfLines={1}>
-                        {option.trBpNo || EM_DASH}
+                        {option.name?.trim() && option.trBpNo ? option.trBpNo : EM_DASH}
                       </Text>
                       <Text style={[styles.optionMeta, { color: colors.muted }]} numberOfLines={1}>
                         {option.address || EM_DASH}

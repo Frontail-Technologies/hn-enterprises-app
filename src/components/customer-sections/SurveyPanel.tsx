@@ -12,6 +12,7 @@ import { DateField } from '@/components/ui/DateField';
 import { Input } from '@/components/ui/Input';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
+import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useToast } from '@/context/ToastContext';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
@@ -34,6 +35,7 @@ function splitGpsLocation(gpsLocation: string) {
 export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promise<void>) {
   const { colors } = useTheme();
   const { showToast } = useToast();
+  const { user } = useAuth();
   const updateSurveyMutation = useUpdateSurveyMutation(customer.id);
   const { captureLocation, loading } = useCurrentLocation();
   const survey = customer.survey ?? {
@@ -89,7 +91,10 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
       const updated = await updateSurveyMutation.mutateAsync( {
         ...survey,
         ...values,
-        assignedSurveyor: customer.customerConnection.supervisorName,
+        // Customers no longer have a fixed supervisor (R1) - the surveyor is
+        // whoever actually performs/submits the survey, not a customer-level
+        // ownership field.
+        assignedSurveyor: survey.assignedSurveyor || user?.name || "",
         gpsLocation: `${values.latitude}, ${values.longitude}`,
         evidence,
       });
@@ -129,7 +134,7 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Survey Details</Text>
         <Input label="Survey ID" value={survey.surveyId} editable={false} />
         <DateField label="Survey Date" required={required.includes('surveyDate')} error={errors.surveyDate} value={values.surveyDate} onChangeText={(value) => setField('surveyDate', value)} />
-        <Input label="Assigned Surveyor" value={customer.customerConnection.supervisorName} editable={false} />
+        <Input label="Assigned Surveyor" value={survey.assignedSurveyor || user?.name || ""} editable={false} />
         <View style={styles.coordsRow}>
           <View style={styles.coordInput}>
             <Input

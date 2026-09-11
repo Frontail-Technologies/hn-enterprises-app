@@ -9,10 +9,12 @@ import {
 } from "react";
 import {
   BackHandler,
+  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
   Text,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import {
@@ -232,7 +234,15 @@ export function Sheet({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {children}
+        {/*
+         * Tap-outside-to-dismiss within the sheet: a blank-area tap closes
+         * the keyboard (not the sheet - only the backdrop does that), while
+         * keyboardShouldPersistTaps="handled" above still lets a real
+         * Button/option row fire on the first tap.
+         */}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <View>{children}</View>
+        </TouchableWithoutFeedback>
       </BottomSheetScrollView>
     </BottomSheetModal>
   );

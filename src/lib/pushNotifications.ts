@@ -107,3 +107,22 @@ export function resolveNotificationHref(data: PushData | undefined): Href {
   }
   return hrefFromType(data?.type, data?.entityId) ?? '/notifications';
 }
+
+/**
+ * One notification -> app route resolver, shared by both surfaces: a push
+ * notification's payload (via resolveNotificationHref above) and an
+ * in-app notification row tap (via this adapter). Both carry the same
+ * semantic fields (route / sourceType-as-type / sourceId-as-entityId), so
+ * there is deliberately no separate routing map for in-app taps.
+ */
+export function resolveNotificationRoute(notification: {
+  route?: PushRoutePayload;
+  sourceType?: string;
+  sourceId?: string;
+}): Href {
+  return resolveNotificationHref({
+    route: notification.route,
+    type: notification.sourceType,
+    entityId: notification.sourceId,
+  });
+}

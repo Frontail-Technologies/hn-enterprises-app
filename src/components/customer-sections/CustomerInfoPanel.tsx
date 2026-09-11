@@ -16,7 +16,6 @@ export function useCustomerInfoPanel(customer: CustomerRecord) {
         { label: 'Address', value: connection.fullAddress },
         { label: 'Connection Type', value: connection.connectionType },
         { label: 'Assigned Plumber', value: connection.plumberName },
-        { label: 'Assigned Supervisor', value: connection.supervisorName },
       ]}
     />
   );

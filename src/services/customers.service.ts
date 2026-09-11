@@ -121,8 +121,6 @@ type BackendCustomer = {
   houseType: string | null;
   scheme: string | null;
   plumberName: string | null;
-  supervisorName: string | null;
-  supervisorId: string | null;
   giReportNumber: string | null;
   gcReportNumber: string | null;
   conversionReportNumber: string | null;
@@ -180,6 +178,8 @@ type BackendCustomerNote = {
   note: string;
   createdAt: string;
   author: { id: string; name: string } | null;
+  /** Immutable snapshot - falls back to this when the author has been hard-deleted (author above is then null). */
+  authorName: string | null;
 };
 
 function mapNote(raw: BackendCustomerNote): CustomerNote {
@@ -187,7 +187,7 @@ function mapNote(raw: BackendCustomerNote): CustomerNote {
     id: raw.id,
     note: raw.note,
     createdAt: raw.createdAt,
-    authorName: raw.author?.name ?? "Unknown",
+    authorName: raw.author?.name ?? raw.authorName ?? "Unknown",
   };
 }
 
@@ -276,8 +276,6 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     fullAddress: raw.fullAddress ?? "",
     scheme: raw.scheme ?? "",
     plumberName: raw.plumberName ?? "",
-    supervisorName: raw.supervisorName ?? "",
-    supervisorId: raw.supervisorId ?? null,
     jobCardDone: String((raw.billingCompletion as Record<string, unknown> | null)?.jobCardDone ?? ""),
     connectionType: (raw.connectionType as CustomerConnectionDetails["connectionType"]) || "Domestic",
     houseType: raw.houseType ?? "",

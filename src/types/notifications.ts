@@ -12,6 +12,10 @@ export type Notification = {
     pathname: string;
     params?: Record<string, string>;
   };
+  /** Same semantics as a push notification's data.type/data.entityId - lets
+   * in-app taps resolve through the exact same route resolver as push taps. */
+  sourceType?: string;
+  sourceId?: string;
 };
 
 export type NotificationDateFilter = "All" | "Today" | "Last 7 Days";

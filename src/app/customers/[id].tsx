@@ -96,6 +96,7 @@ function SectionPage({
         contentContainerStyle={styles.pageContent}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <RevealGroup>{children}</RevealGroup>
       </ScrollView>
@@ -460,7 +461,13 @@ function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
     addActionBreadcrumb("customer", "detail_opened");
   }, []);
 
-  const canEdit = user?.role !== "supervisor" || connection.supervisorId === user?.id;
+  /**
+   * Customers are not owned by a fixed supervisor (R1/R2) - normal
+   * role-based access applies, matching the backend's canModifyCustomer:
+   * any supervisor/admin/super_admin can edit, viewers cannot. "Who changed
+   * what" is tracked via Recent Activity, not a restrictive owner field.
+   */
+  const canEdit = user?.role === "super_admin" || user?.role === "admin" || user?.role === "supervisor";
 
   const customFieldGroupTabs = useCustomFieldsPanel(customer, onRefetch);
 
@@ -532,7 +539,7 @@ function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
         <View style={[styles.readOnlyBanner, { backgroundColor: colors.softOrange }]}>
           <Info size={16} color={colors.primary} />
           <Text style={[typography.label, styles.readOnlyText, { color: colors.text }]}>
-            You&apos;re not the assigned supervisor for this customer - changes are view only.
+            You don&apos;t have permission to edit this customer - changes are view only.
           </Text>
         </View>
       ) : null}

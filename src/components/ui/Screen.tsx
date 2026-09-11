@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   LayoutChangeEvent,
   Platform,
@@ -16,6 +17,7 @@ import {
   ScrollView,
   StyleProp,
   StyleSheet,
+  TouchableWithoutFeedback,
   View,
   ViewStyle,
 } from "react-native";
@@ -142,33 +144,52 @@ export function Screen({
         {headerChild ? <View>{headerChild}</View> : null}
         <ScrollIntoViewProvider value={scrollIntoView}>
           {scroll ? (
-            <ScrollView
-              ref={scrollViewRef}
-              style={styles.flex}
-              contentContainerStyle={[
-                styles.growContent,
-                { paddingHorizontal: horizontalInset },
-                shouldStickFirstChild && styles.headerGap,
-                contentStyle,
-                bottomPadding > 0 && { paddingBottom: bottomPadding },
-              ]}
-              refreshControl={
-                canRefresh ? (
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={handleRefresh}
-                    tintColor={colors.primaryDark}
-                    colors={[colors.primaryDark]}
-                    progressBackgroundColor={colors.card}
-                  />
-                ) : undefined
-              }
-              showsVerticalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-            >
-              {revealedChildren}
-            </ScrollView>
+            // Tap-outside-to-dismiss (canonical RN pattern): wrapping the
+            // whole ScrollView means a tap anywhere in the visible scroll
+            // area (including empty space below short content) that isn't
+            // claimed by a touchable child closes the keyboard. A tap on a
+            // real Button/Input is claimed by that child first -
+            // keyboardShouldPersistTaps="handled" below lets it fire
+            // immediately, with no swallowed first tap.
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+              <ScrollView
+                ref={scrollViewRef}
+                style={styles.flex}
+                contentContainerStyle={[
+                  styles.growContent,
+                  { paddingHorizontal: horizontalInset },
+                  shouldStickFirstChild && styles.headerGap,
+                  contentStyle,
+                  bottomPadding > 0 && { paddingBottom: bottomPadding },
+                ]}
+                refreshControl={
+                  canRefresh ? (
+                    <RefreshControl
+                      refreshing={refreshing}
+                      onRefresh={handleRefresh}
+                      tintColor={colors.primaryDark}
+                      colors={[colors.primaryDark]}
+                      progressBackgroundColor={colors.card}
+                    />
+                  ) : undefined
+                }
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+              >
+                {revealedChildren}
+              </ScrollView>
+            </TouchableWithoutFeedback>
           ) : (
+            // No TouchableWithoutFeedback here (unlike the `scroll` branch
+            // above): this View is a bare passthrough for content that
+            // manages its own gestures/scrolling (e.g. the Customer
+            // workspace's PagerView + per-page ScrollView). Unlike
+            // ScrollView, a third-party native view like PagerView does not
+            // participate in RN's JS responder system, so any ancestor that
+            // claims the responder (as Touchable* does on touch-start)
+            // starves its native pan/scroll recognizers of touches - this
+            // silently broke both pager swipe and nested-page scrolling.
             <View
               style={[
                 styles.flex,

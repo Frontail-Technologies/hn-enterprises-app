@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppHeader } from "@/components/shared/AppHeader";
+import { StatGrid, useStatGridColumns } from "@/components/shared/StatGrid";
 import { StatSummaryCard } from "@/components/shared/StatSummaryCard";
 import { StatsGridSkeleton } from "@/components/shared/StatsGridSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -12,13 +13,11 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Screen } from "@/components/ui/Screen";
 import { spacing } from "@/constants/spacing";
 import { statIcons } from "@/constants/statIcons";
-import { useResponsive } from "@/hooks/useResponsive";
 import { queryKeys, useSupervisorStatsQuery } from "@/queries";
 
 export default function AllStatsScreen() {
   const { data: stats = [], isLoading, isError, refetch } = useSupervisorStatsQuery();
-  const { isTablet, isLargeTablet } = useResponsive();
-  const statCardWidth = isLargeTablet ? "15.3%" : isTablet ? "23.6%" : "31.6%";
+  const columns = useStatGridColumns();
   const queryClient = useQueryClient();
   const onRefresh = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.stats.summary });
@@ -42,16 +41,12 @@ export default function AllStatsScreen() {
           <EmptyState fill title="No stats available" />
         </View>
       ) : (
-        <View style={styles.grid}>
-          {stats.map((stat) => (
-            <StatSummaryCard
-              key={stat.id}
-              {...stat}
-              icon={statIcons[stat.id] ?? ClipboardCheck}
-              widthPercent={statCardWidth}
-            />
-          ))}
-        </View>
+        <StatGrid
+          items={stats}
+          columns={columns}
+          keyExtractor={(stat) => stat.id}
+          renderItem={(stat) => <StatSummaryCard {...stat} icon={statIcons[stat.id] ?? ClipboardCheck} />}
+        />
       )}
     </Screen>
   );
@@ -78,10 +73,5 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: "center",
     justifyContent: "center",
-  },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
   },
 });

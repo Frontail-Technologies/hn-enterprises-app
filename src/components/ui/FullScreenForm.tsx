@@ -1,5 +1,14 @@
 import { ReactNode, forwardRef, useImperativeHandle, useRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 
@@ -48,16 +57,24 @@ export const FullScreenForm = forwardRef<FullScreenFormHandle, FullScreenFormPro
         }
       />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          ref={scrollRef}
-          style={styles.flex}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={[styles.inner, constraint]}>{children}</View>
-        </ScrollView>
+        {/*
+         * Tap-outside-to-dismiss (canonical RN pattern): wrapping the whole
+         * ScrollView means any tap not claimed by a real Input/Button
+         * closes the keyboard, while keyboardShouldPersistTaps="handled"
+         * still lets a Button fire on the first tap without swallowing it.
+         */}
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+          <ScrollView
+            ref={scrollRef}
+            style={styles.flex}
+            contentContainerStyle={styles.scrollContent}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={[styles.inner, constraint]}>{children}</View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
         {footer ? (
           <View style={styles.footerHost}>
             <View style={[styles.footerConstraint, constraint]}>{footer}</View>

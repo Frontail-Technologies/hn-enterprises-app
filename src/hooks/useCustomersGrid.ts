@@ -40,7 +40,6 @@ export function useCustomersGrid() {
         mobileNo: customer.customerConnection.mobileNo,
         projectName: customer.projectName,
         siteArea: customer.siteArea,
-        supervisorName: customer.customerConnection.supervisorName,
         status: customer.status,
         canOpen: true,
       })),

@@ -8,14 +8,13 @@ export type CustomerGridRow = {
   mobileNo: string;
   projectName: string;
   siteArea: string;
-  supervisorName: string;
   status: string;
   canOpen: boolean;
 };
 
 export type CustomerGridColumnKey = keyof Pick<
   CustomerGridRow,
-  'trBpNo' | 'customerName' | 'siteArea' | 'status' | 'mobileNo' | 'supervisorName' | 'fullAddress'
+  'trBpNo' | 'customerName' | 'siteArea' | 'status' | 'mobileNo' | 'fullAddress'
 >;
 
 export type CustomerStatus = 'Active' | 'Pending' | 'On Hold' | 'Completed';
@@ -31,8 +30,6 @@ export type CustomerConnectionDetails = {
   fullAddress: string;
   scheme: string;
   plumberName: string;
-  supervisorName: string;
-  supervisorId: string | null;
   jobCardDone: string;
   connectionType: ConnectionType;
   houseType: string;

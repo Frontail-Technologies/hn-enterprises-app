@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import {
   useCreateExpenseMutation,
+  useCustomerOptionsQuery,
   useExpenseQuery,
   useExpensesQuery,
   useMasterValuesQuery,
@@ -12,6 +13,7 @@ import {
   useUpdateExpenseMutation,
 } from '@/queries';
 import { ApiError } from '@/services/apiClient';
+import type { CustomerOption } from '@/services/customers.service';
 import { expenseCategoryOptions, type ExpenseCategory, type ExpenseRecord, type ExpenseStatus } from '@/services/expenses.service';
 import type { ExpenseDraft } from '@/types/expenses';
 import { normalizeError } from '@/utils/normalizeError';
@@ -29,8 +31,6 @@ function emptyDraft(defaultCategory: ExpenseCategory): ExpenseDraft {
     paidTo: '',
     plumberId: '',
     customerId: '',
-    siteId: '',
-    address: '',
     amount: '',
     date: new Date().toISOString().slice(0, 10),
     paymentMode: 'cash',
@@ -47,8 +47,6 @@ function toDraft(expense: ExpenseRecord): ExpenseDraft {
     paidTo: expense.paidTo,
     plumberId: expense.plumberId,
     customerId: expense.customerId,
-    siteId: expense.siteId,
-    address: expense.address,
     amount: expense.amount,
     date: expense.date,
     paymentMode: expense.paymentMode,
@@ -88,6 +86,18 @@ export function useExpenseForm(expenseId?: string) {
   const [initial, setInitial] = useState<ExpenseDraft>(() => (cached ? toDraft(cached) : emptyDraft(defaultCategory)));
   const [draft, setDraft] = useState<ExpenseDraft>(() => (cached ? toDraft(cached) : emptyDraft(defaultCategory)));
   const [errors, setErrors] = useState<Partial<Record<ExpenseFieldKey, string>>>({});
+
+  // Expenses select a Customer, not a Site (R14/R16) - project is derived
+  // server-side from the selected customer.
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(() =>
+    cached?.customerId
+      ? { id: cached.customerId, name: cached.customerName, trBpNo: '', projectId: '', projectName: '', siteId: '', siteArea: '', address: '' }
+      : null,
+  );
+  const customerOptionsQuery = useCustomerOptionsQuery(customerSearch);
+  const customerOptions = customerOptionsQuery.data ?? [];
   const mountPlaceholder = useRef<ExpenseDraft>(cached ? toDraft(cached) : emptyDraft(defaultCategory));
   const hydratedRef = useRef<boolean>(!expenseId || Boolean(detailQuery.data));
 
@@ -99,6 +109,18 @@ export function useExpenseForm(expenseId?: string) {
     setDraft((current) =>
       JSON.stringify(current) === JSON.stringify(mountPlaceholder.current) ? seeded : current,
     );
+    if (detailQuery.data.customerId) {
+      setSelectedCustomer({
+        id: detailQuery.data.customerId,
+        name: detailQuery.data.customerName,
+        trBpNo: '',
+        projectId: '',
+        projectName: '',
+        siteId: '',
+        siteArea: '',
+        address: '',
+      });
+    }
   }, [detailQuery.data]);
 
   const isEdit = Boolean(expenseId);
@@ -182,5 +204,22 @@ export function useExpenseForm(expenseId?: string) {
     refetchModes: paymentModesQuery.refetch,
     categoryOptions,
     statusOptions: draftStatusOptions,
+    selectedCustomer,
+    onSelectCustomer: (option: CustomerOption) => {
+      setSelectedCustomer(option);
+      updateDraft('customerId', option.id);
+    },
+    onClearCustomer: () => {
+      setSelectedCustomer(null);
+      updateDraft('customerId', '');
+    },
+    customerOptions,
+    customerSearch,
+    onCustomerSearchChange: setCustomerSearch,
+    customerPickerOpen,
+    setCustomerPickerOpen,
+    customersLoading: customerOptionsQuery.isLoading,
+    customersError: customerOptionsQuery.isError,
+    refetchCustomers: customerOptionsQuery.refetch,
   };
 }

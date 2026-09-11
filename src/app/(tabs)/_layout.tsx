@@ -254,9 +254,15 @@ function TabIcon({
       : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
   }, [focused, reduceMotion, progress]);
 
-  const animatedStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.value, [0, 1], [colors.card, colors.primary]),
-  }));
+  const animatedStyle = useAnimatedStyle(
+    () => ({
+      backgroundColor: interpolateColor(progress.value, [0, 1], [colors.card, colors.primary]),
+    }),
+    // Without these deps, the worklet can keep interpolating from a stale
+    // captured `colors` (e.g. the dark theme's near-black card color) after
+    // a light/dark theme switch, showing a black pill behind inactive tabs.
+    [colors.card, colors.primary],
+  );
 
   return <Animated.View style={[styles.iconPill, animatedStyle]}>{children}</Animated.View>;
 }

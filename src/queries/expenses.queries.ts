@@ -58,6 +58,7 @@ export function useCreateExpenseMutation() {
     mutationFn: (input: ExpenseInput) => expensesApi.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     },
   });
 }
@@ -69,6 +70,7 @@ export function useUpdateExpenseMutation() {
     mutationFn: ({ id, input }: { id: string; input: ExpenseInput }) => expensesApi.update(id, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.expenses.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     },
   });
 }

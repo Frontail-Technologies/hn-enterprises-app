@@ -8,8 +8,10 @@ export const activityDateFilters: { label: string; value: ActivityDateFilter }[]
 
 export const activityTypeFilters: { label: string; value: ActivityTypeFilter }[] = [
   { label: "All Types", value: "All" },
+  { label: "Customer", value: "Customer" },
   { label: "Work", value: "Work" },
-  { label: "Attendance", value: "Attendance" },
   { label: "Survey", value: "Survey" },
-  { label: "System", value: "System" },
+  { label: "DPR", value: "DPR" },
+  { label: "Expense", value: "Expense" },
+  { label: "Complaint", value: "Complaint" },
 ];

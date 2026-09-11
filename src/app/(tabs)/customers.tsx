@@ -23,9 +23,7 @@ import { formatCount } from "@/utils/format";
 
 const EM_DASH = "—";
 
-const CUSTOMER_TABLE_COLUMNS = customerGridColumns.filter(
-  (column) => column.key !== "status" && column.key !== "supervisorName",
-);
+const CUSTOMER_TABLE_COLUMNS = customerGridColumns.filter((column) => column.key !== "status");
 
 const CUSTOMER_TABLE_WIDTH = CUSTOMER_TABLE_COLUMNS.reduce(
   (total, column) => total + column.width,

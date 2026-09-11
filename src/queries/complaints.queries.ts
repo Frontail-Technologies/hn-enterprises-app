@@ -42,6 +42,7 @@ export function useCreateComplaintMutation() {
       complaintsApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.complaints.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     },
   });
 }
@@ -54,6 +55,7 @@ export function useUpdateComplaintMutation() {
       complaintsApi.updateStatus(id, { status, supervisorRemark }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.complaints.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     },
   });
 }

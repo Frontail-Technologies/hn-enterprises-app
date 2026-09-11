@@ -1,8 +1,8 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { ActivityListItem } from '@/components/shared/ActivityListItem';
 import { AppHeader } from '@/components/shared/AppHeader';
@@ -11,55 +11,21 @@ import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Screen } from '@/components/ui/Screen';
 import { activityDateFilters, activityTypeFilters } from '@/constants/activity';
-import { spacing } from '@/constants/spacing';
+import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
-import { useAttendanceStatus } from '@/context/AttendanceContext';
-import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useActivityListFilters } from '@/hooks/useActivityListFilters';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
-import { queryKeys, useRecentActivityQuery } from '@/queries';
-import type { ActivityLogEntry } from '@/types/activity';
+import { useActivityInfiniteQuery } from '@/queries';
+import type { ActivityEntry } from '@/types/activity';
 
 export default function ActivityScreen() {
   const { colors } = useTheme();
-  const { user } = useAuth();
   const authGuard = useAuthGuard();
   const [filterOpen, setFilterOpen] = useState(false);
-  const { checkInAt, checkOutAt, checkInLocation, checkOutLocation, refetch: refetchAttendance } = useAttendanceStatus();
+  const [refreshing, setRefreshing] = useState(false);
 
-  const extra = useMemo<ActivityLogEntry[]>(() => {
-    const activity: ActivityLogEntry[] = [];
-
-    if (checkInAt) {
-      activity.push({
-        id: 'activity-attendance-check-in',
-        title: 'Checked In',
-        description: checkInLocation?.address ?? 'Today check-in captured with location.',
-        category: 'Attendance',
-        timestamp: checkInAt,
-        route: { pathname: '/attendance' },
-      });
-    }
-
-    if (checkOutAt) {
-      activity.push({
-        id: 'activity-attendance-check-out',
-        title: 'Checked Out',
-        description: checkOutLocation?.address ?? 'Today checkout captured with location.',
-        category: 'Attendance',
-        timestamp: checkOutAt,
-        route: { pathname: '/attendance' },
-      });
-    }
-
-    return activity;
-  }, [checkInAt, checkInLocation?.address, checkOutAt, checkOutLocation?.address]);
-
-  const { data, isLoading } = useRecentActivityQuery({ extra, limit: 50, supervisorId: user?.id });
-  const activity = data?.items ?? [];
   const {
-    filteredActivity,
     dateFilter,
     setDateFilter,
     typeFilter,
@@ -68,21 +34,42 @@ export default function ActivityScreen() {
     setDateSelectOpen,
     typeSelectOpen,
     setTypeSelectOpen,
-  } = useActivityListFilters(activity);
-  const hasFilter = dateFilter !== 'All' || typeFilter !== 'All';
+    serverParams,
+    hasFilter,
+  } = useActivityListFilters();
 
-  const queryClient = useQueryClient();
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useActivityInfiniteQuery(serverParams);
+
+  const activity = useMemo<ActivityEntry[]>(
+    () => data?.pages.flatMap((page) => page.items) ?? [],
+    [data],
+  );
+
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   const onRefresh = useCallback(async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }),
-      refetchAttendance(),
-    ]);
-  }, [queryClient, refetchAttendance]);
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [refetch]);
 
   if (authGuard.blocked) return authGuard.element;
 
   return (
-    <Screen scroll edges={['bottom']} contentStyle={styles.screen} onRefresh={onRefresh}>
+    <Screen scroll={false} edges={['bottom']} contentStyle={styles.screen} revealContent={false}>
       <AppHeader
         title="Recent Activity"
         left={<BackButton />}
@@ -126,26 +113,51 @@ export default function ActivityScreen() {
         }
       />
 
-      {isLoading ? (
-        <RecentActivitySkeleton />
-      ) : filteredActivity.length ? (
-        <View style={styles.list}>
-          {filteredActivity.map((item) => (
-            <ActivityListItem key={item.id} item={item} />
-          ))}
-          {data?.partial ? (
-            <Text style={[typography.caption, { color: colors.muted }]}>Some activity may be missing right now.</Text>
-          ) : null}
-        </View>
-      ) : (
-        <View style={styles.emptyFill}>
-          <EmptyState
-            fill
-            title={hasFilter ? 'No matching activity' : 'No recent activity'}
-            description={hasFilter ? 'Try changing or clearing your filters.' : 'Your work updates and submissions will appear here.'}
+      <FlashList
+        style={styles.flex}
+        data={activity}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <ActivityListItem item={item} />}
+        ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+        onEndReachedThreshold={0.4}
+        onEndReached={loadMore}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primaryDark}
+            colors={[colors.primaryDark]}
+            progressBackgroundColor={colors.card}
           />
-        </View>
-      )}
+        }
+        ListHeaderComponent={isLoading ? <RecentActivitySkeleton /> : null}
+        ListEmptyComponent={
+          isLoading ? null : (
+            <EmptyState fill title={hasFilter ? 'No matching activity' : 'No recent activity'} />
+          )
+        }
+        ListFooterComponent={
+          !isLoading && activity.length > 0 ? (
+            isFetchingNextPage ? (
+              <View style={styles.loadMoreRow}>
+                <ActivityIndicator size="small" color={colors.primary} />
+              </View>
+            ) : isError && hasNextPage ? (
+              <Pressable
+                onPress={loadMore}
+                style={({ pressed }) => [
+                  styles.loadMoreRow,
+                  { borderWidth: 1, borderColor: colors.border },
+                  pressed && { opacity: 0.72 },
+                ]}
+              >
+                <Text style={[typography.label, { color: colors.primary }]}>Retry</Text>
+              </Pressable>
+            ) : null
+          ) : null
+        }
+        contentContainerStyle={styles.listContent}
+      />
     </Screen>
   );
 }
@@ -163,6 +175,9 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
     paddingBottom: spacing.xl,
   },
+  flex: {
+    flex: 1,
+  },
   headerAction: {
     width: 36,
     height: 36,
@@ -174,10 +189,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  list: {
-    gap: spacing.sm,
+  listContent: {
+    flexGrow: 1,
+    paddingBottom: spacing.xl,
   },
-  emptyFill: {
-    flex: 1,
+  loadMoreRow: {
+    minHeight: 44,
+    marginTop: spacing.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.sm,
   },
 });

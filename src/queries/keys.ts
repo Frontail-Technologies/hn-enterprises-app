@@ -36,11 +36,9 @@ export const queryKeys = {
   },
   activity: {
     all: ["activity"] as const,
-    recent: (params: {
-      supervisorId?: string;
-      limit?: number;
-      extraIds?: string[];
-    }) => ["activity", "recent", params] as const,
+    recent: (limit: number) => ["activity", "recent", limit] as const,
+    infiniteList: (params: { search?: string; type?: string; from?: string }) =>
+      ["activity", "list", "infinite", params] as const,
   },
   notifications: {
     all: ["notifications"] as const,

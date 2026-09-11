@@ -5,7 +5,7 @@ export type ExpenseStatusFilter = 'All' | ExpenseStatus;
 
 export type ExpenseGridRow = ExpenseRecord;
 
-export type ExpenseColumnKey = 'purpose' | 'paidTo' | 'address' | 'amount' | 'date' | 'status';
+export type ExpenseColumnKey = 'purpose' | 'paidTo' | 'amount' | 'date' | 'status';
 
 export type ExpenseDraft = {
   category: ExpenseCategory;
@@ -13,8 +13,6 @@ export type ExpenseDraft = {
   paidTo: string;
   plumberId: string;
   customerId: string;
-  siteId: string;
-  address: string;
   amount: string;
   date: string;
   paymentMode: ExpenseMode;

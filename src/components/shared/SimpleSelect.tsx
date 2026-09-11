@@ -96,7 +96,12 @@ export function SimpleSelect<T extends string>({
         <ChevronDown size={17} color={colors.muted} />
       </Pressable>
 
-      <Sheet visible={open} onClose={() => handleOpenChange(false)} title={label}>
+      <Sheet
+        visible={open}
+        onClose={() => handleOpenChange(false)}
+        title={label}
+        snapPoints={searchable ? ['70%'] : undefined}
+      >
         {loading ? (
           <View style={styles.stateBlock}>
             {[0, 1, 2, 3].map((row) => (
@@ -117,31 +122,35 @@ export function SimpleSelect<T extends string>({
               leftIcon={<Search size={18} color={colors.muted} />}
             />
           ) : null}
-          <View style={styles.options}>
-          {visibleOptions.map((option) => {
-            const active = option.value === value;
+          {visibleOptions.length === 0 ? (
+            <EmptyState title="No matching options" description="Try a different search." />
+          ) : (
+            <View style={styles.options}>
+              {visibleOptions.map((option) => {
+                const active = option.value === value;
 
-            return (
-              <Pressable
-                key={option.value}
-                onPress={() => {
-                  onChange(option.value);
-                  handleOpenChange(false);
-                }}
-                style={({ pressed }) => [
-                  styles.option,
-                  { borderBottomColor: colors.border, backgroundColor: active ? colors.softOrange : 'transparent' },
-                  pressed && { opacity: 0.7 },
-                ]}
-              >
-                <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]}>
-                  {option.label}
-                </Text>
-                {active ? <Check size={18} color={colors.primary} /> : null}
-              </Pressable>
-            );
-          })}
-          </View>
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => {
+                      onChange(option.value);
+                      handleOpenChange(false);
+                    }}
+                    style={({ pressed }) => [
+                      styles.option,
+                      { borderBottomColor: colors.border, backgroundColor: active ? colors.softOrange : 'transparent' },
+                      pressed && { opacity: 0.7 },
+                    ]}
+                  >
+                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]}>
+                      {option.label}
+                    </Text>
+                    {active ? <Check size={18} color={colors.primary} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
         </View>
         )}
       </Sheet>

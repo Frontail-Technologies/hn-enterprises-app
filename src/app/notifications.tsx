@@ -18,6 +18,8 @@ import { useNotifications } from '@/context/NotificationsContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { useNotificationsList } from '@/hooks/useNotificationsList';
+import { resolveNotificationRoute } from '@/lib/pushNotifications';
+import type { Notification } from '@/types/notifications';
 import { formatDate, formatTime } from '@/utils/format';
 
 export default function NotificationsScreen() {
@@ -40,6 +42,24 @@ export default function NotificationsScreen() {
   } = useNotificationsList(allNotifications);
 
   const hasFilter = dateFilter !== 'All' || typeFilter !== 'All';
+
+  /**
+   * Uses the same route resolver as push-notification taps (R4/R8). When a
+   * notification carries an actionable destination (customer/complaint/
+   * expense/work), navigate straight there instead of just showing the
+   * text-detail sheet. Notifications with no specific destination (general
+   * announcements, whose route just points back at this same screen) keep
+   * the existing detail-sheet behavior since there's nowhere useful to go.
+   */
+  const handleNotificationPress = (item: Notification) => {
+    const href = resolveNotificationRoute(item);
+    const pathname = typeof href === 'string' ? href : href.pathname;
+    if (pathname && pathname !== '/notifications') {
+      router.push(href);
+      return;
+    }
+    setSelectedNotification(item);
+  };
 
   if (authGuard.blocked) return authGuard.element;
 
@@ -99,7 +119,7 @@ export default function NotificationsScreen() {
         style={styles.flex}
         data={notifications}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <NotificationListItem item={item} onPress={setSelectedNotification} />}
+        renderItem={({ item }) => <NotificationListItem item={item} onPress={handleNotificationPress} />}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={

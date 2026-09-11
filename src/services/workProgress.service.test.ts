@@ -54,17 +54,19 @@ describe('adaptCustomerForWorkDetail', () => {
         customerName: 'Rajesh Kumar',
         mobileNo: '9876543210',
         trBpNo: 'BP-100245',
-        supervisorName: 'Amit Rathore',
       },
     } as unknown as CustomerRecord;
 
+    // Customers are not owned by a fixed supervisor (R1) - there is no
+    // customer-level supervisor to pull here; buildDetailRecord's "current
+    // supervisor" comes from the latest work-progress update instead.
     expect(adaptCustomerForWorkDetail(customer)).toEqual({
       id: 'cust-1',
       customerName: 'Rajesh Kumar',
       mobileNumber: '9876543210',
       bpTrNumber: 'BP-100245',
       siteArea: 'Shyam Nagar Block A',
-      supervisor: 'Amit Rathore',
+      supervisor: '',
     });
   });
 });

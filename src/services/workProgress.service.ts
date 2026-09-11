@@ -145,7 +145,10 @@ export function adaptCustomerForWorkDetail(customer: CustomerRecord) {
     mobileNumber: customer.customerConnection.mobileNo,
     bpTrNumber: customer.customerConnection.trBpNo,
     siteArea: customer.siteArea,
-    supervisor: customer.customerConnection.supervisorName,
+    // Customers are not owned by a fixed supervisor (R1) - until there is a
+    // work-progress update to read the current actor from, there is no
+    // reliable "supervisor" to show here.
+    supervisor: "",
   };
 }
 

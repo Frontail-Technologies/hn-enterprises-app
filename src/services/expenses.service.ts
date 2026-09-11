@@ -60,14 +60,14 @@ export type ExpenseRecord = {
   plumberId: string;
   customerId: string;
   customerName: string;
-  siteId: string;
-  address: string;
   amount: string;
   date: string;
   paymentMode: ExpenseMode;
   status: ExpenseStatus;
   remarks: string;
   evidence: EvidenceFile[];
+  supervisorName: string;
+  createdByName: string;
 };
 
 type BackendPayment = {
@@ -77,8 +77,10 @@ type BackendPayment = {
   plumberId: string | null;
   customerId: string | null;
   customerName?: string | null;
-  siteId: string | null;
-  address: string | null;
+  // Legacy "Site Address" field - expenses select a Customer now, not a
+  // Site (R6/R14). Still typed here so older API records that still carry
+  // it don't break mapping, but it is intentionally never read below.
+  address?: string | null;
   amount: string;
   paymentDate: string;
   mode: ExpenseMode;
@@ -86,6 +88,8 @@ type BackendPayment = {
   purpose: string | null;
   remarks: string | null;
   evidence?: Record<string, unknown>[] | null;
+  supervisorName?: string | null;
+  createdByName?: string | null;
 };
 
 function mapEvidenceFile(item: Record<string, unknown>, index: number): EvidenceFile {
@@ -109,14 +113,14 @@ function mapExpense(raw: BackendPayment): ExpenseRecord {
     plumberId: raw.plumberId ?? "",
     customerId: raw.customerId ?? "",
     customerName: raw.customerName ?? "",
-    siteId: raw.siteId ?? "",
-    address: raw.address ?? "",
     amount: raw.amount,
     date: (raw.paymentDate ?? "").slice(0, 10),
     paymentMode: raw.mode,
     status: raw.status,
     remarks: raw.remarks ?? "",
     evidence: (raw.evidence ?? []).map((item, index) => mapEvidenceFile(item, index)),
+    supervisorName: raw.supervisorName ?? "",
+    createdByName: raw.createdByName ?? "",
   };
 }
 
@@ -126,8 +130,6 @@ type ExpenseInput = {
   paidTo: string;
   plumberId: string;
   customerId: string;
-  siteId: string;
-  address: string;
   amount: string;
   date: string;
   paymentMode: ExpenseMode;
@@ -143,8 +145,6 @@ function buildExpenseFormData(input: ExpenseInput) {
   if (input.paidTo) formData.append("paidTo", input.paidTo);
   if (input.plumberId) formData.append("plumberId", input.plumberId);
   if (input.customerId) formData.append("customerId", input.customerId);
-  if (input.siteId) formData.append("siteId", input.siteId);
-  if (input.address) formData.append("address", input.address);
   formData.append("amount", input.amount);
   formData.append("paymentDate", input.date);
   formData.append("mode", input.paymentMode);

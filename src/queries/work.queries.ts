@@ -62,6 +62,7 @@ export function useCreateWorkProgressMutation() {
     }) => workProgressApi.createUpdate(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.work.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
     },
   });
 }

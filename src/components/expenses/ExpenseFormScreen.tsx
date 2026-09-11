@@ -2,6 +2,7 @@ import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { CustomerPicker } from '@/components/expenses/CustomerPicker';
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';
 import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { StickyFooter } from '@/components/shared/StickyFooter';
@@ -43,6 +44,17 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     refetchModes,
     categoryOptions,
     statusOptions,
+    selectedCustomer,
+    onSelectCustomer,
+    onClearCustomer,
+    customerOptions,
+    customerSearch,
+    onCustomerSearchChange,
+    customerPickerOpen,
+    setCustomerPickerOpen,
+    customersLoading,
+    customersError,
+    refetchCustomers,
   } = useExpenseForm(expenseId);
 
   const formRef = useRef<FullScreenFormHandle>(null);
@@ -168,6 +180,31 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             )}
           </FormRow>
 
+          <CustomerPicker
+            value={selectedCustomer}
+            options={customerOptions}
+            open={customerPickerOpen}
+            onOpenChange={setCustomerPickerOpen}
+            onChange={onSelectCustomer}
+            onClear={onClearCustomer}
+            search={customerSearch}
+            onSearchChange={onCustomerSearchChange}
+            loading={customersLoading}
+            error={customersError}
+            onRetry={() => refetchCustomers()}
+          />
+          {/*
+           * Read-only context, not an editable field - expenses select a
+           * Customer, not a Site (R6/R14), so there is no "Site Address"
+           * input here any more. The customer's own address is shown for
+           * reference only and is never stored on the expense itself.
+           */}
+          {selectedCustomer?.address ? (
+            <Text style={[typography.caption, styles.customerAddress, { color: colors.muted }]} numberOfLines={2}>
+              {selectedCustomer.address}
+            </Text>
+          ) : null}
+
           <View onLayout={(event) => (fieldY.current.purpose = event.nativeEvent.layout.y)}>
             <Input
               label="Purpose / What Bought"
@@ -177,13 +214,6 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
               error={errors.purpose}
             />
           </View>
-
-          <Input
-            label="Site Address"
-            value={draft.address}
-            onChangeText={(value) => updateDraft('address', value)}
-            placeholder="Site or work address"
-          />
 
           <View onLayout={(event) => (fieldY.current.amount = event.nativeEvent.layout.y)}>
             <Input
@@ -266,6 +296,9 @@ const styles = StyleSheet.create({
   notFound: {
     gap: spacing.sm,
     paddingVertical: spacing.xxl,
+  },
+  customerAddress: {
+    marginTop: -spacing.xs,
   },
   spacer: {
     height: spacing.sm,

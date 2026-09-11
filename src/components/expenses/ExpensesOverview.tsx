@@ -15,7 +15,7 @@ import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { useTheme } from '@/context/ThemeContext';
 import type { CategoryBreakdownItem } from '@/hooks/useExpensesOverview';
 import type { ExpenseCategory, ExpenseRecord } from '@/services/expenses.service';
-import { formatCurrency } from '@/utils/format';
+import { formatCompactCurrency, formatCurrency } from '@/utils/format';
 
 const DONUT_SIZE = 188;
 const DONUT_LIGHTEN_AMOUNT = 0.32;
@@ -138,8 +138,13 @@ export function ExpensesOverview({
                 color: lightenHex(colors[getExpenseCategoryVisual(item.category).colorKey], DONUT_LIGHTEN_AMOUNT),
               }))}
             >
-              <Text style={[styles.totalValue, { color: colors.text }]} numberOfLines={1}>
-                {formatCurrency(filteredTotal)}
+              <Text
+                style={[styles.totalValue, { color: colors.text }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+              >
+                {formatCompactCurrency(filteredTotal)}
               </Text>
               <Text style={[styles.totalLabel, { color: colors.muted }]}>Total Expenses</Text>
             </DonutChart>

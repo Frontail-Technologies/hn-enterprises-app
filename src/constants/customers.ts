@@ -7,6 +7,5 @@ export const customerGridColumns: FilterableColumnWithWidth<CustomerGridColumnKe
   { key: 'siteArea', label: 'Site', width: 120 },
   { key: 'status', label: 'Status', width: 110 },
   { key: 'mobileNo', label: 'Mobile', width: 120 },
-  { key: 'supervisorName', label: 'Supervisor', width: 145 },
   { key: 'fullAddress', label: 'Address', width: 210 },
 ];

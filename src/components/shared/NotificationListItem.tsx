@@ -42,7 +42,11 @@ export const NotificationListItem = memo(function NotificationListItem({ item, o
         ]}
       >
         {item.imageUrl ? (
-          <Image source={{ uri: item.imageUrl }} style={[styles.iconWrap, { backgroundColor: colors.border }]} />
+          <Image
+            source={{ uri: item.imageUrl }}
+            style={[styles.iconWrap, { backgroundColor: colors.border }]}
+            resizeMode="cover"
+          />
         ) : (
           <View style={[styles.iconWrap, { backgroundColor: tone.background }]}>
             <CategoryIcon category={item.category} color={tone.color} />
@@ -116,11 +120,12 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   iconWrap: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm,
+    overflow: 'hidden',
   },
   copy: {
     flex: 1,
