@@ -162,14 +162,18 @@ export default function PlanningOverviewScreen() {
             </Text>
           ) : null}
 
-          <PlanCard plan={plan} title={isToday ? "Today's plan" : `Plan · ${shortDate(date)}`} onOpen={() => open("/planning/plan")} />
-          <DprCard dpr={dpr} title={isToday ? "Today's DPR" : `DPR · ${shortDate(date)}`} onOpen={() => open("/planning/dpr")} />
+          <PlanCard key={`plan-${date}-${plan?.id ?? "none"}-${plan?.status ?? ""}`} plan={plan} title={isToday ? "Today's plan" : `Plan · ${shortDate(date)}`} onOpen={() => open("/planning/plan")} />
+          <DprCard key={`dpr-${date}-${dpr?.id ?? "none"}-${dpr?.status ?? ""}`} dpr={dpr}
+            planStatus={plan?.status}
+            title={isToday ? "Today's DPR" : `DPR · ${shortDate(date)}`}
+            onOpen={() => open("/planning/dpr")}
+          />
 
           <Text style={[styles.sectionTitle, { color: colors.muted }]}>Last {HISTORY_DAYS} days</Text>
           <View style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {historyRows.map((row, index) => (
               <Pressable
-                key={row.date}
+                key={`${row.date}-${row.plan?.status ?? "-"}-${row.dpr?.status ?? "-"}`}
                 onPress={() => setDate(row.date)}
                 style={({ pressed }) => [
                   styles.historyRow,
@@ -221,7 +225,7 @@ function CardShell({
         </View>
       </View>
       {children}
-      <View style={styles.cardAction}>{action}</View>
+      <View style={styles.cardAction} collapsable={false}>{action}</View>
     </View>
   );
 }
@@ -230,7 +234,7 @@ function CardShell({
 function CardEmpty({ kind, text }: { kind: "plan" | "dpr"; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.cardEmpty}>
+    <View style={styles.cardEmpty} collapsable={false}>
       <EmptyIllustration kind={kind} size={64} />
       <Text style={[typography.caption, styles.cardEmptyText, { color: colors.muted }]}>{text}</Text>
     </View>
@@ -241,7 +245,7 @@ function CardEmpty({ kind, text }: { kind: "plan" | "dpr"; text: string }) {
 function TaskChips({ rows }: { rows: { id: string; text: string }[] }) {
   const { colors } = useTheme();
   return (
-    <View style={styles.taskWrap}>
+    <View style={styles.taskWrap} collapsable={false}>
       {rows.map((row) => (
         <View key={row.id} style={[styles.taskChip, { backgroundColor: colors.background, borderColor: colors.border }]}>
           <WorkIcon name={row.id as WorkIconKey} size={14} />
@@ -279,8 +283,27 @@ function PlanCard({ plan, title, onOpen }: { plan: ProjectPlan | undefined; titl
   );
 }
 
-function DprCard({ dpr, title, onOpen }: { dpr: ProjectDpr | undefined; title: string; onOpen: () => void }) {
+/** Why the DPR can't be filed yet (it opens once the day's plan is approved). */
+function dprLockedReason(planStatus: string | undefined) {
+  if (!planStatus) return "File the plan first. The DPR opens once the plan is approved.";
+  if (planStatus === "sent_back") return "The plan was sent back. Fix and resubmit it; the DPR opens once it is approved.";
+  if (planStatus !== "approved") return "Waiting for plan approval. The DPR opens once it is approved.";
+  return null;
+}
+
+function DprCard({
+  dpr,
+  planStatus,
+  title,
+  onOpen,
+}: {
+  dpr: ProjectDpr | undefined;
+  planStatus: string | undefined;
+  title: string;
+  onOpen: () => void;
+}) {
   const { colors } = useTheme();
+  const locked = dpr ? null : dprLockedReason(planStatus);
   const status = dprStatus(dpr);
   const rows = (dpr?.tasks ?? [])
     .filter((task) => task.doneQty || task.plannedQty)
@@ -291,15 +314,22 @@ function DprCard({ dpr, title, onOpen }: { dpr: ProjectDpr | undefined; title: s
       title={title}
       status={status}
       action={
-        <Button label={dpr ? "Edit DPR" : "Fill DPR"} variant={dpr ? "outline" : "primary"} size="compact" fullWidth={false} onPress={onOpen} />
+        <Button
+          label={dpr ? "Edit DPR" : "Fill DPR"}
+          variant={dpr ? "outline" : "primary"}
+          size="compact"
+          fullWidth={false}
+          disabled={Boolean(locked)}
+          onPress={onOpen}
+        />
       }
     >
       {!dpr ? (
-        <CardEmpty kind="dpr" text="No DPR filed for this day yet." />
+        <CardEmpty kind="dpr" text={locked ?? "No DPR filed for this day yet."} />
       ) : (
         <>
           {rows.length ? <TaskChips rows={rows} /> : null}
-          <View style={styles.manpower}>
+          <View style={styles.manpower} collapsable={false}>
             <Users size={14} color={colors.muted} />
             <Text style={[typography.caption, { color: colors.muted }]}>{dpr.manpower.length} working</Text>
           </View>

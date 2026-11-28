@@ -90,8 +90,13 @@ export function Button({
           replaced by the spinner - keeps the button's own content-driven
           width stable for inline (!fullWidth) buttons instead of collapsing
           to the spinner's much smaller width. */}
-      <View style={styles.contentWrap}>
-        <View style={[styles.contentRow, loading && styles.hidden]}>
+      {/* collapsable={false}: these Views must always exist natively. The row gets
+          opacity 0 while loading, which otherwise turns it from a flattened
+          (layout-only) View into a real one and back; on the new architecture
+          that moves the icon's SvgView between parents and crashes with
+          "The specified child already has a parent" (seen on Submit DPR). */}
+      <View style={styles.contentWrap} collapsable={false}>
+        <View style={[styles.contentRow, loading && styles.hidden]} collapsable={false}>
           {icon}
           <Text
             style={[resolvedSize === "compact" ? styles.labelCompact : styles.label, { color: textColor }]}

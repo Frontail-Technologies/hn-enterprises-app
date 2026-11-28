@@ -32,6 +32,8 @@ export default function DprScreen() {
     date,
     isLoading,
     hasPlan,
+    planApproved,
+    planStatus,
     items,
     updateItem,
     updateWorkers,
@@ -74,7 +76,7 @@ export default function DprScreen() {
             icon={<CheckCircle2 size={17} color="#FFFFFF" />}
             onPress={() => void onSubmit()}
             loading={submitting}
-            disabled={!canSubmit}
+            disabled={!canSubmit || !planApproved}
             size="default"
             style={styles.footerButton}
           />
@@ -112,10 +114,14 @@ export default function DprScreen() {
         </View>
       ) : (
         <View style={styles.stack}>
-          {!hasPlan ? (
-            <View style={[styles.note, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
-              <Text style={[typography.caption, { color: colors.muted }]}>
-                No plan filed for this day, so fill the planned quantities yourself.
+          {!planApproved ? (
+            <View style={[styles.note, { backgroundColor: `${colors.amber}14`, borderColor: `${colors.amber}55` }]}>
+              <Text style={[typography.caption, { color: colors.text }]}>
+                {!hasPlan
+                  ? "No plan filed for this day. File the plan first; the DPR can be submitted once it is approved."
+                  : planStatus === "sent_back"
+                    ? "The plan for this day was sent back. Fix and resubmit it; the DPR can be submitted once it is approved."
+                    : "The plan for this day is waiting for approval. You can look at the DPR, but submit opens once the plan is approved."}
               </Text>
             </View>
           ) : null}

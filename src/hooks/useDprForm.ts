@@ -102,6 +102,10 @@ export function useDprForm() {
 
   const handleSubmit = async () => {
     if (submitting || !canSubmit) return false;
+    if (plansQuery.data?.[0]?.status !== 'approved') {
+      showToast('The DPR opens once the plan for this day is approved.', 'error');
+      return false;
+    }
     try {
       const tasks: ProjectDprTask[] = items.map((item) => ({
         id: item.id,
@@ -136,6 +140,9 @@ export function useDprForm() {
     date,
     isLoading: hydratedFor !== scopeKey,
     hasPlan: Boolean(plansQuery.data?.[0]),
+    /** The DPR can only be submitted against an approved plan (the server enforces it too). */
+    planApproved: plansQuery.data?.[0]?.status === 'approved',
+    planStatus: plansQuery.data?.[0]?.status,
     items,
     updateItem,
     updateWorkers,
