@@ -87,7 +87,16 @@ export default function PlanningOverviewScreen() {
   }, [historyPlans.data, historyDprs.data, date]);
 
   return (
-    <Screen scroll tabBarAware edges={["bottom"]} contentStyle={styles.screen} revealContent={false} onRefresh={refresh}>
+    <Screen
+      scroll
+      tabBarAware
+      edges={["bottom"]}
+      contentStyle={styles.screen}
+      revealContent={false}
+      onRefresh={refresh}
+      // Tap anywhere on the page to fold the date row away.
+      onBackgroundPress={() => setDateOpen(false)}
+    >
       <StickyHeaderGroup>
         <AppHeader
           title="DPR / Planning"

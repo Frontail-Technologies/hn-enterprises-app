@@ -1,9 +1,11 @@
 import { StatusBar } from "expo-status-bar";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { LucideIcon } from "lucide-react-native";
-import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { pagePadding, radius, spacing } from "@/constants/spacing";
@@ -99,16 +101,63 @@ export function AppHeader({
             </View>
           ) : null}
         </View>
-        {bottomContent ? (
-          <Animated.View
-            entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
-            style={styles.bottomContent}
-          >
-            {bottomContent}
-          </Animated.View>
-        ) : null}
+        <HeaderDrawer content={bottomContent} />
       </View>
     </>
+  );
+}
+
+const DRAWER_MS = 220;
+
+/**
+ * The row under the title (search box, date picker, filters): slides open and
+ * closed by animating its height and fading. Shared values only, no Reanimated
+ * layout / exiting animations (those crash on the new architecture when a
+ * screen goes away mid-animation). While closing, the last content stays
+ * rendered so it can fold away instead of vanishing.
+ */
+function HeaderDrawer({ content }: { content?: ReactNode }) {
+  const reduceMotion = useReducedMotion();
+  const open = Boolean(content);
+  // Last non-empty content, kept while the row folds away after it is closed.
+  const [kept, setKept] = useState<ReactNode>(content);
+  if (content && content !== kept) setKept(content);
+  if (!content && kept && reduceMotion) setKept(undefined);
+
+  const progress = useSharedValue(open ? 1 : 0);
+  const height = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      progress.value = open ? 1 : 0;
+      return;
+    }
+    progress.value = withTiming(open ? 1 : 0, { duration: DRAWER_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
+      if (finished && !open) runOnJS(setKept)(undefined);
+    });
+  }, [open, reduceMotion, progress]);
+
+  const style = useAnimatedStyle(() => ({
+    height: height.value * progress.value,
+    opacity: progress.value,
+    marginTop: spacing.md * progress.value,
+  }));
+
+  const visible = content ?? kept;
+  if (!visible) return null;
+
+  return (
+    <Animated.View style={[styles.drawer, style]} collapsable={false}>
+      <View
+        collapsable={false}
+        style={styles.drawerInner}
+        onLayout={(event) => {
+          height.value = event.nativeEvent.layout.height;
+        }}
+      >
+        {visible}
+      </View>
+    </Animated.View>
   );
 }
 
@@ -130,8 +179,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.md,
   },
-  bottomContent: {
-    marginTop: spacing.md,
+  drawer: {
+    overflow: "hidden",
+  },
+  drawerInner: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
   },
   sideAction: {
     width: 40,

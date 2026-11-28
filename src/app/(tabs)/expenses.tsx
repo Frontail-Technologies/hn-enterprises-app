@@ -187,6 +187,8 @@ export default function ExpensesScreen() {
                 <View style={styles.searchWrap}>
                   <Input
                     autoFocus
+                    // Tapping anywhere else (keyboard closes) folds the search row away; the query stays applied.
+                    onBlur={() => setSearchOpen(false)}
                     placeholder="Search expenses..."
                     value={search}
                     onChangeText={setSearch}

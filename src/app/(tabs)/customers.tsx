@@ -114,6 +114,8 @@ export default function CustomersScreen() {
               <View style={styles.searchWrap}>
                 <Input
                   autoFocus
+                  // Tapping anywhere else (keyboard closes) folds the search row away; the query stays applied.
+                  onBlur={() => setSearchOpen(false)}
                   placeholder="Search customer, BP/TR, mobile or address"
                   value={search}
                   onChangeText={setSearch}

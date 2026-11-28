@@ -98,6 +98,8 @@ export default function ComplaintsScreen() {
               <View style={styles.expandedInput}>
                 <Input
                   autoFocus
+                  // Tapping anywhere else (keyboard closes) folds the search row away; the query stays applied.
+                  onBlur={() => setSearchOpen(false)}
                   placeholder="Search complaint or customer..."
                   value={search}
                   onChangeText={setSearch}

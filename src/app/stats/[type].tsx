@@ -88,6 +88,8 @@ export default function StatDetailScreen() {
               <View style={styles.expandedContent}>
                 <Input
                   autoFocus
+                  // Tapping anywhere else (keyboard closes) folds the search row away; the query stays applied.
+                  onBlur={() => setSearchOpen(false)}
                   value={search}
                   onChangeText={setSearch}
                   placeholder="Search BP/TR, customer, address or site..."

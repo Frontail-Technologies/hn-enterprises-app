@@ -60,6 +60,8 @@ type ScreenProps = PropsWithChildren<{
   refreshable?: boolean;
   onRefresh?: () => void | Promise<void>;
   tabBarAware?: boolean;
+  /** A tap on the page background (not on a button / input), e.g. to close a header row. */
+  onBackgroundPress?: () => void;
   stickyHeader?: boolean;
   bottomAccessory?: ReactNode;
   revealContent?: boolean;
@@ -74,6 +76,7 @@ export function Screen({
   refreshable = true,
   onRefresh,
   tabBarAware,
+  onBackgroundPress,
   stickyHeader = true,
   bottomAccessory,
   revealContent = true,
@@ -173,7 +176,13 @@ export function Screen({
             // real Button/Input is claimed by that child first -
             // keyboardShouldPersistTaps="handled" below lets it fire
             // immediately, with no swallowed first tap.
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+            <TouchableWithoutFeedback
+              onPress={() => {
+                Keyboard.dismiss();
+                onBackgroundPress?.();
+              }}
+              accessible={false}
+            >
               <ScrollView
                 ref={scrollViewRef}
                 style={styles.flex}
