@@ -58,6 +58,7 @@ export function AppHeader({
           style,
         ]}
       >
+        <View style={styles.titleArea} collapsable={false}>
         <View style={styles.titleRow}>
           {left ? <View style={styles.sideAction}>{left}</View> : null}
           <View style={styles.left}>
@@ -101,62 +102,57 @@ export function AppHeader({
             </View>
           ) : null}
         </View>
-        <HeaderDrawer content={bottomContent} />
+        <HeaderOverlay content={bottomContent} background={headerBackground} />
+        </View>
       </View>
     </>
   );
 }
 
-const DRAWER_MS = 220;
+const OVERLAY_MS = 180;
 
 /**
- * The row under the title (search box, date picker, filters): slides open and
- * closed by animating its height and fading. Shared values only, no Reanimated
- * layout / exiting animations (those crash on the new architecture when a
- * screen goes away mid-animation). While closing, the last content stays
- * rendered so it can fold away instead of vanishing.
+ * The search box / date picker / filter row: it covers the title row (same
+ * height, header colour) instead of pushing the header taller, and fades +
+ * slides in / out. Only opacity and a small translate are animated, so nothing
+ * re-lays out (no jitter). No Reanimated layout / exiting animations: those
+ * crash on the new architecture when a screen goes away mid-animation. While
+ * closing, the last content stays drawn so it can fade out.
  */
-function HeaderDrawer({ content }: { content?: ReactNode }) {
+function HeaderOverlay({ content, background }: { content?: ReactNode; background: string }) {
   const reduceMotion = useReducedMotion();
   const open = Boolean(content);
-  // Last non-empty content, kept while the row folds away after it is closed.
   const [kept, setKept] = useState<ReactNode>(content);
   if (content && content !== kept) setKept(content);
   if (!content && kept && reduceMotion) setKept(undefined);
 
   const progress = useSharedValue(open ? 1 : 0);
-  const height = useSharedValue(0);
 
   useEffect(() => {
     if (reduceMotion) {
       progress.value = open ? 1 : 0;
       return;
     }
-    progress.value = withTiming(open ? 1 : 0, { duration: DRAWER_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
+    progress.value = withTiming(open ? 1 : 0, { duration: OVERLAY_MS, easing: Easing.out(Easing.cubic) }, (finished) => {
       if (finished && !open) runOnJS(setKept)(undefined);
     });
   }, [open, reduceMotion, progress]);
 
   const style = useAnimatedStyle(() => ({
-    height: height.value * progress.value,
     opacity: progress.value,
-    marginTop: spacing.md * progress.value,
+    transform: [{ translateY: (1 - progress.value) * -8 }],
   }));
 
   const visible = content ?? kept;
   if (!visible) return null;
 
   return (
-    <Animated.View style={[styles.drawer, style]} collapsable={false}>
-      <View
-        collapsable={false}
-        style={styles.drawerInner}
-        onLayout={(event) => {
-          height.value = event.nativeEvent.layout.height;
-        }}
-      >
-        {visible}
-      </View>
+    <Animated.View
+      style={[styles.overlay, { backgroundColor: background }, style]}
+      pointerEvents={open ? "auto" : "none"}
+      collapsable={false}
+    >
+      {visible}
     </Animated.View>
   );
 }
@@ -179,14 +175,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: spacing.md,
   },
-  drawer: {
-    overflow: "hidden",
+  titleArea: {
+    position: "relative",
   },
-  drawerInner: {
+  overlay: {
     position: "absolute",
     left: 0,
     right: 0,
     top: 0,
+    bottom: 0,
+    justifyContent: "center",
   },
   sideAction: {
     width: 40,
