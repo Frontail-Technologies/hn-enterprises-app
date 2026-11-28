@@ -160,6 +160,19 @@ export function useExpenseForm(expenseId?: string) {
     () => (plumbersQuery.data ?? []).map((plumber) => ({ label: plumberLabel(plumber), value: plumber.id })),
     [plumbersQuery.data],
   );
+  // Approving / rejecting is the admin's job (the server refuses it from anyone
+  // else): supervisors only choose Draft or Submitted. An expense the admin has
+  // already approved / rejected shows its status read-only.
+  const canReview = user?.role === 'admin' || user?.role === 'super_admin';
+  const statusLocked = !canReview && (draft.status === 'approved' || draft.status === 'rejected');
+  const statusOptions = useMemo(
+    () =>
+      canReview || statusLocked
+        ? draftStatusOptions
+        : draftStatusOptions.filter((option) => option.value === 'draft' || option.value === 'submitted'),
+    [canReview, statusLocked],
+  );
+
   const paymentModeOptions = useMemo(
     () => (paymentModesQuery.data ?? []).map((mode) => ({ label: mode, value: mode })),
     [paymentModesQuery.data],
@@ -233,7 +246,8 @@ export function useExpenseForm(expenseId?: string) {
     modesError: paymentModesQuery.isError,
     refetchModes: paymentModesQuery.refetch,
     categoryOptions,
-    statusOptions: draftStatusOptions,
+    statusOptions,
+    statusLocked,
     projectOptions,
     projectValue: draft.projectId || NO_PROJECT,
     projectsLoading: projectsQuery.isLoading,

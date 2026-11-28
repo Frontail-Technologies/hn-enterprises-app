@@ -45,6 +45,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     refetchModes,
     categoryOptions,
     statusOptions,
+    statusLocked,
     projectOptions,
     projectValue,
     projectsLoading,
@@ -280,6 +281,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             open={statusOpen}
             onOpenChange={setStatusOpen}
             onChange={(value) => updateDraft('status', value)}
+            disabled={statusLocked}
           />
 
           <Input
