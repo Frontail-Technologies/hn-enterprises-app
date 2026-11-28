@@ -1,11 +1,10 @@
 import { router } from "expo-router";
 import { ArrowLeft, Crosshair, Layers, Maximize2, Navigation, X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
-import { WorkIcon } from "@/components/icons";
-import { MAP_STAGE_WORK_ICON } from "@/components/icons/statIconMap";
 import { buildCustomerMapHtml } from "@/components/map/mapHtml";
 import { PIN_STYLE } from "@/components/map/mapPins";
 import { NoProjectsState, useHasNoProjects } from "@/components/shared/NoProjectsState";
@@ -97,7 +96,7 @@ export default function CustomerMapScreen() {
   const stageOptions = [{ label: "All customers", value: ALL }, ...MAP_STAGES.map((stage) => ({ label: stage.label, value: stage.key }))];
 
   return (
-    <Screen scroll={false} edges={["bottom"]} contentStyle={styles.screen} revealContent={false}>
+    <Screen scroll={false} edges={[]} contentInset="none" contentStyle={styles.screen} revealContent={false}>
       <AppHeader
         title="Map"
         subtitle={query.isLoading ? "Loading..." : `${points.length} customer${points.length === 1 ? "" : "s"} with a location`}
@@ -219,12 +218,14 @@ function MapTool({ label, onPress, busy, children }: { label: string; onPress: (
 
 function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; stageKey: string; onClose: () => void }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const doneCount = MAP_STAGES.filter((stage) => point.done.includes(stage.key)).length;
   const openDirections = () =>
     void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${point.lat},${point.lng}`);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, paddingBottom: insets.bottom + spacing.sm }]}>
+      <View style={[styles.handle, { backgroundColor: colors.border }]} />
       <View style={styles.cardHead}>
         <View style={styles.flexShrink}>
           <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={1}>
@@ -250,29 +251,35 @@ function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; s
         <View style={[styles.barFill, { width: `${(doneCount / MAP_STAGES.length) * 100}%`, backgroundColor: PIN_STYLE.done.color }]} />
       </View>
 
-      <ScrollView style={styles.stageList} contentContainerStyle={styles.stageWrap}>
+      <View style={styles.stageGrid} collapsable={false}>
         {MAP_STAGES.map((stage) => {
           const done = point.done.includes(stage.key);
           return (
-            <View
-              key={stage.key}
-              style={[
-                styles.stageChip,
-                {
-                  backgroundColor: done ? `${PIN_STYLE.done.color}18` : colors.background,
-                  borderColor: stage.key === stageKey ? colors.primary : "transparent",
-                },
-              ]}
-            >
-              <WorkIcon name={MAP_STAGE_WORK_ICON[stage.key] ?? "survey"} size={12} bare color={done ? PIN_STYLE.done.color : colors.muted} />
-              <Text style={[styles.stageText, { color: done ? PIN_STYLE.done.color : colors.muted }]}>
-                {done ? "✓ " : ""}
+            <View key={stage.key} style={styles.stageCell} collapsable={false}>
+              <View
+                style={[
+                  styles.stageDot,
+                  done
+                    ? { backgroundColor: PIN_STYLE.done.color, borderColor: PIN_STYLE.done.color }
+                    : { backgroundColor: "transparent", borderColor: colors.border },
+                ]}
+              >
+                {done ? <Text style={styles.stageTick}>✓</Text> : null}
+              </View>
+              <Text
+                style={[
+                  styles.stageText,
+                  { color: done ? colors.text : colors.muted },
+                  stage.key === stageKey && { color: colors.primary, fontWeight: "700" },
+                ]}
+                numberOfLines={1}
+              >
                 {stage.label}
               </Text>
             </View>
           );
         })}
-      </ScrollView>
+      </View>
 
       <View style={styles.cardActions}>
         <Button
@@ -295,11 +302,11 @@ function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; s
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, gap: spacing.sm },
+  screen: { flex: 1, gap: 0 },
   flex: { flex: 1 },
   flexShrink: { flex: 1, minWidth: 0 },
   headerButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  filters: { gap: spacing.xs, paddingBottom: spacing.xs },
+  filters: { gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm },
   stageRow: { flexDirection: "row" },
   toggles: { flexDirection: "row", gap: spacing.xs },
   toggle: {
@@ -314,7 +321,7 @@ const styles = StyleSheet.create({
   },
   dot: { width: 10, height: 10, borderRadius: 5 },
   toggleText: { ...typography.caption, fontSize: 13 },
-  mapWrap: { flex: 1, overflow: "hidden", borderRadius: radius.sm },
+  mapWrap: { flex: 1, overflow: "hidden" },
   loading: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   notice: {
     position: "absolute",
@@ -341,28 +348,24 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     gap: spacing.xs,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    elevation: 8,
+    borderTopWidth: 1,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    elevation: 12,
   },
+  handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: spacing.xs },
   cardHead: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm },
   cardTitle: { ...typography.bodyMedium, fontSize: 16 },
   progressRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
   bar: { height: 6, borderRadius: 3, overflow: "hidden" },
   barFill: { height: "100%", borderRadius: 3 },
-  stageList: { maxHeight: 104, marginBottom: spacing.xs },
-  stageWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingVertical: spacing.xs },
-  stageChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderWidth: 1,
-    borderRadius: radius.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  stageText: { ...typography.caption, fontSize: 11 },
+  stageGrid: { flexDirection: "row", flexWrap: "wrap", rowGap: 6, paddingVertical: spacing.xs },
+  stageCell: { width: "33.33%", flexDirection: "row", alignItems: "center", gap: 5, paddingRight: 4 },
+  stageDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  stageTick: { color: "#FFFFFF", fontSize: 9, lineHeight: 11, fontWeight: "700" },
+  stageText: { ...typography.caption, fontSize: 11, flexShrink: 1 },
   // Separated from the scrolling stage chips so they never look cut under the buttons.
   cardActions: { flexDirection: "row", gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(148,163,184,0.35)" },
 });
