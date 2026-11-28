@@ -13,3 +13,6 @@ expo-env.d.ts
 /keystore.properties
 *.keystore
 *.jks
+
+# Local APK copies
+*.apk
