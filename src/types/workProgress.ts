@@ -8,7 +8,6 @@ export type WorkProgressRecord = {
   mobileNumber: string;
   bpTrNumber: string;
   projectName: string;
-  siteArea: string;
   supervisor: string;
   currentStage: WorkStage;
   expectedNextStage: WorkStage;

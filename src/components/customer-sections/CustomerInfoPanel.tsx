@@ -12,7 +12,6 @@ export function useCustomerInfoPanel(customer: CustomerRecord) {
         { label: 'Mobile Number', value: connection.mobileNo },
         { label: 'BP / TR Number', value: connection.trBpNo },
         { label: 'Project', value: customer.projectName },
-        { label: 'Site / Area', value: customer.siteArea },
         { label: 'Address', value: connection.fullAddress },
         { label: 'Connection Type', value: connection.connectionType },
         { label: 'Assigned Plumber', value: connection.plumberName },

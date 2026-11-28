@@ -10,7 +10,7 @@ export function useStatDetailFilters(rows: SupervisorStatDetailRow[]) {
     if (!query) return rows;
 
     return rows.filter((row) =>
-      [row.reference, row.title, row.address, row.site, row.status, row.helper]
+      [row.reference, row.title, row.address, row.status, row.helper]
         .join(" ")
         .toLowerCase()
         .includes(query),

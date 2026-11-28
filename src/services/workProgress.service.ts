@@ -124,7 +124,6 @@ export function mapWorkQueueRow(raw: BackendWorkProgressQueueRow): WorkProgressR
     mobileNumber: raw.mobileNumber ?? "",
     bpTrNumber: raw.trBpNumber,
     projectName: raw.project?.name ?? "",
-    siteArea: raw.site?.name ?? "",
     supervisor: raw.supervisor?.name ?? "",
     currentStage,
     expectedNextStage: nextWorkStage(currentStage),
@@ -144,7 +143,7 @@ export function adaptCustomerForWorkDetail(customer: CustomerRecord) {
     customerName: customer.customerConnection.customerName,
     mobileNumber: customer.customerConnection.mobileNo,
     bpTrNumber: customer.customerConnection.trBpNo,
-    siteArea: customer.siteArea,
+    projectName: customer.projectName,
     // Customers are not owned by a fixed supervisor (R1) - until there is a
     // work-progress update to read the current actor from, there is no
     // reliable "supervisor" to show here.
@@ -157,7 +156,7 @@ export function isSentBack(status: WorkProgressStatus): boolean {
 }
 
 export function buildDetailRecord(
-  customer: { id: string; customerName: string; mobileNumber: string; bpTrNumber: string; siteArea: string; supervisor: string },
+  customer: { id: string; customerName: string; mobileNumber: string; bpTrNumber: string; projectName: string; supervisor: string },
   latest: BackendWorkProgressUpdate | undefined,
 ): WorkProgressRecord {
   const currentStage = latest ? (STAGE_TO_MOBILE[latest.stage] ?? "Survey") : "Survey";
@@ -167,8 +166,7 @@ export function buildDetailRecord(
     customerName: customer.customerName,
     mobileNumber: customer.mobileNumber,
     bpTrNumber: customer.bpTrNumber,
-    projectName: latest?.project?.name ?? "",
-    siteArea: latest?.site?.name ?? customer.siteArea,
+    projectName: latest?.project?.name || customer.projectName,
     supervisor: latest?.supervisor?.name ?? customer.supervisor,
     currentStage,
     expectedNextStage: nextWorkStage(currentStage),
@@ -186,7 +184,6 @@ export type WorkQueueFilterParams = {
   search?: string;
   status?: WorkProgressStatus;
   projectId?: string;
-  siteId?: string;
   stage?: WorkStage;
 };
 
@@ -195,7 +192,6 @@ export function buildWorkQueueQuery(params: WorkQueueFilterParams) {
   if (params.search) query.set("search", params.search);
   if (params.status) query.set("status", STATUS_TO_BACKEND[params.status]);
   if (params.projectId) query.set("projectId", params.projectId);
-  if (params.siteId) query.set("siteId", params.siteId);
   if (params.stage) query.set("stage", STAGE_TO_BACKEND[params.stage]);
   return query;
 }

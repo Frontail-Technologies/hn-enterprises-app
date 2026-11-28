@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import { useAllProjectSitesQuery, useProjectsQuery, useWorkQueueInfiniteQuery, useWorkQueueSummaryQuery } from "@/queries";
+import { useProjectsQuery, useWorkQueueInfiniteQuery, useWorkQueueSummaryQuery } from "@/queries";
 import { WORK_STAGE_ORDER } from "@/services/workProgress.service";
 import type { WorkQueueFilter, WorkStage } from "@/types/workProgress";
 import { dedupeById } from "@/utils/dedupeById";
@@ -13,7 +13,6 @@ export function useWorkQueueFilters() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<WorkQueueFilter>(ALL);
   const [projectFilter, setProjectFilter] = useState<string>(ALL);
-  const [siteFilter, setSiteFilter] = useState<string>(ALL);
   const [stageFilter, setStageFilter] = useState<WorkStage | typeof ALL>(ALL);
 
   useEffect(() => {
@@ -22,15 +21,10 @@ export function useWorkQueueFilters() {
   }, [search]);
 
   const projectsQuery = useProjectsQuery();
-  const allSitesQuery = useAllProjectSitesQuery();
 
   const projectOptions = [
     { value: ALL, label: ALL },
     ...(projectsQuery.data ?? []).map((project) => ({ value: project.id, label: project.name })),
-  ];
-  const siteOptions = [
-    { value: ALL, label: ALL },
-    ...(allSitesQuery.data ?? []).map((site) => ({ value: site.id, label: site.name })),
   ];
   const stageOptions = [ALL, ...WORK_STAGE_ORDER].map((stage) => ({ value: stage, label: stage }));
 
@@ -38,7 +32,6 @@ export function useWorkQueueFilters() {
     search: debouncedSearch || undefined,
     status: statusFilter === ALL ? undefined : statusFilter,
     projectId: projectFilter === ALL ? undefined : projectFilter,
-    siteId: siteFilter === ALL ? undefined : siteFilter,
     stage: stageFilter === ALL ? undefined : stageFilter,
   };
 
@@ -67,12 +60,9 @@ export function useWorkQueueFilters() {
     setStatusFilter,
     projectFilter,
     setProjectFilter,
-    siteFilter,
-    setSiteFilter,
     stageFilter,
     setStageFilter,
     projectOptions,
-    siteOptions,
     stageOptions,
     isLoading,
     isError,

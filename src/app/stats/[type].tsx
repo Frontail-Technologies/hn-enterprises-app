@@ -92,7 +92,7 @@ export default function StatDetailScreen() {
                   onBlur={() => setSearchOpen(false)}
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Search BP/TR, customer, address or site..."
+                  placeholder="Search BP/TR, customer or address..."
                   leftIcon={<Search size={18} color={colors.muted} />}
                   rightIcon={search ? <X size={16} color={colors.muted} /> : undefined}
                   onRightIconPress={() => setSearch('')}

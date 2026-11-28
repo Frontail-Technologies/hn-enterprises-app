@@ -40,10 +40,9 @@ describe('work keys', () => {
     expect(queryKeys.work.queue({ search: 'BP123' })).toEqual(queryKeys.work.queue({ search: 'BP123' }));
   });
 
-  it('project/site/stage each produce a distinct queue key too - not just search/status', () => {
+  it('project/stage each produce a distinct queue key too - not just search/status', () => {
     const base = queryKeys.work.queue({});
     expect(base).not.toEqual(queryKeys.work.queue({ projectId: 'proj-1' }));
-    expect(base).not.toEqual(queryKeys.work.queue({ siteId: 'site-1' }));
     expect(base).not.toEqual(queryKeys.work.queue({ stage: 'GC' }));
   });
 
@@ -128,12 +127,6 @@ describe('masters keys', () => {
   it('uses the canonical factory rather than ad hoc literals', () => {
     expect(startsWith(queryKeys.masters.values('Payment Types'), queryKeys.masters.all)).toBe(true);
     expect(startsWith(queryKeys.masters.customFields, queryKeys.masters.all)).toBe(true);
-  });
-});
-
-describe('projects.sites', () => {
-  it('uses the corrected segment order - fixed label before the variable id, like every sibling key', () => {
-    expect(queryKeys.projects.sites('proj-1')).toEqual(['projects', 'sites', 'proj-1']);
   });
 });
 

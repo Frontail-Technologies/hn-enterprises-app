@@ -39,7 +39,6 @@ export type SupervisorStatDetailRow = {
   customerId?: string;
   title: string;
   reference: string;
-  site: string;
   address: string;
   status:
     | "Done"

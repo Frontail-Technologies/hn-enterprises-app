@@ -7,14 +7,13 @@ export type CustomerGridRow = {
   fullAddress: string;
   mobileNo: string;
   projectName: string;
-  siteArea: string;
   status: string;
   canOpen: boolean;
 };
 
 export type CustomerGridColumnKey = keyof Pick<
   CustomerGridRow,
-  'trBpNo' | 'customerName' | 'siteArea' | 'status' | 'mobileNo' | 'fullAddress'
+  'trBpNo' | 'customerName' | 'projectName' | 'status' | 'mobileNo' | 'fullAddress'
 >;
 
 export type CustomerStatus = 'Active' | 'Pending' | 'On Hold' | 'Completed';
@@ -269,7 +268,6 @@ export type CustomerRecord = {
   id: string;
   status: CustomerStatus;
   projectName: string;
-  siteArea: string;
   city: string;
   createdDate: string;
   customerConnection: CustomerConnectionDetails;

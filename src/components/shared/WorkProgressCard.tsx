@@ -45,7 +45,7 @@ export const WorkProgressCard = memo(function WorkProgressCard({ record }: WorkP
           <View style={styles.referenceRow}>
             <MapPin size={15} color={colors.accent} />
             <Text style={[typography.caption, styles.referenceText, { color: colors.text }]} numberOfLines={1}>
-              {record.projectName} : {record.siteArea}
+              {record.projectName || "-"}
             </Text>
           </View>
           <View style={styles.referenceRow}>

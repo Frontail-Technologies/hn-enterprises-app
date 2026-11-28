@@ -39,7 +39,6 @@ export function useCustomersGrid() {
         fullAddress: customer.customerConnection.fullAddress,
         mobileNo: customer.customerConnection.mobileNo,
         projectName: customer.projectName,
-        siteArea: customer.siteArea,
         status: customer.status,
         canOpen: true,
       })),
@@ -82,7 +81,7 @@ export function useCustomersGrid() {
         id: row.id,
         name: row.customerName,
         trBp: row.trBpNo,
-        site: row.siteArea,
+        project: row.projectName,
       },
     });
     setTimeout(() => {

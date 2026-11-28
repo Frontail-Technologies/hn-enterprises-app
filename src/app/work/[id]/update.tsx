@@ -160,7 +160,7 @@ function WorkProgressUpdateForm({
           <View style={styles.summaryCopy}>
             <Text style={[styles.customerName, { color: colors.text }]}>{record.customerName}</Text>
             <Text style={[typography.caption, { color: colors.muted }]}>
-              {record.bpTrNumber} : {record.siteArea}
+              {[record.bpTrNumber, record.projectName].filter(Boolean).join(" : ")}
             </Text>
           </View>
           <StatusBadge status={record.status} />

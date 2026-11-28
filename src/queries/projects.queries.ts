@@ -10,17 +10,4 @@ export function useProjectsQuery() {
   });
 }
 
-export function useProjectSitesQuery(projectId: string | undefined) {
-  return useQuery({
-    queryKey: queryKeys.projects.sites(projectId ?? ""),
-    queryFn: () => projectsApi.listSites(projectId as string),
-    enabled: Boolean(projectId),
-  });
-}
 
-export function useAllProjectSitesQuery() {
-  return useQuery({
-    queryKey: queryKeys.projects.allSites,
-    queryFn: () => projectsApi.listAllSites(),
-  });
-}

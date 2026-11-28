@@ -49,7 +49,7 @@ describe('adaptCustomerForWorkDetail', () => {
   it('pulls exactly the fields buildDetailRecord needs out of a full CustomerRecord', () => {
     const customer = {
       id: 'cust-1',
-      siteArea: 'Shyam Nagar Block A',
+      projectName: 'Shyam Nagar CGD Project',
       customerConnection: {
         customerName: 'Rajesh Kumar',
         mobileNo: '9876543210',
@@ -65,7 +65,7 @@ describe('adaptCustomerForWorkDetail', () => {
       customerName: 'Rajesh Kumar',
       mobileNumber: '9876543210',
       bpTrNumber: 'BP-100245',
-      siteArea: 'Shyam Nagar Block A',
+      projectName: 'Shyam Nagar CGD Project',
       supervisor: '',
     });
   });
@@ -77,7 +77,7 @@ describe('buildDetailRecord', () => {
     customerName: 'Rajesh Kumar',
     mobileNumber: '9876543210',
     bpTrNumber: 'BP-100245',
-    siteArea: 'Shyam Nagar Block A',
+    projectName: 'Customer Project',
     supervisor: 'Amit Rathore',
   };
 
@@ -123,14 +123,14 @@ describe('buildDetailRecord', () => {
     expect(isSentBack(record.status)).toBe(true);
   });
 
-  it('prefers the latest update’s project/site/supervisor over the customer’s own, but falls back to the customer’s when absent', () => {
-    const withSite = buildDetailRecord(customer, makeUpdate());
-    expect(withSite.siteArea).toBe('Shyam Nagar Block A');
-    expect(withSite.supervisor).toBe('Amit Rathore');
+  it('prefers the latest update’s project/supervisor over the customer’s own, but falls back to the customer’s when absent', () => {
+    const withProject = buildDetailRecord(customer, makeUpdate());
+    expect(withProject.projectName).toBe('Shyam Nagar CGD Project');
+    expect(withProject.supervisor).toBe('Amit Rathore');
 
-    const withoutSite = buildDetailRecord(customer, makeUpdate({ site: null, supervisor: null }));
-    expect(withoutSite.siteArea).toBe(customer.siteArea);
-    expect(withoutSite.supervisor).toBe(customer.supervisor);
+    const withoutProject = buildDetailRecord(customer, makeUpdate({ project: null, supervisor: null }));
+    expect(withoutProject.projectName).toBe(customer.projectName);
+    expect(withoutProject.supervisor).toBe(customer.supervisor);
   });
 });
 
@@ -139,10 +139,9 @@ describe('buildWorkQueueQuery', () => {
     expect(buildWorkQueueQuery({}).toString()).toBe('');
   });
 
-  it('sends the project and site ids straight through, not their display names', () => {
-    const query = buildWorkQueueQuery({ projectId: 'proj-1', siteId: 'site-1' });
+  it('sends the project id straight through, not its display name', () => {
+    const query = buildWorkQueueQuery({ projectId: 'proj-1' });
     expect(query.get('projectId')).toBe('proj-1');
-    expect(query.get('siteId')).toBe('site-1');
   });
 
   it('maps stage and status through the same backend enum used everywhere else', () => {
@@ -160,13 +159,11 @@ describe('buildWorkQueueQuery', () => {
       search: 'Rajesh',
       status: 'In Progress',
       projectId: 'proj-1',
-      siteId: 'site-1',
       stage: 'GC',
     });
     expect(query.get('search')).toBe('Rajesh');
     expect(query.get('status')).toBe('in_progress');
     expect(query.get('projectId')).toBe('proj-1');
-    expect(query.get('siteId')).toBe('site-1');
     expect(query.get('stage')).toBe('gc');
   });
 });

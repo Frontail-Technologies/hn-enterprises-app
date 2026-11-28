@@ -29,7 +29,7 @@ export type ExpenseFieldKey = 'purpose' | 'amount';
 export const NO_PROJECT = 'none';
 
 function customerStub(id: string, name: string, projectId = ''): CustomerOption {
-  return { id, name, trBpNo: '', projectId, projectName: '', siteId: '', siteArea: '', address: '' };
+  return { id, name, trBpNo: '', projectId, projectName: '', address: '' };
 }
 
 function emptyDraft(defaultCategory: ExpenseCategory): ExpenseDraft {

@@ -45,8 +45,6 @@ export const queryKeys = {
   },
   projects: {
     all: ["projects"] as const,
-    sites: (projectId: string) => ["projects", "sites", projectId] as const,
-    allSites: ["projects", "sites", "all"] as const,
   },
   customerMap: ["customer-map"] as const,
   planning: {
@@ -60,14 +58,12 @@ export const queryKeys = {
       search?: string;
       status?: string;
       projectId?: string;
-      siteId?: string;
       stage?: string;
     }) => ["work", "queue", params ?? {}] as const,
     queueSummary: (params?: {
       search?: string;
       status?: string;
       projectId?: string;
-      siteId?: string;
       stage?: string;
     }) => ["work", "queue", "summary", params ?? {}] as const,
     history: (customerId?: string) =>

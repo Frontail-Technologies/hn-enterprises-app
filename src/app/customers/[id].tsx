@@ -423,7 +423,7 @@ export default function CustomerWorkspaceScreen() {
     id?: string;
     name?: string;
     trBp?: string;
-    site?: string;
+    project?: string;
   }>();
   const { customer, error, refetch } = useCustomerRecord(params.id);
 
@@ -448,7 +448,7 @@ export default function CustomerWorkspaceScreen() {
     <CustomerWorkspaceSkeleton
       name={params.name}
       trBp={params.trBp}
-      site={params.site}
+      project={params.project}
     />
   );
 }
@@ -513,7 +513,7 @@ function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
       <StickyHeaderGroup>
         <AppHeader
           title={connection.customerName}
-          subtitle={`${connection.trBpNo} : ${customer.siteArea}`}
+          subtitle={[connection.trBpNo, customer.projectName].filter(Boolean).join(" : ")}
           left={<BackButton />}
           style={styles.header}
         />
@@ -564,11 +564,11 @@ function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
 function CustomerWorkspaceSkeleton({
   name,
   trBp,
-  site,
+  project,
 }: {
   name?: string;
   trBp?: string;
-  site?: string;
+  project?: string;
 }) {
   return (
     <Screen
@@ -579,7 +579,7 @@ function CustomerWorkspaceSkeleton({
       <StickyHeaderGroup>
         <AppHeader
           title={name ?? "Customer"}
-          subtitle={trBp ? `${trBp} : ${site ?? ""}` : undefined}
+          subtitle={trBp ? [trBp, project].filter(Boolean).join(" : ") : undefined}
           left={<BackButton />}
           style={styles.header}
         />
@@ -727,7 +727,7 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
               {connection.customerName}
             </Text>
             <Text style={[typography.caption, { color: colors.muted }]}>
-              {connection.trBpNo} : {customer.siteArea}
+              {[connection.trBpNo, customer.projectName].filter(Boolean).join(" : ")}
             </Text>
           </View>
           <View style={styles.noteField}>

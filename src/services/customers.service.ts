@@ -394,7 +394,6 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     id: raw.id,
     status: STATUS_TO_MOBILE[raw.status] ?? "Pending",
     projectName: raw.project?.name ?? "",
-    siteArea: raw.site?.name ?? "",
     city: raw.city ?? "",
     createdDate: toDateOnly(raw.createdAt),
     customerConnection: connection,
@@ -484,8 +483,6 @@ export type CustomerOption = {
   trBpNo: string;
   projectId: string;
   projectName: string;
-  siteId: string;
-  siteArea: string;
   address: string;
 };
 
@@ -496,8 +493,6 @@ function mapCustomerOption(raw: BackendCustomer): CustomerOption {
     trBpNo: raw.trBpNumber ?? "",
     projectId: raw.project?.id ?? "",
     projectName: raw.project?.name ?? "",
-    siteId: raw.site?.id ?? "",
-    siteArea: raw.site?.name ?? "",
     address: raw.fullAddress ?? "",
   };
 }
@@ -510,7 +505,7 @@ export const customersService = {
     return rows.map(mapCustomer);
   },
 
-  /** Picker options; `projectId` limits them to that project. Sites are optional now. */
+  /** Picker options; `projectId` limits them to that project. */
   async listOptions(search?: string, projectId?: string): Promise<CustomerOption[]> {
     const query = new URLSearchParams({ limit: "200" });
     if (search) query.set("search", search);

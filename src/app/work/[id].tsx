@@ -128,7 +128,7 @@ export default function WorkProgressDetailScreen() {
           </View>
         </View>
         <View style={[styles.referenceBox, { backgroundColor: colors.surfaceMuted }]}>
-          <InfoLine icon={<MapPin size={16} color={colors.accent} />} value={`${record.projectName} : ${record.siteArea}`} />
+          <InfoLine icon={<MapPin size={16} color={colors.accent} />} value={record.projectName || "-"} />
           <InfoLine icon={<Clock3 size={16} color={colors.primary} />} value={`${record.stageDate} : ${record.ageDays} days`} />
         </View>
       </Card>

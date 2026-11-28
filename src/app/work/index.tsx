@@ -30,12 +30,9 @@ export default function WorkQueueScreen() {
     setStatusFilter,
     projectFilter,
     setProjectFilter,
-    siteFilter,
-    setSiteFilter,
     stageFilter,
     setStageFilter,
     projectOptions,
-    siteOptions,
     stageOptions,
     isLoading,
     isError,
@@ -99,7 +96,7 @@ export default function WorkQueueScreen() {
             </View>
 
             <Input
-              placeholder="Search customer, BP/TR, stage or site"
+              placeholder="Search customer, BP/TR or stage"
               value={search}
               onChangeText={setSearch}
               leftIcon={<Search size={18} color={colors.muted} />}
@@ -112,7 +109,6 @@ export default function WorkQueueScreen() {
             </View>
 
             <FilterRow label="Project" options={projectOptions} value={projectFilter} onChange={setProjectFilter} />
-            <FilterRow label="Site" options={siteOptions} value={siteFilter} onChange={setSiteFilter} />
             <FilterRow label="Stage" options={stageOptions} value={stageFilter} onChange={setStageFilter} />
 
             <View style={styles.listHeader}>
