@@ -58,3 +58,16 @@ export function matchMeterType(text: string, meterTypes: string[]): string | nul
   const haystack = squash(text.replace(/,/g, "."));
   return meterTypes.find((type) => type.trim() && haystack.includes(squash(type))) ?? null;
 }
+
+/**
+ * The serial inside a barcode / QR. A plain code is used as it is; a QR that
+ * carries several fields ("SN: RG2391045; Make: ...", a URL with ?sn=...) gives
+ * its labelled / most code-like part.
+ */
+export function serialFromCode(raw: string): string {
+  const value = raw.trim();
+  if (/^[A-Za-z0-9-/]{4,24}$/.test(value)) return value.toUpperCase();
+  const param = value.match(/[?&](sn|serial|meter(no)?|id)=([^&#]+)/i);
+  if (param) return decodeURIComponent(param[3]).trim().toUpperCase();
+  return serialCandidates(value.replace(/[;|,]/g, "\n"))[0] ?? value;
+}

@@ -1,4 +1,4 @@
-import { matchMeterType, readingCandidate, serialCandidates } from "./meterScan";
+import { matchMeterType, readingCandidate, serialCandidates, serialFromCode } from "./meterScan";
 
 describe("serialCandidates", () => {
   it("prefers a labelled serial and skips type / rating codes", () => {
@@ -35,5 +35,17 @@ describe("matchMeterType", () => {
   it("matches a master meter type ignoring spaces and comma decimals", () => {
     expect(matchMeterType("RECHEM G 1,6 Qmax", ["G1.6", "G2.5"])).toBe("G1.6");
     expect(matchMeterType("no type here", ["G1.6"])).toBeNull();
+  });
+});
+
+describe("serialFromCode", () => {
+  it("keeps a plain barcode as it is", () => {
+    expect(serialFromCode("rg2391045")).toBe("RG2391045");
+  });
+  it("picks the serial out of a QR with several fields", () => {
+    expect(serialFromCode("Make: RECHEM; Model: G1.6; SN: RG2391045; Year: 2024")).toBe("RG2391045");
+  });
+  it("reads a serial from a QR link", () => {
+    expect(serialFromCode("https://meters.example.com/m?sn=23110458721&x=1")).toBe("23110458721");
   });
 });
