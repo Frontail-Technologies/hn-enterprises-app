@@ -1,21 +1,16 @@
 import { Tabs, useSegments } from "expo-router";
-import {
-  CalendarDays,
-  FileText,
-  Home,
-  IndianRupee,
-  UsersRound,
-} from "lucide-react-native";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import {
   BackHandler,
+  type ColorValue,
   Platform,
   type PressableProps,
   StyleSheet,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
+import { TabBarIcon, type TabIconName } from "@/components/icons/TabIcons";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { radius } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
@@ -76,7 +71,8 @@ export default function TabsLayout() {
         lazy: false,
         tabBarButton: TabButton,
         tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: colors.accent,
+        // Label in the same brand colour as the filled active icon.
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         sceneStyle: { backgroundColor: colors.background },
         tabBarStyle: {
@@ -95,9 +91,9 @@ export default function TabsLayout() {
         tabBarIconStyle: styles.tabIcon,
         tabBarLabelStyle: {
           ...typography.caption,
-          fontSize: 10,
-          lineHeight: 13,
-          marginTop: 2,
+          fontSize: 11,
+          lineHeight: 14,
+          marginTop: 3,
         },
       }}
     >
@@ -106,9 +102,7 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <Home color={focused ? "#FFFFFF" : color} size={21} strokeWidth={focused ? 2.6 : 2} />
-            </TabIcon>
+            <TabIcon focused={focused} name="home" color={color} />
           ),
         }}
       />
@@ -117,13 +111,7 @@ export default function TabsLayout() {
         options={{
           title: "Attendance",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <CalendarDays
-                color={focused ? "#FFFFFF" : color}
-                size={21}
-                strokeWidth={focused ? 2.6 : 2}
-              />
-            </TabIcon>
+            <TabIcon focused={focused} name="attendance" color={color} />
           ),
         }}
       />
@@ -143,13 +131,7 @@ export default function TabsLayout() {
           title: "Customers",
           href: "/customers",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <UsersRound
-                color={focused ? "#FFFFFF" : color}
-                size={21}
-                strokeWidth={focused ? 2.6 : 2}
-              />
-            </TabIcon>
+            <TabIcon focused={focused} name="customers" color={color} />
           ),
         }}
       />
@@ -158,13 +140,7 @@ export default function TabsLayout() {
         options={{
           title: "DPR/Planning",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <FileText
-                color={focused ? "#FFFFFF" : color}
-                size={21}
-                strokeWidth={focused ? 2.6 : 2}
-              />
-            </TabIcon>
+            <TabIcon focused={focused} name="planning" color={color} />
           ),
         }}
       />
@@ -183,13 +159,7 @@ export default function TabsLayout() {
         options={{
           title: "Expenses",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused}>
-              <IndianRupee
-                color={focused ? "#FFFFFF" : color}
-                size={21}
-                strokeWidth={focused ? 2.6 : 2}
-              />
-            </TabIcon>
+            <TabIcon focused={focused} name="expenses" color={color} />
           ),
         }}
       />
@@ -235,36 +205,26 @@ function TabButton({
 
 const TAB_ICON_TRANSITION_MS = 180;
 
-function TabIcon({
-  children,
-  focused,
-}: {
-  children: ReactNode;
-  focused?: boolean;
-}) {
+/**
+ * Tab icon: outline when idle, filled in the brand colour when active, with a
+ * small lift-in (scale) on activation.
+ */
+function TabIcon({ focused, name, color }: { focused?: boolean; name: TabIconName; color: ColorValue }) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(focused ? 1 : 0);
 
   useEffect(() => {
-    progress.value = reduceMotion
-      ? focused
-        ? 1
-        : 0
-      : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
+    progress.value = reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
   }, [focused, reduceMotion, progress]);
 
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      backgroundColor: interpolateColor(progress.value, [0, 1], [colors.card, colors.primary]),
-    }),
-    // Without these deps, the worklet can keep interpolating from a stale
-    // captured `colors` (e.g. the dark theme's near-black card color) after
-    // a light/dark theme switch, showing a black pill behind inactive tabs.
-    [colors.card, colors.primary],
-  );
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + progress.value * 0.08 }] }));
 
-  return <Animated.View style={[styles.iconPill, animatedStyle]}>{children}</Animated.View>;
+  return (
+    <Animated.View style={[styles.iconWrap, animatedStyle]}>
+      <TabBarIcon name={name} active={Boolean(focused)} color={focused ? colors.primary : String(color)} cutColor={colors.card} size={27} />
+    </Animated.View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -281,14 +241,10 @@ const styles = StyleSheet.create({
   tabIcon: {
     marginTop: 0,
   },
-  iconPill: {
-    width: 34,
-    height: 30,
+  iconWrap: {
+    width: 36,
+    height: 32,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 999,
-    borderWidth: 0,
-    borderColor: "transparent",
-    backgroundColor: "transparent",
   },
 });
