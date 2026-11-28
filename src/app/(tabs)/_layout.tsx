@@ -206,8 +206,8 @@ function TabButton({
 const TAB_ICON_TRANSITION_MS = 180;
 
 /**
- * Tab icon: outline when idle, filled in the brand colour when active, with a
- * small lift-in (scale) on activation.
+ * Tab icon: outline at normal size when idle; filled in the brand colour and
+ * bigger when active.
  */
 function TabIcon({ focused, name, color }: { focused?: boolean; name: TabIconName; color: ColorValue }) {
   const { colors } = useTheme();
@@ -218,11 +218,12 @@ function TabIcon({ focused, name, color }: { focused?: boolean; name: TabIconNam
     progress.value = reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
   }, [focused, reduceMotion, progress]);
 
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + progress.value * 0.08 }] }));
+  // Normal size when idle; only the active tab's icon grows (23px -> ~28px).
+  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + progress.value * 0.22 }] }));
 
   return (
     <Animated.View style={[styles.iconWrap, animatedStyle]}>
-      <TabBarIcon name={name} active={Boolean(focused)} color={focused ? colors.primary : String(color)} cutColor={colors.card} size={27} />
+      <TabBarIcon name={name} active={Boolean(focused)} color={focused ? colors.primary : String(color)} cutColor={colors.card} size={23} />
     </Animated.View>
   );
 }
