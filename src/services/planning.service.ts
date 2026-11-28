@@ -1,36 +1,13 @@
-import { apiRequest, apiRequestPaginated, type PaginationMeta } from "./apiClient";
+import { apiRequest } from "./apiClient";
 
-export type PlanningTaskId =
-  | "survey"
-  | "gi"
-  | "gc"
-  | "laying"
-  | "valve"
-  | "pre"
-  | "conversion"
-  | "jmr"
-  | "testing"
-  | "route"
-  | "commissioning";
+/**
+ * Project-wise planning: one plan (morning) and one DPR (evening) per
+ * supervisor, project and day, with a quantity per task (task ids from
+ * constants/dprTasks.ts).
+ */
 
+export type PlanStatus = "submitted" | "approved" | "sent_back";
 export type DprStatus = "draft" | "submitted" | "approved";
-
-export type PlanTaskPayload = {
-  id: PlanningTaskId;
-  qty?: string;
-  worker?: string;
-  /** Set when the worker was picked from the project's plumbers / labour. */
-  plumberId?: string;
-};
-
-export type DprTaskPayload = {
-  id: PlanningTaskId;
-  plannedQty?: string;
-  completedQty?: string;
-  worker?: string;
-  plumberId?: string;
-  delayReason?: string;
-};
 
 export type PlanningEvidenceFile = {
   id: string;
@@ -40,206 +17,77 @@ export type PlanningEvidenceFile = {
   capturedAt?: string;
 };
 
-/** Admin review of a plan: saving again re-submits a sent-back plan; approved is final. */
-export type PlanStatus = "submitted" | "approved" | "sent_back";
+export type ProjectPlanTask = { id: string; qty?: string };
+export type ProjectDprTask = { id: string; plannedQty?: string; doneQty?: string; delayReason?: string };
+export type ProjectDprManpower = { plumberId?: string; name: string; category?: "plumber" | "labour" };
 
-export type BackendSitePlan = {
+export type ProjectPlan = {
   id: string;
-  status?: PlanStatus;
-  reviewNote?: string | null;
-  reviewedAt?: string | null;
-  reviewedByName?: string | null;
-  customerId: string;
   projectId: string;
-  siteId: string | null;
+  projectName: string | null;
+  supervisorId: string | null;
+  supervisorName: string | null;
   date: string;
-  supervisorId: string;
-  tasks: PlanTaskPayload[];
-  supervisor: { id: string; name: string } | null;
-  site: { id: string; name: string; address: string | null } | null;
-  project: { id: string; name: string } | null;
-  customer: { id: string; name: string; trBpNumber: string } | null;
-};
-
-export type PlanningOverviewStatus = "pending" | "partial" | "done";
-
-export type SiteOverviewRow = {
-  siteId: string;
-  siteName: string;
-  projectId: string;
-  projectName: string;
-  totalCustomers: number;
-  completedCustomers: number;
-  status: PlanningOverviewStatus;
-};
-
-/** One row per project the user is on (planning is per project now). */
-export type ProjectOverviewRow = {
-  projectId: string;
-  projectName: string;
-  totalCustomers: number;
-  completedCustomers: number;
-  status: PlanningOverviewStatus;
-};
-
-export type ProjectCustomerRow = {
-  id: string;
-  trBpNumber: string;
-  customerName: string;
-  projectId: string;
-  siteId: string | null;
-  siteName: string | null;
-};
-
-export type SiteCustomerRow = {
-  id: string;
-  trBpNumber: string;
-  customerName: string;
-  projectId: string;
-  siteId: string;
-};
-
-export type BackendDprRecord = {
-  id: string;
-  customerId: string;
-  projectId: string;
-  siteId: string | null;
-  date: string;
-  supervisorId: string;
-  status: DprStatus;
+  tasks: ProjectPlanTask[];
   remarks: string | null;
-  tasks: DprTaskPayload[];
-  evidence: PlanningEvidenceFile[] | null;
-  submittedAt: string | null;
-  supervisor: { id: string; name: string } | null;
-  site: { id: string; name: string; address: string | null } | null;
-  project: { id: string; name: string } | null;
-  customer: { id: string; name: string; trBpNumber: string } | null;
+  status: PlanStatus;
+  reviewNote: string | null;
+  reviewedAt: string | null;
+  reviewedByName: string | null;
+  updatedAt?: string;
 };
 
-export type PlanningCustomerStatus = "not_planned" | "submitted" | "approved" | "sent_back" | "not_reported" | "reported";
-
-/** One row of the paged DPR / Planning customer list (status for the chosen day). */
-export type PlanningCustomerRow = {
+export type ProjectDpr = {
   id: string;
-  trBpNumber: string;
-  customerName: string;
   projectId: string;
-  projectName: string;
-  siteId: string | null;
-  status: PlanningCustomerStatus;
+  projectName: string | null;
+  supervisorId: string | null;
+  supervisorName: string | null;
+  date: string;
+  tasks: ProjectDprTask[];
+  manpower: ProjectDprManpower[];
+  remarks: string | null;
+  evidence: PlanningEvidenceFile[] | null;
+  status: DprStatus;
+  submittedAt: string | null;
+  updatedAt?: string;
 };
 
-export type PlanningCustomersPage = {
-  items: PlanningCustomerRow[];
-  pagination: PaginationMeta;
-  /** Customers per status for the current project / search ("all" = total). */
-  counts: Record<string, number>;
-};
+export type PlanningListParams = { projectId?: string; date?: string; from?: string; to?: string };
+
+function listQuery(params: PlanningListParams) {
+  const query = new URLSearchParams();
+  if (params.projectId) query.set("projectId", params.projectId);
+  if (params.date) query.set("date", params.date);
+  if (params.from) query.set("from", params.from);
+  if (params.to) query.set("to", params.to);
+  return query.toString();
+}
 
 export const planningApi = {
-  async listSitePlans(params: {
-    siteId?: string;
-    date?: string;
-    supervisorId?: string;
-    projectId?: string;
-    customerId?: string;
-  }): Promise<BackendSitePlan[]> {
-    const query = new URLSearchParams();
-    if (params.projectId) query.set("projectId", params.projectId);
-    if (params.siteId) query.set("siteId", params.siteId);
-    if (params.date) query.set("date", params.date);
-    if (params.supervisorId) query.set("supervisorId", params.supervisorId);
-    if (params.customerId) query.set("customerId", params.customerId);
-    return apiRequest<BackendSitePlan[]>(`/planning/site-plans?${query.toString()}`);
+  /** The user's own plans (the server limits supervisors to their entries and projects). */
+  listPlans(params: PlanningListParams): Promise<ProjectPlan[]> {
+    return apiRequest<ProjectPlan[]>(`/planning/project-plans?${listQuery(params)}`);
   },
 
-  async upsertSitePlan(body: {
-    customerId: string;
+  /** Saving again re-submits a sent-back plan; an approved plan is refused (403). */
+  upsertPlan(body: { projectId: string; date: string; tasks: ProjectPlanTask[]; remarks?: string }): Promise<ProjectPlan> {
+    return apiRequest<ProjectPlan>("/planning/project-plans", { method: "PUT", body: JSON.stringify(body) });
+  },
+
+  listDprs(params: PlanningListParams): Promise<ProjectDpr[]> {
+    return apiRequest<ProjectDpr[]>(`/planning/project-dprs?${listQuery(params)}`);
+  },
+
+  upsertDpr(body: {
     projectId: string;
-    /** Optional: the server takes the customer's own site. */
-    siteId?: string | null;
     date: string;
-    tasks: PlanTaskPayload[];
-  }): Promise<BackendSitePlan> {
-    return apiRequest<BackendSitePlan>("/planning/site-plans", {
-      method: "PUT",
-      body: JSON.stringify({ ...body, siteId: body.siteId || undefined }),
-    });
-  },
-
-  async listDprRecords(params: {
-    siteId?: string;
-    date?: string;
-    supervisorId?: string;
-    projectId?: string;
-    customerId?: string;
-  }): Promise<BackendDprRecord[]> {
-    const query = new URLSearchParams();
-    if (params.projectId) query.set("projectId", params.projectId);
-    if (params.siteId) query.set("siteId", params.siteId);
-    if (params.date) query.set("date", params.date);
-    if (params.supervisorId) query.set("supervisorId", params.supervisorId);
-    if (params.customerId) query.set("customerId", params.customerId);
-    return apiRequest<BackendDprRecord[]>(`/planning/dpr-records?${query.toString()}`);
-  },
-
-  async upsertDprRecord(body: {
-    customerId: string;
-    projectId: string;
-    siteId?: string | null;
-    date: string;
-    status?: DprStatus;
+    tasks: ProjectDprTask[];
+    manpower?: ProjectDprManpower[];
     remarks?: string;
-    tasks: DprTaskPayload[];
     evidence?: PlanningEvidenceFile[];
-  }): Promise<BackendDprRecord> {
-    return apiRequest<BackendDprRecord>("/planning/dpr-records", {
-      method: "PUT",
-      body: JSON.stringify({ ...body, siteId: body.siteId || undefined }),
-    });
-  },
-
-  async getWorkPlanningOverview(date: string): Promise<SiteOverviewRow[]> {
-    return apiRequest<SiteOverviewRow[]>(`/planning/site-plans/overview?date=${encodeURIComponent(date)}`);
-  },
-
-  async getDprOverview(date: string): Promise<SiteOverviewRow[]> {
-    return apiRequest<SiteOverviewRow[]>(`/planning/dpr-records/overview?date=${encodeURIComponent(date)}`);
-  },
-
-  async getProjectOverview(date: string, mode: "work" | "dpr"): Promise<ProjectOverviewRow[]> {
-    return apiRequest<ProjectOverviewRow[]>(
-      `/planning/project-overview?date=${encodeURIComponent(date)}&mode=${mode}`,
-    );
-  },
-
-  async listProjectCustomers(projectId: string): Promise<ProjectCustomerRow[]> {
-    return apiRequest<ProjectCustomerRow[]>(`/planning/project-customers?projectId=${encodeURIComponent(projectId)}`);
-  },
-
-  async listCustomersPage(params: {
-    date: string;
-    mode: "work" | "dpr";
-    projectId?: string;
-    status?: string;
-    search?: string;
-    page: number;
-    limit: number;
-  }): Promise<PlanningCustomersPage> {
-    const query = new URLSearchParams({ date: params.date, mode: params.mode, page: String(params.page), limit: String(params.limit) });
-    if (params.projectId) query.set("projectId", params.projectId);
-    if (params.status && params.status !== "all") query.set("status", params.status);
-    if (params.search?.trim()) query.set("search", params.search.trim());
-    const { data, pagination, meta } = await apiRequestPaginated<PlanningCustomerRow[]>(`/planning/customers?${query.toString()}`);
-    return {
-      items: data ?? [],
-      pagination: pagination ?? { page: params.page, limit: params.limit, total: (data ?? []).length, totalPages: 1 },
-      counts: (meta?.counts as Record<string, number> | undefined) ?? {},
-    };
-  },
-
-  async listSiteCustomers(siteId: string): Promise<SiteCustomerRow[]> {
-    return apiRequest<SiteCustomerRow[]>(`/planning/site-customers?siteId=${encodeURIComponent(siteId)}`);
+    status?: "draft" | "submitted";
+  }): Promise<ProjectDpr> {
+    return apiRequest<ProjectDpr>("/planning/project-dprs", { method: "PUT", body: JSON.stringify(body) });
   },
 };

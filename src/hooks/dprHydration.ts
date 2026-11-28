@@ -1,17 +1,15 @@
 import { dprTaskTemplates } from '@/constants/dprTasks';
-import type { BackendDprRecord, DprStatus, PlanningEvidenceFile } from '@/services/planning.service';
+import type { PlanningEvidenceFile, ProjectDpr, ProjectDprManpower, ProjectPlan } from '@/services/planning.service';
 import type { DprItem } from '@/types/planning';
 import type { EvidenceFile } from '@/types/evidence';
 import { isEvidenceDirty } from '@/utils/evidenceSnapshot';
 import { isEqualSnapshot } from '@/utils/isEqualSnapshot';
 
-
 export const initialDprItems: DprItem[] = dprTaskTemplates.map((task) => ({
   id: task.id,
   label: task.label,
   plannedQty: '',
-  completedQty: '',
-  worker: '',
+  doneQty: '',
   delayReason: '',
 }));
 
@@ -27,8 +25,8 @@ export function fromPlanningEvidence(files: PlanningEvidenceFile[]): EvidenceFil
   }));
 }
 
-export function computeDprScopeKey(customerId: string | undefined, date: string | undefined, userId: string | undefined): string {
-  return `${customerId ?? ''}::${date ?? ''}::${userId ?? ''}`;
+export function computeDprScopeKey(projectId: string | undefined, date: string | undefined, userId: string | undefined): string {
+  return `${projectId ?? ''}::${date ?? ''}::${userId ?? ''}`;
 }
 
 export function shouldHydrateDprDraft(hydratedFor: string | null, scopeKey: string, isLoading: boolean): boolean {
@@ -37,50 +35,57 @@ export function shouldHydrateDprDraft(hydratedFor: string | null, scopeKey: stri
 
 export type DprDraftState = {
   items: DprItem[];
+  manpower: ProjectDprManpower[];
   remarks: string;
   evidence: EvidenceFile[];
 };
 
-export function buildDprDraft(existing: BackendDprRecord | undefined): DprDraftState {
-  if (!existing) {
-    return { items: initialDprItems, remarks: '', evidence: [] };
-  }
-
+/**
+ * Form state from the saved DPR, with the day's plan filling the "planned"
+ * column wherever the DPR has no planned quantity of its own.
+ */
+export function buildDprDraft(existing: ProjectDpr | undefined, plan?: ProjectPlan): DprDraftState {
+  const planQty = new Map((plan?.tasks ?? []).map((task) => [task.id, task.qty ?? '']));
   return {
     items: dprTaskTemplates.map((task) => {
-      const match = existing.tasks.find((item) => item.id === task.id);
+      const match = existing?.tasks.find((item) => item.id === task.id);
       return {
-        ...task,
-        plannedQty: match?.plannedQty ?? '',
-        completedQty: match?.completedQty ?? '',
-        worker: match?.worker ?? '',
-        plumberId: match?.plumberId,
+        id: task.id,
+        label: task.label,
+        plannedQty: match?.plannedQty || planQty.get(task.id) || '',
+        doneQty: match?.doneQty ?? '',
         delayReason: match?.delayReason ?? '',
       };
     }),
-    remarks: existing.remarks ?? '',
-    evidence: fromPlanningEvidence(existing.evidence ?? []),
+    manpower: existing?.manpower ?? [],
+    remarks: existing?.remarks ?? '',
+    evidence: fromPlanningEvidence(existing?.evidence ?? []),
   };
 }
 
-type DprItemSnapshot = Record<string, { plannedQty: string; completedQty: string; worker: string; plumberId?: string; delayReason: string }>;
+type DprItemSnapshot = Record<string, { plannedQty: string; doneQty: string; delayReason: string }>;
 
 export function normalizeDprItems(items: DprItem[]): DprItemSnapshot {
   return Object.fromEntries(
-    items.map((item) => [
-      item.id,
-      { plannedQty: item.plannedQty, completedQty: item.completedQty, worker: item.worker, plumberId: item.plumberId, delayReason: item.delayReason },
-    ]),
+    items.map((item) => [item.id, { plannedQty: item.plannedQty, doneQty: item.doneQty, delayReason: item.delayReason }]),
   );
 }
 
+const manpowerKey = (rows: ProjectDprManpower[]) =>
+  rows
+    .map((row) => row.plumberId ?? `name:${row.name}`)
+    .sort()
+    .join('|');
+
 export function hasDprContentChanged(current: DprDraftState, baseline: DprDraftState): boolean {
   const itemsChanged = !isEqualSnapshot(normalizeDprItems(current.items), normalizeDprItems(baseline.items));
+  const manpowerChanged = manpowerKey(current.manpower) !== manpowerKey(baseline.manpower);
   const remarksChanged = current.remarks !== baseline.remarks;
   const evidenceChanged = isEvidenceDirty(current.evidence, baseline.evidence);
-  return itemsChanged || remarksChanged || evidenceChanged;
+  return itemsChanged || manpowerChanged || remarksChanged || evidenceChanged;
 }
 
-export function requiresDprWorkflowTransition(status: DprStatus | undefined): boolean {
+/** A DPR that isn't submitted yet can be submitted even without edits (e.g. a plan-prefilled one). */
+export function requiresDprWorkflowTransition(status: ProjectDpr['status'] | undefined): boolean {
   return status !== 'submitted' && status !== 'approved';
 }

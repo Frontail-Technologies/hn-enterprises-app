@@ -51,31 +51,8 @@ export const queryKeys = {
   customerMap: ["customer-map"] as const,
   planning: {
     all: ["planning"] as const,
-    sitePlans: (params: {
-      projectId?: string;
-      siteId?: string;
-      supervisorId?: string;
-      customerId?: string;
-      date?: string;
-    }) => ["planning", "site-plans", params] as const,
-    dprRecords: (params: {
-      projectId?: string;
-      siteId?: string;
-      supervisorId?: string;
-      customerId?: string;
-      date?: string;
-    }) => ["planning", "dpr-records", params] as const,
-    workOverview: (date: string) =>
-      ["planning", "work-overview", date] as const,
-    dprOverview: (date: string) => ["planning", "dpr-overview", date] as const,
-    siteCustomers: (siteId: string) =>
-      ["planning", "site-customers", siteId] as const,
-    projectOverview: (date: string, mode: "work" | "dpr") =>
-      ["planning", "project-overview", date, mode] as const,
-    projectCustomers: (projectId: string) =>
-      ["planning", "project-customers", projectId] as const,
-    customers: (params: { date: string; mode: string; projectId: string; status: string; search: string }) =>
-      ["planning", "customers", params] as const,
+    plans: (params: { projectId?: string; date?: string; from?: string; to?: string }) => ["planning", "plans", params] as const,
+    dprs: (params: { projectId?: string; date?: string; from?: string; to?: string }) => ["planning", "dprs", params] as const,
   },
   work: {
     all: ["work"] as const,

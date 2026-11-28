@@ -7,187 +7,140 @@ import {
   shouldHydrateDprDraft,
   type DprDraftState,
 } from './dprHydration';
-import type { BackendDprRecord } from '@/services/planning.service';
+import type { ProjectDpr, ProjectPlan } from '@/services/planning.service';
 
-
-function makeRecord(overrides: Partial<BackendDprRecord> = {}): BackendDprRecord {
+function makeDpr(overrides: Partial<ProjectDpr> = {}): ProjectDpr {
   return {
     id: 'dpr-1',
-    customerId: 'cust-1',
     projectId: 'proj-1',
-    siteId: 'site-1',
-    date: '2026-01-01',
+    projectName: 'Project A',
     supervisorId: 'sup-1',
-    status: 'submitted',
+    supervisorName: 'Amit',
+    date: '2026-01-01',
+    tasks: [{ id: 'survey', plannedQty: '10', doneQty: '8', delayReason: '' }],
+    manpower: [{ plumberId: 'pl-1', name: 'Ramesh', category: 'plumber' }],
     remarks: 'All good',
-    tasks: [
-      { id: 'survey', plannedQty: '10', completedQty: '8', worker: 'Ramesh', delayReason: '' },
-    ],
-    evidence: [
-      { id: 'ev-1', fileName: 'photo.jpg', fileUrl: 'https://cdn.example.com/photo.jpg', mimeType: 'image/jpeg' },
-    ],
+    evidence: [{ id: 'ev-1', fileName: 'photo.jpg', fileUrl: 'https://cdn.example.com/photo.jpg', mimeType: 'image/jpeg' }],
+    status: 'submitted',
     submittedAt: '2026-01-01T10:00:00.000Z',
-    supervisor: { id: 'sup-1', name: 'Amit' },
-    site: { id: 'site-1', name: 'Site A', address: null },
-    project: { id: 'proj-1', name: 'Project A' },
-    customer: { id: 'cust-1', name: 'Rajesh Kumar', trBpNumber: 'BP-1' },
+    ...overrides,
+  };
+}
+
+function makePlan(overrides: Partial<ProjectPlan> = {}): ProjectPlan {
+  return {
+    id: 'plan-1',
+    projectId: 'proj-1',
+    projectName: 'Project A',
+    supervisorId: 'sup-1',
+    supervisorName: 'Amit',
+    date: '2026-01-01',
+    tasks: [
+      { id: 'survey', qty: '12' },
+      { id: 'gi', qty: '5' },
+    ],
+    remarks: null,
+    status: 'approved',
+    reviewNote: null,
+    reviewedAt: null,
+    reviewedByName: null,
     ...overrides,
   };
 }
 
 describe('buildDprDraft', () => {
-  it('initializes correctly from an existing DPR record', () => {
-    const draft = buildDprDraft(makeRecord());
-
+  it('loads tasks, manpower, remarks and photos from a saved DPR', () => {
+    const draft = buildDprDraft(makeDpr());
     expect(draft.remarks).toBe('All good');
-    expect(draft.evidence).toEqual([
-      expect.objectContaining({ id: 'ev-1', fileName: 'photo.jpg', fileUrl: 'https://cdn.example.com/photo.jpg' }),
-    ]);
-    const survey = draft.items.find((item) => item.id === 'survey');
-    expect(survey).toMatchObject({ plannedQty: '10', completedQty: '8', worker: 'Ramesh' });
+    expect(draft.manpower).toEqual([{ plumberId: 'pl-1', name: 'Ramesh', category: 'plumber' }]);
+    expect(draft.evidence).toEqual([expect.objectContaining({ id: 'ev-1', fileUrl: 'https://cdn.example.com/photo.jpg' })]);
+    expect(draft.items.find((item) => item.id === 'survey')).toMatchObject({ plannedQty: '10', doneQty: '8' });
     expect(draft.items).toHaveLength(initialDprItems.length);
-    const untouched = draft.items.find((item) => item.id === 'gi');
-    expect(untouched).toMatchObject({ plannedQty: '', completedQty: '', worker: '', delayReason: '' });
   });
 
-  it('initializes a blank draft when there is no existing record', () => {
-    const draft = buildDprDraft(undefined);
-
-    expect(draft).toEqual({ items: initialDprItems, remarks: '', evidence: [] });
+  it('is blank with no DPR and no plan', () => {
+    expect(buildDprDraft(undefined)).toEqual({ items: initialDprItems, manpower: [], remarks: '', evidence: [] });
   });
 
-  it('treats a null remarks/evidence server record the same as a blank one for those fields', () => {
-    const draft = buildDprDraft(makeRecord({ remarks: null, evidence: null }));
+  it("fills planned quantities from the day's plan when there is no DPR yet", () => {
+    const draft = buildDprDraft(undefined, makePlan());
+    expect(draft.items.find((item) => item.id === 'survey')?.plannedQty).toBe('12');
+    expect(draft.items.find((item) => item.id === 'gi')?.plannedQty).toBe('5');
+    expect(draft.items.find((item) => item.id === 'gc')?.plannedQty).toBe('');
+  });
 
+  it("keeps the DPR's own planned quantity over the plan's", () => {
+    const draft = buildDprDraft(makeDpr(), makePlan());
+    expect(draft.items.find((item) => item.id === 'survey')?.plannedQty).toBe('10');
+    expect(draft.items.find((item) => item.id === 'gi')?.plannedQty).toBe('5');
+  });
+
+  it('treats null remarks / evidence like blank ones', () => {
+    const draft = buildDprDraft(makeDpr({ remarks: null, evidence: null }));
     expect(draft.remarks).toBe('');
     expect(draft.evidence).toEqual([]);
   });
 });
 
 describe('shouldHydrateDprDraft', () => {
-  const scopeKey = computeDprScopeKey('cust-1', '2026-01-01', 'sup-1');
-
-  it('hydrates a fresh mount (no scope hydrated yet)', () => {
-    expect(shouldHydrateDprDraft(null, scopeKey, false)).toBe(true);
+  it('hydrates a fresh mount', () => {
+    expect(shouldHydrateDprDraft(null, 'p::d::u', false)).toBe(true);
   });
-
-  it('does not hydrate while the query is still loading', () => {
-    expect(shouldHydrateDprDraft(null, scopeKey, true)).toBe(false);
+  it('waits while loading', () => {
+    expect(shouldHydrateDprDraft(null, 'p::d::u', true)).toBe(false);
   });
-
-  it('does NOT re-hydrate on a background refetch of the same scope - the Phase A bug', () => {
-    expect(shouldHydrateDprDraft(scopeKey, scopeKey, false)).toBe(false);
+  it('does not re-hydrate the same scope on a background refetch', () => {
+    expect(shouldHydrateDprDraft('p::d::u', 'p::d::u', false)).toBe(false);
   });
-
-  it('allows exactly one re-hydration when the scope genuinely changes', () => {
-    const previousScope = computeDprScopeKey('cust-1', '2026-01-01', 'sup-1');
-    const newScope = computeDprScopeKey('cust-2', '2026-01-02', 'sup-1');
-
-    expect(shouldHydrateDprDraft(previousScope, newScope, false)).toBe(true);
-    expect(shouldHydrateDprDraft(newScope, newScope, false)).toBe(false);
+  it('re-hydrates when the scope changes', () => {
+    expect(shouldHydrateDprDraft('p::d::u', 'p::d2::u', false)).toBe(true);
   });
 });
 
 describe('computeDprScopeKey', () => {
-  it('produces a stable, distinct key per (customer, date, supervisor)', () => {
-    const a = computeDprScopeKey('cust-1', '2026-01-01', 'sup-1');
-    const b = computeDprScopeKey('cust-1', '2026-01-02', 'sup-1');
-    const c = computeDprScopeKey('cust-2', '2026-01-01', 'sup-1');
-
-    expect(a).not.toBe(b);
-    expect(a).not.toBe(c);
-    expect(computeDprScopeKey('cust-1', '2026-01-01', 'sup-1')).toBe(a);
+  it('is distinct per project, date and user', () => {
+    expect(computeDprScopeKey('p1', '2026-01-01', 'u1')).not.toBe(computeDprScopeKey('p2', '2026-01-01', 'u1'));
+    expect(computeDprScopeKey('p1', '2026-01-01', 'u1')).not.toBe(computeDprScopeKey('p1', '2026-01-02', 'u1'));
   });
-
-  it('handles undefined segments without throwing', () => {
-    expect(() => computeDprScopeKey(undefined, undefined, undefined)).not.toThrow();
+  it('handles undefined parts', () => {
+    expect(computeDprScopeKey(undefined, undefined, undefined)).toBe('::::');
   });
 });
 
-
 describe('hasDprContentChanged', () => {
-  const baseline: DprDraftState = buildDprDraft(undefined);
+  const baseline: DprDraftState = buildDprDraft(makeDpr());
 
-  it('is false for an untouched draft compared against itself', () => {
+  it('is false for an untouched draft', () => {
     expect(hasDprContentChanged(baseline, baseline)).toBe(false);
   });
 
-  it('is true when a task field changes', () => {
-    const current: DprDraftState = {
-      ...baseline,
-      items: baseline.items.map((item) => (item.id === 'survey' ? { ...item, completedQty: '5' } : item)),
-    };
-    expect(hasDprContentChanged(current, baseline)).toBe(true);
-  });
-
-  it('is false again when a changed task field is reverted', () => {
-    const edited: DprDraftState = {
-      ...baseline,
-      items: baseline.items.map((item) => (item.id === 'survey' ? { ...item, completedQty: '5' } : item)),
-    };
-    const reverted: DprDraftState = {
-      ...edited,
-      items: edited.items.map((item) => (item.id === 'survey' ? { ...item, completedQty: '' } : item)),
-    };
+  it('is true when a task quantity changes, false once reverted', () => {
+    const changed = { ...baseline, items: baseline.items.map((item) => (item.id === 'survey' ? { ...item, doneQty: '9' } : item)) };
+    expect(hasDprContentChanged(changed, baseline)).toBe(true);
+    const reverted = { ...changed, items: changed.items.map((item) => (item.id === 'survey' ? { ...item, doneQty: '8' } : item)) };
     expect(hasDprContentChanged(reverted, baseline)).toBe(false);
   });
 
-  it('is true when remarks change', () => {
-    expect(hasDprContentChanged({ ...baseline, remarks: 'Delayed due to rain' }, baseline)).toBe(true);
+  it('is true when manpower changes, not when only the order changes', () => {
+    const added = { ...baseline, manpower: [...baseline.manpower, { name: 'Sita', category: 'labour' as const }] };
+    expect(hasDprContentChanged(added, baseline)).toBe(true);
+    const twoBase = { ...baseline, manpower: [{ plumberId: 'a', name: 'A' }, { plumberId: 'b', name: 'B' }] };
+    const swapped = { ...baseline, manpower: [{ plumberId: 'b', name: 'B' }, { plumberId: 'a', name: 'A' }] };
+    expect(hasDprContentChanged(swapped, twoBase)).toBe(false);
   });
 
-  it('is true when evidence is added, and false again once removed back to baseline', () => {
-    const withEvidence: DprDraftState = {
-      ...baseline,
-      evidence: [{ id: 'new', fileName: 'photo.jpg', uri: 'file:///local/photo.jpg', status: 'Pending' }],
-    };
-    expect(hasDprContentChanged(withEvidence, baseline)).toBe(true);
-
-    const removedAgain: DprDraftState = { ...withEvidence, evidence: [] };
-    expect(hasDprContentChanged(removedAgain, baseline)).toBe(false);
+  it('is true when remarks change', () => {
+    expect(hasDprContentChanged({ ...baseline, remarks: 'Rain' }, baseline)).toBe(true);
   });
 });
 
 describe('requiresDprWorkflowTransition', () => {
-  it('is true when there is no filed record yet', () => {
+  it('is true with nothing filed yet or a draft', () => {
     expect(requiresDprWorkflowTransition(undefined)).toBe(true);
-  });
-
-  it('is true for a draft record - Submit is itself the transition', () => {
     expect(requiresDprWorkflowTransition('draft')).toBe(true);
   });
-
-  it('is false once already submitted - nothing left to transition to on unchanged content', () => {
+  it('is false once submitted or approved', () => {
     expect(requiresDprWorkflowTransition('submitted')).toBe(false);
-  });
-
-  it('is false once approved', () => {
     expect(requiresDprWorkflowTransition('approved')).toBe(false);
-  });
-});
-
-describe('canSubmit (hasContentChanges || requiresWorkflowTransition)', () => {
-  const baseline: DprDraftState = buildDprDraft(undefined);
-
-  it('an unchanged draft can still submit - the draft -> submitted transition is the point', () => {
-    const canSubmit = hasDprContentChanged(baseline, baseline) || requiresDprWorkflowTransition('draft');
-    expect(canSubmit).toBe(true);
-  });
-
-  it('an unchanged already-submitted record cannot submit again - would be a pointless mutation', () => {
-    const canSubmit = hasDprContentChanged(baseline, baseline) || requiresDprWorkflowTransition('submitted');
-    expect(canSubmit).toBe(false);
-  });
-
-  it('a changed already-submitted record can still submit', () => {
-    const edited: DprDraftState = { ...baseline, remarks: 'Correction' };
-    const canSubmit = hasDprContentChanged(edited, baseline) || requiresDprWorkflowTransition('submitted');
-    expect(canSubmit).toBe(true);
-  });
-
-  it('a changed approved record can still submit (resubmit / correction)', () => {
-    const edited: DprDraftState = { ...baseline, remarks: 'Correction after approval' };
-    const canSubmit = hasDprContentChanged(edited, baseline) || requiresDprWorkflowTransition('approved');
-    expect(canSubmit).toBe(true);
   });
 });
