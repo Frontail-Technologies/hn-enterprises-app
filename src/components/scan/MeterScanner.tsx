@@ -10,7 +10,7 @@ import { radius, spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { selectionHaptic, successHaptic } from "@/lib/haptics";
-import { matchMeterType, readingCandidate, serialCandidates, serialFromCode, type OcrElement } from "@/utils/meterScan";
+import { matchMeterType, readingCandidate, serialCandidates, type OcrElement } from "@/utils/meterScan";
 
 export type MeterScanResult = {
   serial: string;
@@ -75,11 +75,8 @@ export function MeterScanner({
   };
 
   const onBarcode = (result: BarcodeScanningResult) => {
-    const raw = result.data?.trim();
-    if (!raw || review) return;
-    // QR codes often carry several fields or a link: keep just the serial.
-    const value = serialFromCode(raw);
-    if (value === barcode) return;
+    const value = result.data?.trim();
+    if (!value || value === barcode || review) return;
     selectionHaptic();
     setBarcode(value);
   };
@@ -185,7 +182,7 @@ export function MeterScanner({
                   <Pressable onPress={useBarcodeOnly} style={styles.barcodeChip}>
                     <ScanLine size={16} color="#16a34a" />
                     <Text style={styles.barcodeText} numberOfLines={1}>
-                      QR / Barcode: {barcode}
+                      Barcode: {barcode}
                     </Text>
                     <Text style={styles.barcodeUse}>Use</Text>
                   </Pressable>
