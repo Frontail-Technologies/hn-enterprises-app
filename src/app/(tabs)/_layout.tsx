@@ -6,9 +6,10 @@ import {
   Platform,
   type PressableProps,
   StyleSheet,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
 import { TabBarIcon, type TabIconName } from "@/components/icons/TabIcons";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
@@ -215,16 +216,40 @@ function TabIcon({ focused, name, color }: { focused?: boolean; name: TabIconNam
   const progress = useSharedValue(focused ? 1 : 0);
 
   useEffect(() => {
-    progress.value = reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
+    const target = focused ? 1 : 0;
+    // Springy pop when a tab becomes active, a quick settle when it is left.
+    progress.value = reduceMotion
+      ? target
+      : focused
+        ? withSpring(target, { damping: 11, stiffness: 240, mass: 0.7 })
+        : withTiming(target, { duration: TAB_ICON_TRANSITION_MS });
   }, [focused, reduceMotion, progress]);
 
-  // Normal size when idle; only the active tab's icon grows (23px -> ~28px).
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + progress.value * 0.22 }] }));
+  // Icon: normal size when idle; the active one grows (23px -> ~28px) and lifts a little.
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -3 * progress.value }, { scale: 1 + progress.value * 0.22 }],
+  }));
+  // Soft brand-coloured glow that blooms behind the active icon.
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: -3 * progress.value }, { scale: 0.4 + progress.value * 0.6 }],
+  }));
+  // Outline fades out while the filled shape fades in.
+  const filledStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const outlineStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.value }));
 
   return (
-    <Animated.View style={[styles.iconWrap, animatedStyle]}>
-      <TabBarIcon name={name} active={Boolean(focused)} color={focused ? colors.primary : String(color)} cutColor={colors.card} size={23} />
-    </Animated.View>
+    <View style={styles.iconWrap} collapsable={false}>
+      <Animated.View style={[styles.glow, { backgroundColor: colors.softOrange }, glowStyle]} />
+      <Animated.View style={iconStyle} collapsable={false}>
+        <Animated.View style={outlineStyle} collapsable={false}>
+          <TabBarIcon name={name} active={false} color={String(color)} cutColor={colors.card} size={23} />
+        </Animated.View>
+        <Animated.View style={[styles.iconLayer, filledStyle]} collapsable={false}>
+          <TabBarIcon name={name} active color={colors.primary} cutColor={colors.softOrange} size={23} />
+        </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
@@ -243,9 +268,20 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   iconWrap: {
-    width: 36,
-    height: 32,
+    width: 44,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
+  },
+  glow: {
+    position: "absolute",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  iconLayer: {
+    position: "absolute",
+    top: 0,
+    left: 0,
   },
 });
