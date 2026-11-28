@@ -1,6 +1,9 @@
-import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ScanLine } from "lucide-react-native";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
+import { MeterScanner, type MeterScanResult } from "@/components/scan/MeterScanner";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { InlineFieldError } from "@/components/ui/InlineFieldError";
@@ -27,6 +30,8 @@ import { normalizeError } from "@/utils/normalizeError";
 import { getRequiredFieldErrors } from "@/utils/validateRequired";
 import type { CustomerRecord } from "@/types/customers";
 import type { EvidenceFile } from "@/types/evidence";
+import { customersService } from "@/services/customers.service";
+import { toDateKey } from "@/utils/date";
 
 export function useMeterCommissioningPanel(
   customer: CustomerRecord,
@@ -77,6 +82,52 @@ export function useMeterCommissioningPanel(
     [meterTypes],
   );
   const [meterTypeOpen, setMeterTypeOpen] = useState(false);
+
+  // ---- Scan (camera): fills the fields after the supervisor confirms ----
+  const [scanMode, setScanMode] = useState<"meter" | "regulator" | null>(null);
+  // The evidence list re-mounts with the scanned photo added (it owns its list).
+  const [evidenceSeed, setEvidenceSeed] = useState<{ key: number; files: EvidenceFile[] }>({ key: 0, files: meter.evidence ?? [] });
+
+  const applyScan = (result: MeterScanResult) => {
+    if (scanMode === "regulator") {
+      updateField("regulatorNo", result.serial);
+    } else {
+      setField("meterNo", result.serial);
+      if (result.reading) setField("meterReading", result.reading);
+      if (result.meterType) setField("meterType", result.meterType);
+      if (!values.installationDate && result.capturedAt) setField("installationDate", toDateKey(new Date(result.capturedAt)));
+    }
+    if (result.photoUri) {
+      const stamp = result.capturedAt ?? "";
+      const photo: EvidenceFile = {
+        id: `scan-${stamp || result.photoUri}`,
+        label: scanMode === "regulator" ? "Regulator scan" : "Meter scan",
+        fileName: `${scanMode === "regulator" ? "regulator" : "meter"}-${stamp.replace(/\D/g, "") || "scan"}.jpg`,
+        uri: result.photoUri,
+        mimeType: "image/jpeg",
+        status: "Pending",
+        capturedAt: stamp || undefined,
+      };
+      const next = [...evidence, photo];
+      setEvidence(next);
+      setEvidenceSeed((current) => ({ key: current.key + 1, files: next }));
+    }
+    showToast(scanMode === "regulator" ? "Regulator number filled" : "Meter details filled. Check and submit.", "success");
+  };
+
+  // Same meter number on another customer? (debounced, server check)
+  const [meterToCheck, setMeterToCheck] = useState(values.meterNo.trim());
+  useEffect(() => {
+    const timer = setTimeout(() => setMeterToCheck(values.meterNo.trim()), 500);
+    return () => clearTimeout(timer);
+  }, [values.meterNo]);
+  const meterCheck = useQuery({
+    queryKey: ["customers", "meter-check", meterToCheck, customer.id],
+    queryFn: () => customersService.checkMeter(meterToCheck, customer.id),
+    enabled: meterToCheck.length >= 4,
+    staleTime: 60_000,
+  });
+  const meterOwner = meterCheck.data ?? null;
 
   const setField = <K extends keyof typeof values>(
     key: K,
@@ -144,7 +195,16 @@ export function useMeterCommissioningPanel(
           error={errors.meterNo}
           value={values.meterNo}
           onChangeText={(value) => setField("meterNo", value)}
+          rightIcon={<ScanLine size={20} color={colors.primary} />}
+          onRightIconPress={() => setScanMode("meter")}
         />
+        {meterOwner ? (
+          <Text style={[typography.caption, { color: colors.red, marginTop: -spacing.xs }]}>
+            {meterOwner.otherProject
+              ? "This meter number is already used on a customer in another project."
+              : `This meter number is already on ${meterOwner.name || "another customer"}${meterOwner.trBpNumber ? ` (${meterOwner.trBpNumber})` : ""}.`}
+          </Text>
+        ) : null}
         <View style={styles.fieldGroup}>
           <SimpleSelect
             label="Meter Type"
@@ -167,6 +227,8 @@ export function useMeterCommissioningPanel(
           label="Regulator Number"
           value={values.regulatorNo}
           onChangeText={(value) => updateField("regulatorNo", value)}
+          rightIcon={<ScanLine size={20} color={colors.primary} />}
+          onRightIconPress={() => setScanMode("regulator")}
         />
         <View style={styles.fieldGroup}>
           <RequiredLabel
@@ -231,14 +293,23 @@ export function useMeterCommissioningPanel(
           />
         </View>
         <EvidenceUploader
+          key={`meter-evidence-${evidenceSeed.key}`}
           title="Meter Photo / Installation Photos"
-          initialFiles={meter.evidence}
+          initialFiles={evidenceSeed.files}
           module="customers"
           recordId={customer.id}
           onChange={setEvidence}
           deferUpload
         />
       </Card>
+
+      <MeterScanner
+        visible={scanMode !== null}
+        mode={scanMode ?? "meter"}
+        meterTypes={meterTypes}
+        onClose={() => setScanMode(null)}
+        onUse={applyScan}
+      />
     </View>
   );
 

@@ -498,6 +498,16 @@ function mapCustomerOption(raw: BackendCustomer): CustomerOption {
 }
 
 export const customersService = {
+  /** Is this meter number already on another customer? (null = no) */
+  async checkMeter(meterNo: string, excludeId?: string): Promise<{ customerId: string | null; name: string; trBpNumber: string; otherProject: boolean } | null> {
+    const query = new URLSearchParams({ meterNo });
+    if (excludeId) query.set("excludeId", excludeId);
+    const result = await apiRequest<{ owner: { customerId: string | null; name: string; trBpNumber: string; otherProject: boolean } | null }>(
+      `/customers/meter-check?${query.toString()}`,
+    );
+    return result?.owner ?? null;
+  },
+
   async list(search?: string): Promise<CustomerRecord[]> {
     const query = new URLSearchParams({ limit: "200" });
     if (search) query.set("search", search);
