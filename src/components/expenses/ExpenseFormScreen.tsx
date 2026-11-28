@@ -39,6 +39,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     plumbersError,
     refetchPlumbers,
     paymentModeOptions,
+    paymentMode,
     modesLoading,
     modesError,
     refetchModes,
@@ -260,7 +261,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             <SimpleSelect
               label="Payment Mode"
               required
-              value={draft.paymentMode}
+              value={paymentMode}
               options={paymentModeOptions}
               open={modeOpen}
               onOpenChange={setModeOpen}

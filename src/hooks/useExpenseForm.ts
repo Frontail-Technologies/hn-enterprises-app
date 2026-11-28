@@ -66,6 +66,11 @@ function toDraft(expense: ExpenseRecord): ExpenseDraft {
   };
 }
 
+/** "cash" -> "Cash", "bank_transfer" -> "Bank Transfer" (when no master value matches). */
+function titleCase(value: string) {
+  return value.replace(/_/g, " ").replace(/\w/g, (char) => char.toUpperCase());
+}
+
 export function useExpenseForm(expenseId?: string) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -159,6 +164,12 @@ export function useExpenseForm(expenseId?: string) {
     () => (paymentModesQuery.data ?? []).map((mode) => ({ label: mode, value: mode })),
     [paymentModesQuery.data],
   );
+  // The draft starts as 'cash' (and old expenses may be stored in lower case):
+  // use the master value spelled the way the admin set it ("Cash", "UPI"...).
+  const paymentMode = useMemo(() => {
+    const match = paymentModeOptions.find((option) => option.value.toLowerCase() === draft.paymentMode.toLowerCase());
+    return match?.value ?? titleCase(draft.paymentMode);
+  }, [paymentModeOptions, draft.paymentMode]);
 
   const updateDraft = <K extends keyof ExpenseDraft>(key: K, value: ExpenseDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -185,11 +196,11 @@ export function useExpenseForm(expenseId?: string) {
 
     try {
       if (expenseId) {
-        const saved = await updateMutation.mutateAsync({ id: expenseId, input: draft });
+        const saved = await updateMutation.mutateAsync({ id: expenseId, input: { ...draft, paymentMode } });
         setInitial(toDraft(saved));
         showToast('Expense updated', 'success');
       } else {
-        await createMutation.mutateAsync(draft);
+        await createMutation.mutateAsync({ ...draft, paymentMode });
         showToast('Expense added', 'success');
       }
       return { ok: true };
@@ -217,6 +228,7 @@ export function useExpenseForm(expenseId?: string) {
     plumbersError: plumbersQuery.isError,
     refetchPlumbers: plumbersQuery.refetch,
     paymentModeOptions,
+    paymentMode,
     modesLoading: paymentModesQuery.isLoading,
     modesError: paymentModesQuery.isError,
     refetchModes: paymentModesQuery.refetch,
