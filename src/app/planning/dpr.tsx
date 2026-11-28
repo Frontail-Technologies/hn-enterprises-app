@@ -64,6 +64,7 @@ export default function DprScreen() {
   return (
     <Screen
       scroll
+      revealContent={false}
       edges={["bottom"]}
       contentStyle={styles.screen}
       bottomAccessory={
@@ -110,7 +111,7 @@ export default function DprScreen() {
           <Skeleton height={80} borderRadius={radius.sm} />
         </View>
       ) : (
-        <>
+        <View style={styles.stack}>
           {!hasPlan ? (
             <View style={[styles.note, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
               <Text style={[typography.caption, { color: colors.muted }]}>
@@ -225,7 +226,7 @@ export default function DprScreen() {
             module="dpr"
             onChange={setEvidence}
           />
-        </>
+        </View>
       )}
     </Screen>
   );
@@ -240,6 +241,8 @@ function BackButton() {
 }
 
 const styles = StyleSheet.create({
+  // Real View (not a Fragment) so the gap applies between these blocks.
+  stack: { gap: spacing.md },
   screen: { gap: spacing.md },
   headerButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   countBadge: {

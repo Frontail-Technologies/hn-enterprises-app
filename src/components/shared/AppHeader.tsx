@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { LucideIcon } from "lucide-react-native";
-import Animated, { FadeIn, FadeOut, LinearTransition, ReduceMotion } from "react-native-reanimated";
+import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { pagePadding, radius, spacing } from "@/constants/spacing";
@@ -43,8 +43,10 @@ export function AppHeader({
   return (
     <>
       <StatusBar style="light" />
-      <Animated.View
-        layout={LinearTransition.duration(180).reduceMotion(ReduceMotion.System)}
+      {/* No layout / exiting animations here: on the new architecture they crash
+          ("The specified child already has a parent") when the screen goes away
+          while one is running, e.g. router.back() right after a DPR submit. */}
+      <View
         style={[
           styles.header,
           {
@@ -100,13 +102,12 @@ export function AppHeader({
         {bottomContent ? (
           <Animated.View
             entering={FadeIn.duration(140).reduceMotion(ReduceMotion.System)}
-            exiting={FadeOut.duration(100).reduceMotion(ReduceMotion.System)}
             style={styles.bottomContent}
           >
             {bottomContent}
           </Animated.View>
         ) : null}
-      </Animated.View>
+      </View>
     </>
   );
 }

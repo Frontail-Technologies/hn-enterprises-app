@@ -18,6 +18,8 @@ type SimpleSelectOption<T extends string> = {
 
 type SimpleSelectProps<T extends string> = {
   label: string;
+  /** Red star after the label (mandatory field). */
+  required?: boolean;
   value: T;
   options: SimpleSelectOption<T>[];
   open: boolean;
@@ -35,6 +37,7 @@ type SimpleSelectProps<T extends string> = {
 
 export function SimpleSelect<T extends string>({
   label,
+  required = false,
   value,
   options,
   open,
@@ -87,7 +90,10 @@ export function SimpleSelect<T extends string>({
           </Text>
         ) : (
           <View style={styles.triggerCopy}>
-            <Text style={[styles.label, { color: colors.muted }]}>{label}</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>
+              {label}
+              {required ? <Text style={{ color: colors.red }}> *</Text> : null}
+            </Text>
             <Text style={[styles.value, { color: disabled ? colors.muted : colors.text }]} numberOfLines={1}>
               {selected?.label ?? value}
             </Text>

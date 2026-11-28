@@ -100,7 +100,7 @@ export default function CustomerMapScreen() {
     <Screen scroll={false} edges={["bottom"]} contentStyle={styles.screen} revealContent={false}>
       <AppHeader
         title="Map"
-        subtitle={query.isLoading ? "Loading..." : `${points.length} customers with a location`}
+        subtitle={query.isLoading ? "Loading..." : `${points.length} customer${points.length === 1 ? "" : "s"} with a location`}
         left={
           <Pressable onPress={() => router.back()} style={styles.headerButton} accessibilityLabel="Go back">
             <ArrowLeft size={22} color="#FFFFFF" />
@@ -276,6 +276,7 @@ function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; s
 
       <View style={styles.cardActions}>
         <Button
+          size="compact"
           label="Directions"
           variant="outline"
           icon={<Navigation size={16} color={colors.text} />}
@@ -283,6 +284,7 @@ function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; s
           style={styles.flex}
         />
         <Button
+          size="compact"
           label="Open customer"
           onPress={() => guardNavigation(() => router.push({ pathname: "/customers/[id]", params: { id: point.id } }))}
           style={styles.flex}
@@ -349,7 +351,7 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: "row", justifyContent: "space-between", marginTop: spacing.xs },
   bar: { height: 6, borderRadius: 3, overflow: "hidden" },
   barFill: { height: "100%", borderRadius: 3 },
-  stageList: { maxHeight: 120 },
+  stageList: { maxHeight: 104, marginBottom: spacing.xs },
   stageWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingVertical: spacing.xs },
   stageChip: {
     flexDirection: "row",
@@ -361,5 +363,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   stageText: { ...typography.caption, fontSize: 11 },
-  cardActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
+  // Separated from the scrolling stage chips so they never look cut under the buttons.
+  cardActions: { flexDirection: "row", gap: spacing.sm, paddingTop: spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(148,163,184,0.35)" },
 });

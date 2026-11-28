@@ -145,17 +145,17 @@ export default function PlanningOverviewScreen() {
       ) : isError ? (
         <ErrorState onRetry={() => void refresh()} />
       ) : isLoading ? (
-        <>
+        <View style={styles.stack}>
           <Skeleton height={150} borderRadius={radius.md} />
           <Skeleton height={150} borderRadius={radius.md} />
-        </>
+        </View>
       ) : !project ? (
         <View style={styles.emptyBlock}>
           <EmptyIllustration kind="noProject" size={96} />
           <Text style={[typography.bodyMedium, { color: colors.text }]}>Choose a project</Text>
         </View>
       ) : (
-        <>
+        <View style={styles.stack}>
           {projects.length === 1 ? (
             <Text style={[styles.projectName, { color: colors.text }]} numberOfLines={1}>
               {project.name}
@@ -187,7 +187,7 @@ export default function PlanningOverviewScreen() {
               </Pressable>
             ))}
           </View>
-        </>
+        </View>
       )}
     </Screen>
   );
@@ -327,6 +327,8 @@ function HistoryPill({ label, status }: { label: string; status: FilingStatus })
 }
 
 const styles = StyleSheet.create({
+  // Real View (not a Fragment) so the gap applies between these blocks.
+  stack: { gap: spacing.md },
   screen: { gap: spacing.md },
   headerAction: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   expandedRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },

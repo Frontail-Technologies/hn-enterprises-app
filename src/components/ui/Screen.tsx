@@ -112,7 +112,14 @@ export function Screen({
     () =>
       revealContent
         ? bodyChildren.map((child, i) => (
-            <Reveal key={i} index={i} style={getChildFlexStyle(child)}>
+            <Reveal
+              // The child's own key (from Children.toArray) stays the same when a
+              // sibling above appears / disappears; an index key would hand a
+              // mounted wrapper to a different child.
+              key={isValidElement(child) && child.key != null ? child.key : i}
+              index={i}
+              style={getChildFlexStyle(child)}
+            >
               {child}
             </Reveal>
           ))

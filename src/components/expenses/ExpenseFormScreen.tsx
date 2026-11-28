@@ -158,6 +158,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
           <FormRow>
             <SimpleSelect
               label="Category"
+              required
               value={draft.category}
               options={categoryOptions}
               open={categoryOpen}
@@ -234,6 +235,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
           <View onLayout={(event) => (fieldY.current.purpose = event.nativeEvent.layout.y)}>
             <Input
               label="Purpose / What Bought"
+              required
               value={draft.purpose}
               onChangeText={(value) => updateDraft('purpose', value)}
               placeholder="Pipe clamp purchase"
@@ -244,6 +246,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
           <View onLayout={(event) => (fieldY.current.amount = event.nativeEvent.layout.y)}>
             <Input
               label="Amount"
+              required
               value={draft.amount}
               onChangeText={(value) => updateDraft('amount', value)}
               keyboardType="numeric"
@@ -253,9 +256,10 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
           </View>
 
           <FormRow>
-            <DateField label="Expense Date" value={draft.date} onChangeText={(value) => updateDraft('date', value)} />
+            <DateField label="Expense Date" required value={draft.date} onChangeText={(value) => updateDraft('date', value)} />
             <SimpleSelect
               label="Payment Mode"
+              required
               value={draft.paymentMode}
               options={paymentModeOptions}
               open={modeOpen}

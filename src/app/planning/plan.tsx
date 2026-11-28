@@ -109,6 +109,7 @@ export default function PlanScreen() {
   return (
     <Screen
       scroll
+      revealContent={false}
       edges={["bottom"]}
       contentStyle={styles.screen}
       bottomAccessory={
@@ -140,7 +141,7 @@ export default function PlanScreen() {
           <Skeleton height={220} borderRadius={radius.sm} />
         </View>
       ) : (
-        <>
+        <View style={styles.stack}>
           <View style={[styles.taskList, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {dprTaskTemplates.map((task, index) => (
               <View
@@ -180,7 +181,7 @@ export default function PlanScreen() {
             placeholder="Anything the admin should know about today's plan"
             multiline
           />
-        </>
+        </View>
       )}
     </Screen>
   );
@@ -225,6 +226,8 @@ function BackButton() {
 }
 
 const styles = StyleSheet.create({
+  // Real View (not a Fragment) so the gap applies between these blocks.
+  stack: { gap: spacing.md },
   screen: { gap: spacing.md },
   headerButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   info: { gap: 2, paddingHorizontal: spacing.xs },
