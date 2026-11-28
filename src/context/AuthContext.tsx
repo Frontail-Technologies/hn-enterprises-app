@@ -11,9 +11,10 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { getStoredPushToken, setStoredPushToken } from "@/lib/pushNotifications";
 import { addActionBreadcrumb, clearSentryUser, setSentryUser } from "@/lib/sentry";
-import { ApiError } from "@/services/apiClient";
+import { ApiError, onSessionExpired } from "@/services/apiClient";
 import { authService } from "@/services/auth.service";
 import { notificationsApi } from "@/services/notifications.service";
+import { useToast } from "@/context/ToastContext";
 import type { AuthUser, LoginCredentials } from "@/types/auth";
 import { resetAttendanceReminder } from "@/utils/attendanceReminder";
 
@@ -51,6 +52,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
+  const { showToast } = useToast();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [status, setStatus] = useState<AuthStatus>("bootstrapping");
 
@@ -128,6 +130,24 @@ export function AuthProvider({ children }: PropsWithChildren) {
       queryClient.clear();
     }
   }, [queryClient]);
+
+  // The server refused the refresh token: end the session here too (no
+  // server call, it would fail), so the login screen shows.
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        void authService.clearSession().catch(() => undefined);
+        setStoredPushToken(null);
+        setUser(null);
+        setStatus("unauthenticated");
+        resetAttendanceReminder();
+        clearSentryUser();
+        addActionBreadcrumb("auth", "session_expired");
+        queryClient.clear();
+        showToast("Session expired. Please log in again.", "warning");
+      }),
+    [queryClient, showToast],
+  );
 
   const refreshUser = useCallback(async () => {
     const currentUser = await authService.getCurrentUser();

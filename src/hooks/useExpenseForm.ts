@@ -7,13 +7,14 @@ import {
   useCreateExpenseMutation,
   useCustomerOptionsQuery,
   useExpenseQuery,
-  useExpensesQuery,
   useMasterValuesQuery,
   usePlumbersOptionsQuery,
+  useProjectsQuery,
   useUpdateExpenseMutation,
 } from '@/queries';
 import { ApiError } from '@/services/apiClient';
 import type { CustomerOption } from '@/services/customers.service';
+import { plumberLabel } from '@/services/plumbers.service';
 import { expenseCategoryOptions, type ExpenseCategory, type ExpenseRecord, type ExpenseStatus } from '@/services/expenses.service';
 import type { ExpenseDraft } from '@/types/expenses';
 import { normalizeError } from '@/utils/normalizeError';
@@ -24,6 +25,13 @@ export const draftStatusOptions = expenseStatusOptions.filter(
 
 export type ExpenseFieldKey = 'purpose' | 'amount';
 
+/** Project picker value for "General / office (no project)" (stored as "" on the draft). */
+export const NO_PROJECT = 'none';
+
+function customerStub(id: string, name: string, projectId = ''): CustomerOption {
+  return { id, name, trBpNo: '', projectId, projectName: '', siteId: '', siteArea: '', address: '' };
+}
+
 function emptyDraft(defaultCategory: ExpenseCategory): ExpenseDraft {
   return {
     category: defaultCategory,
@@ -31,6 +39,7 @@ function emptyDraft(defaultCategory: ExpenseCategory): ExpenseDraft {
     paidTo: '',
     plumberId: '',
     customerId: '',
+    projectId: '',
     amount: '',
     date: new Date().toISOString().slice(0, 10),
     paymentMode: 'cash',
@@ -47,6 +56,7 @@ function toDraft(expense: ExpenseRecord): ExpenseDraft {
     paidTo: expense.paidTo,
     plumberId: expense.plumberId,
     customerId: expense.customerId,
+    projectId: expense.projectId,
     amount: expense.amount,
     date: expense.date,
     paymentMode: expense.paymentMode,
@@ -59,11 +69,10 @@ function toDraft(expense: ExpenseRecord): ExpenseDraft {
 export function useExpenseForm(expenseId?: string) {
   const { user } = useAuth();
   const { showToast } = useToast();
-  const listQuery = useExpensesQuery();
   const detailQuery = useExpenseQuery(expenseId);
   const createMutation = useCreateExpenseMutation();
   const updateMutation = useUpdateExpenseMutation();
-  const plumbersQuery = usePlumbersOptionsQuery();
+  const projectsQuery = useProjectsQuery();
   const paymentModesQuery = useMasterValuesQuery('Payment Types');
 
   const categoryOptions = useMemo(
@@ -77,27 +86,35 @@ export function useExpenseForm(expenseId?: string) {
   );
   const defaultCategory: ExpenseCategory = user?.role === 'supervisor' ? 'plumber_payment' : 'worker_payment';
 
-  const cached = useMemo(
-    () => (expenseId ? (listQuery.data ?? []).find((item) => item.id === expenseId) : undefined),
-    [listQuery.data, expenseId],
-  );
-  const detail = detailQuery.data ?? cached;
+  // Seeds the form at once when the detail is already cached (no fetch of every expense).
+  const cached = detailQuery.data;
+  const detail = detailQuery.data;
 
   const [initial, setInitial] = useState<ExpenseDraft>(() => (cached ? toDraft(cached) : emptyDraft(defaultCategory)));
   const [draft, setDraft] = useState<ExpenseDraft>(() => (cached ? toDraft(cached) : emptyDraft(defaultCategory)));
   const [errors, setErrors] = useState<Partial<Record<ExpenseFieldKey, string>>>({});
 
-  // Expenses select a Customer, not a Site (R14/R16) - project is derived
-  // server-side from the selected customer.
+  // Project: the user's projects (server-scoped) + "General / office". A
+  // customer belongs to one project, so picking a customer fills the project
+  // and picking a project narrows the customers.
+  const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data]);
+  const projectOptions = useMemo(
+    () => [
+      ...projects.map((project) => ({ label: project.name, value: project.id })),
+      { label: 'General / office (no project)', value: NO_PROJECT },
+    ],
+    [projects],
+  );
+
   const [customerSearch, setCustomerSearch] = useState('');
   const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(() =>
-    cached?.customerId
-      ? { id: cached.customerId, name: cached.customerName, trBpNo: '', projectId: '', projectName: '', siteId: '', siteArea: '', address: '' }
-      : null,
+    cached?.customerId ? customerStub(cached.customerId, cached.customerName, cached.projectId) : null,
   );
-  const customerOptionsQuery = useCustomerOptionsQuery(customerSearch);
+  const customerOptionsQuery = useCustomerOptionsQuery(customerSearch, draft.projectId || undefined);
   const customerOptions = customerOptionsQuery.data ?? [];
+  // Plumbers / labour on the chosen project (everyone the user may pick when none).
+  const plumbersQuery = usePlumbersOptionsQuery(draft.projectId ? { projectId: draft.projectId } : {});
   const mountPlaceholder = useRef<ExpenseDraft>(cached ? toDraft(cached) : emptyDraft(defaultCategory));
   const hydratedRef = useRef<boolean>(!expenseId || Boolean(detailQuery.data));
 
@@ -110,18 +127,19 @@ export function useExpenseForm(expenseId?: string) {
       JSON.stringify(current) === JSON.stringify(mountPlaceholder.current) ? seeded : current,
     );
     if (detailQuery.data.customerId) {
-      setSelectedCustomer({
-        id: detailQuery.data.customerId,
-        name: detailQuery.data.customerName,
-        trBpNo: '',
-        projectId: '',
-        projectName: '',
-        siteId: '',
-        siteArea: '',
-        address: '',
-      });
+      setSelectedCustomer(customerStub(detailQuery.data.customerId, detailQuery.data.customerName, detailQuery.data.projectId));
     }
   }, [detailQuery.data]);
+
+  // New expense, user on exactly one project: start with it chosen.
+  const projectSeededRef = useRef(false);
+  useEffect(() => {
+    if (expenseId || projectSeededRef.current || projects.length !== 1) return;
+    projectSeededRef.current = true;
+    const only = projects[0].id;
+    setDraft((current) => (current.projectId ? current : { ...current, projectId: only }));
+    setInitial((current) => (current.projectId ? current : { ...current, projectId: only }));
+  }, [expenseId, projects]);
 
   const isEdit = Boolean(expenseId);
   const isSaving = createMutation.isPending || updateMutation.isPending;
@@ -134,7 +152,7 @@ export function useExpenseForm(expenseId?: string) {
   const loadError = isEdit && !hasDetail && detailQuery.isError && !notFound;
 
   const plumberOptions = useMemo(
-    () => (plumbersQuery.data ?? []).map((plumber) => ({ label: plumber.name, value: plumber.id })),
+    () => (plumbersQuery.data ?? []).map((plumber) => ({ label: plumberLabel(plumber), value: plumber.id })),
     [plumbersQuery.data],
   );
   const paymentModeOptions = useMemo(
@@ -204,10 +222,26 @@ export function useExpenseForm(expenseId?: string) {
     refetchModes: paymentModesQuery.refetch,
     categoryOptions,
     statusOptions: draftStatusOptions,
+    projectOptions,
+    projectValue: draft.projectId || NO_PROJECT,
+    projectsLoading: projectsQuery.isLoading,
+    projectsError: projectsQuery.isError,
+    refetchProjects: projectsQuery.refetch,
+    onChangeProject: (value: string) => {
+      const projectId = value === NO_PROJECT ? '' : value;
+      if (projectId === draft.projectId) return;
+      // A customer from another project (or any customer for "general") no longer fits.
+      const keepCustomer = Boolean(projectId) && selectedCustomer?.projectId === projectId;
+      if (!keepCustomer) setSelectedCustomer(null);
+      setDraft((current) => ({ ...current, projectId, customerId: keepCustomer ? current.customerId : '' }));
+    },
+    /** Old expense whose customer was deleted: the name saved on it. */
+    deletedCustomerName: detail?.customerDeleted && !draft.customerId ? detail.customerName : '',
     selectedCustomer,
     onSelectCustomer: (option: CustomerOption) => {
       setSelectedCustomer(option);
-      updateDraft('customerId', option.id);
+      // The customer's project wins (the server stores it that way too).
+      setDraft((current) => ({ ...current, customerId: option.id, projectId: option.projectId || current.projectId }));
     },
     onClearCustomer: () => {
       setSelectedCustomer(null);

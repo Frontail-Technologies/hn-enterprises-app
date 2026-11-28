@@ -26,6 +26,8 @@ const ALLOWED_PATHNAMES = new Set<string>([
   '/expenses/[id]',
   '/complaints',
   '/work/[id]',
+  // "Plan sent back": opens that plan (customer + date).
+  '/planning/plan',
 ]);
 
 let currentPushToken: string | null = null;

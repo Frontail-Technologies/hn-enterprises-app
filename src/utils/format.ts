@@ -107,3 +107,21 @@ export function formatCompactCurrency(value: number | string | null | undefined)
   }
   return formatCurrency(amount);
 }
+
+const DESIGNATION_LABELS: Record<string, string> = {
+  supervisor: 'Supervisor',
+  site_manager: 'Site Manager',
+  project_manager: 'Project Manager',
+};
+
+/**
+ * What to call the user: their job title for supervisor-role logins
+ * (Supervisor / Site Manager / Project Manager), else the role.
+ */
+export function userRoleLabel(user?: { role?: string | null; designation?: string | null } | null) {
+  if (!user) return '-';
+  if (user.role === 'supervisor' && user.designation && DESIGNATION_LABELS[user.designation]) {
+    return DESIGNATION_LABELS[user.designation];
+  }
+  return formatRole(user.role);
+}

@@ -20,6 +20,7 @@ import { LocationMapView } from "@/components/shared/LocationMapView";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { Screen } from "@/components/ui/Screen";
 import { radius, spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
@@ -51,6 +52,7 @@ export default function AttendanceScreen() {
   } | null>(null);
   const {
     loading,
+    loadError,
     isCheckedInToday,
     isCheckedOutToday,
     checkInAt,
@@ -174,6 +176,12 @@ export default function AttendanceScreen() {
             Checking attendance...
           </Text>
         </View>
+      ) : loadError ? (
+        <ErrorState
+          title="Couldn't load today's attendance"
+          description="Check your connection and try again before checking in."
+          onRetry={() => void refetch()}
+        />
       ) : isCheckedInToday && checkInLocation ? (
         <View style={styles.content}>
           <Card style={styles.markedCard}>

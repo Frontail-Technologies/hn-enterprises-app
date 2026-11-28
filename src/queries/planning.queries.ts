@@ -49,6 +49,23 @@ export function useDprOverviewQuery(date: string) {
   });
 }
 
+export function useProjectOverviewQuery(date: string, mode: "work" | "dpr") {
+  return useQuery({
+    queryKey: queryKeys.planning.projectOverview(date, mode),
+    queryFn: () => planningApi.getProjectOverview(date, mode),
+  });
+}
+
+export function useProjectCustomersQuery(projectId: string, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: queryKeys.planning.projectCustomers(projectId),
+    queryFn: () => planningApi.listProjectCustomers(projectId),
+    enabled: options.enabled ?? Boolean(projectId),
+    // A project can have 1000+ customers; the list rarely changes during a day.
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
 export function useSiteCustomersQuery(siteId: string, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: queryKeys.planning.siteCustomers(siteId),
@@ -70,7 +87,7 @@ export function useUpsertSitePlanMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (body: { customerId: string; projectId: string; siteId: string; date: string; tasks: PlanTaskPayload[] }) =>
+    mutationFn: (body: { customerId: string; projectId: string; siteId?: string | null; date: string; tasks: PlanTaskPayload[] }) =>
       planningApi.upsertSitePlan(body),
     onSuccess: (record: BackendSitePlan) => {
       sitePlanInvalidationKeys(record).forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
@@ -85,7 +102,7 @@ export function useUpsertDprRecordMutation() {
     mutationFn: (body: {
       customerId: string;
       projectId: string;
-      siteId: string;
+      siteId?: string | null;
       date: string;
       status?: DprStatus;
       remarks?: string;

@@ -30,6 +30,8 @@ type AttendanceState = {
 };
 
 type AttendanceContextValue = AttendanceState & {
+  /** Today's record couldn't be loaded (and nothing cached): don't offer Check In blindly. */
+  loadError: boolean;
   checkingIn: boolean;
   checkingOut: boolean;
   checkIn: (location: CapturedLocation) => Promise<void>;
@@ -111,13 +113,14 @@ export function AttendanceProvider({ children }: PropsWithChildren) {
     () => ({
       loading: dayQuery.isLoading,
       ...toState(dayQuery.data),
+      loadError: dayQuery.isError && dayQuery.data === undefined,
       checkingIn: checkInMutation.isPending,
       checkingOut: checkOutMutation.isPending,
       checkIn,
       checkOut,
       refetch,
     }),
-    [dayQuery.isLoading, dayQuery.data, checkInMutation.isPending, checkOutMutation.isPending, checkIn, checkOut, refetch],
+    [dayQuery.isLoading, dayQuery.isError, dayQuery.data, checkInMutation.isPending, checkOutMutation.isPending, checkIn, checkOut, refetch],
   );
 
   return <AttendanceContext.Provider value={value}>{children}</AttendanceContext.Provider>;

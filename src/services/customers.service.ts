@@ -510,11 +510,13 @@ export const customersService = {
     return rows.map(mapCustomer);
   },
 
-  async listOptions(search?: string): Promise<CustomerOption[]> {
+  /** Picker options; `projectId` limits them to that project. Sites are optional now. */
+  async listOptions(search?: string, projectId?: string): Promise<CustomerOption[]> {
     const query = new URLSearchParams({ limit: "200" });
     if (search) query.set("search", search);
+    if (projectId) query.set("projectId", projectId);
     const rows = await apiRequest<BackendCustomer[]>(`/customers?${query.toString()}`);
-    return rows.map(mapCustomerOption).filter((option) => option.projectId && option.siteId);
+    return rows.map(mapCustomerOption).filter((option) => option.projectId);
   },
 
   async listPage(params: { page: number; limit: number; search?: string }): Promise<{

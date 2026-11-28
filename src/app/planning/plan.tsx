@@ -1,8 +1,9 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, ClipboardList } from "lucide-react-native";
+import { ArrowLeft, CheckCircle2, ClipboardList, Undo2 } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { WorkerPicker } from "@/components/planning/WorkerPicker";
 import { AppHeader } from "@/components/shared/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -18,7 +19,7 @@ import { useToast } from "@/context/ToastContext";
 import { blankTasks, normalizeTasks, type PlanTask, type TaskSnapshot } from "@/hooks/workPlanningDraft";
 import { successHaptic } from "@/lib/haptics";
 import { useSitePlansQuery, useUpsertSitePlanMutation } from "@/queries";
-import type { PlanTaskPayload } from "@/services/planning.service";
+import type { BackendSitePlan, PlanTaskPayload } from "@/services/planning.service";
 import { formatDate } from "@/utils/format";
 import { isEqualSnapshot } from "@/utils/isEqualSnapshot";
 
@@ -26,13 +27,13 @@ export default function PlanScreen() {
   const { colors } = useTheme();
   const { showToast } = useToast();
   const { user } = useAuth();
-  const { customerId, customerName, trBpNumber, projectId, siteId, siteName, date } = useLocalSearchParams<{
+  const { customerId, customerName, trBpNumber, projectId, projectName, siteId, date } = useLocalSearchParams<{
     customerId: string;
     customerName?: string;
     trBpNumber?: string;
     projectId: string;
-    siteId: string;
-    siteName?: string;
+    projectName?: string;
+    siteId?: string;
     date: string;
   }>();
 
@@ -55,7 +56,7 @@ export default function PlanScreen() {
         ? blankTasks()
         : dprTaskTemplates.map((task) => {
             const match = existing.tasks.find((item) => item.id === task.id);
-            return { ...task, qty: match?.qty ?? "", worker: match?.worker ?? "" };
+            return { ...task, qty: match?.qty ?? "", worker: match?.worker ?? "", plumberId: match?.plumberId };
           });
       setTasks(hydratedTasks);
       setInitialSnapshot(normalizeTasks(hydratedTasks));
@@ -64,6 +65,9 @@ export default function PlanScreen() {
   }, [sitePlansQuery.data, sitePlansQuery.isLoading]);
 
   const isLoading = !hydrated;
+  const existingPlan = sitePlansQuery.data?.[0];
+  // An approved plan is final for the supervisor (the server refuses changes).
+  const locked = existingPlan?.status === "approved";
 
   const isDirty = useMemo(
     () => initialSnapshot !== null && !isEqualSnapshot(normalizeTasks(tasks), initialSnapshot),
@@ -72,23 +76,24 @@ export default function PlanScreen() {
 
   const totalQty = tasks.reduce((sum, task) => sum + (Number(task.qty) || 0), 0);
 
-  const updateTask = (taskId: string, key: keyof Pick<PlanTask, "qty" | "worker">, value: string) => {
-    setTasks((current) => current.map((task) => (task.id === taskId ? { ...task, [key]: value } : task)));
+  const updateTask = (taskId: string, patch: Partial<Pick<PlanTask, "qty" | "worker" | "plumberId">>) => {
+    setTasks((current) => current.map((task) => (task.id === taskId ? { ...task, ...patch } : task)));
   };
 
   const handleSave = async () => {
-    if (!isDirty) return;
+    if (!isDirty || locked) return;
 
     try {
       const payload: PlanTaskPayload[] = tasks.map((task) => ({
         id: task.id as PlanTaskPayload["id"],
         qty: task.qty || undefined,
         worker: task.worker || undefined,
+        plumberId: task.plumberId || undefined,
       }));
-      await upsertSitePlanMutation.mutateAsync({ customerId, projectId, siteId, date, tasks: payload });
+      await upsertSitePlanMutation.mutateAsync({ customerId, projectId, siteId: siteId || undefined, date, tasks: payload });
       setInitialSnapshot(normalizeTasks(tasks));
       successHaptic();
-      showToast("Plan saved", "success");
+      showToast(existingPlan?.status === "sent_back" ? "Plan sent for approval again" : "Plan saved", "success");
       router.back();
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Unable to save plan", "error");
@@ -103,16 +108,20 @@ export default function PlanScreen() {
       bottomAccessory={
         <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
           <Button
-            label="Save Plan"
+            label={locked ? "Approved - can't be changed" : existingPlan?.status === "sent_back" ? "Save & resubmit" : "Save Plan"}
             onPress={() => void handleSave()}
             loading={upsertSitePlanMutation.isPending}
-            disabled={!isDirty}
+            disabled={!isDirty || locked}
             style={styles.footerButton}
           />
         </View>
       }
     >
-      <AppHeader title="Work Planning" subtitle={`${siteName || ""} · ${formatDate(date)}`} left={<BackButton />} />
+      <AppHeader
+        title="Work Planning"
+        subtitle={[projectName, formatDate(date)].filter(Boolean).join(" · ")}
+        left={<BackButton />}
+      />
 
       <Card style={styles.summaryCard}>
         <View style={[styles.summaryIcon, { backgroundColor: colors.softOrange }]}>
@@ -128,6 +137,8 @@ export default function PlanScreen() {
         </View>
         {isLoading ? null : <Text style={[styles.totalText, { color: colors.primary }]}>{totalQty}</Text>}
       </Card>
+
+      {!isLoading && existingPlan ? <PlanReviewBanner plan={existingPlan} /> : null}
 
       {isLoading ? (
         <View style={styles.skeletonBlock}>
@@ -147,24 +158,56 @@ export default function PlanScreen() {
               </Text>
               <TextInput
                 value={task.qty}
-                onChangeText={(value) => updateTask(task.id, "qty", value)}
+                onChangeText={(value) => updateTask(task.id, { qty: value })}
+                editable={!locked}
                 keyboardType="numeric"
                 placeholder="-"
                 placeholderTextColor={colors.muted}
                 style={[styles.qtyInput, { backgroundColor: colors.surfaceMuted, borderColor: colors.border, color: colors.text }]}
               />
-              <TextInput
-                value={task.worker}
-                onChangeText={(value) => updateTask(task.id, "worker", value)}
-                placeholder="-"
-                placeholderTextColor={colors.muted}
-                style={[styles.workerInput, { backgroundColor: colors.surfaceMuted, borderColor: colors.border, color: colors.text }]}
+              <WorkerPicker
+                projectId={projectId}
+                worker={task.worker}
+                plumberId={task.plumberId}
+                onChange={(next) => updateTask(task.id, next)}
+                disabled={locked}
+                style={styles.workerPicker}
               />
             </View>
           ))}
         </View>
       )}
     </Screen>
+  );
+}
+
+/** Where the plan stands with the admin: waiting, approved (locked) or sent back with a reason. */
+function PlanReviewBanner({ plan }: { plan: BackendSitePlan }) {
+  const { colors } = useTheme();
+  const status = plan.status ?? "submitted";
+  const tone = status === "approved" ? colors.green : status === "sent_back" ? colors.red : colors.primary;
+  const title =
+    status === "approved"
+      ? `Approved${plan.reviewedByName ? ` by ${plan.reviewedByName}` : ""}`
+      : status === "sent_back"
+        ? `Sent back${plan.reviewedByName ? ` by ${plan.reviewedByName}` : ""}`
+        : "Waiting for approval";
+  const Icon = status === "sent_back" ? Undo2 : status === "approved" ? CheckCircle2 : ClipboardList;
+  const detail =
+    status === "sent_back"
+      ? plan.reviewNote || "Fix the plan and save it again to resubmit."
+      : status === "approved"
+        ? "This plan is final and can't be changed."
+        : "Your admin will approve it or send it back.";
+
+  return (
+    <View style={[styles.banner, { backgroundColor: `${tone}14`, borderColor: `${tone}55` }]}>
+      <Icon size={18} color={tone} />
+      <View style={styles.bannerCopy}>
+        <Text style={[styles.bannerTitle, { color: tone }]}>{title}</Text>
+        <Text style={[typography.caption, { color: colors.text }]}>{detail}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -269,14 +312,25 @@ const styles = StyleSheet.create({
     textAlignVertical: "center",
     ...typography.body,
   },
-  workerInput: {
+  workerPicker: {
     width: 126,
-    minHeight: 32,
+  },
+  banner: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
     borderWidth: 1,
     borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    ...typography.caption,
-    fontSize: 11,
+    padding: spacing.md,
+  },
+  bannerCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  bannerTitle: {
+    ...typography.bodyMedium,
+    fontSize: 14,
   },
   footer: {
     flexDirection: "row",

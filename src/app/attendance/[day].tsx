@@ -5,11 +5,13 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { Card } from '@/components/ui/Card';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Screen } from '@/components/ui/Screen';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import { useAttendanceDayQuery } from '@/queries';
+import { toDateKey } from '@/utils/date';
 import { formatDate } from '@/utils/format';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -23,8 +25,8 @@ const STATUS_LABEL: Record<string, string> = {
 export default function AttendanceDayDetailScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ day?: string; date?: string; status?: string }>();
-  const day = Number(params.day ?? 28);
-  const { data: record = null, isLoading: loading, refetch } = useAttendanceDayQuery(params.date);
+  const { data: record = null, isLoading: loading, isError, refetch } = useAttendanceDayQuery(params.date);
+  const isToday = params.date === toDateKey(new Date());
   const onRefresh = useCallback(async () => {
     await refetch();
   }, [refetch]);
@@ -45,7 +47,7 @@ export default function AttendanceDayDetailScreen() {
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.screen} onRefresh={onRefresh}>
       <AppHeader
-        title="Today Detail"
+        title={isToday ? "Today's Attendance" : 'Attendance Detail'}
         left={
           <Pressable onPress={() => router.back()} style={styles.backButton}>
             <ArrowLeft size={22} color="#FFFFFF" />
@@ -57,10 +59,12 @@ export default function AttendanceDayDetailScreen() {
         <View style={styles.loading}>
           <ActivityIndicator color={colors.primary} />
         </View>
+      ) : isError ? (
+        <ErrorState title="Couldn't load attendance" description="Check your connection and try again." onRetry={() => void refetch()} />
       ) : (
         <View style={styles.content}>
           <Card elevated style={styles.detailCard}>
-            <Text style={[styles.dateTitle, { color: colors.text }]}>{formatDate(params.date) || `Day ${day}`}</Text>
+            <Text style={[styles.dateTitle, { color: colors.text }]}>{formatDate(params.date) || (params.day ? `Day ${params.day}` : '-')}</Text>
 
             <View style={[styles.statusPill, { backgroundColor: getStatusSoftColor(status, colors) }]}>
               <Text style={[styles.statusText, { color: getStatusColor(status, colors) }]}>{status}</Text>
@@ -89,7 +93,7 @@ export default function AttendanceDayDetailScreen() {
               <Text style={[styles.planTitle, { color: colors.text }]}>Attendance Remarks</Text>
             </View>
             <Text style={[typography.body, { color: colors.text }]}>
-              {record?.remarks || (isAbsent ? 'Attendance was not marked for this date.' : 'Site inspection and field work completed.')}
+              {record?.remarks || (isAbsent ? 'Attendance was not marked for this date.' : 'No remarks added.')}
             </Text>
           </Card>
         </View>

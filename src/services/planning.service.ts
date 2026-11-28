@@ -19,6 +19,8 @@ export type PlanTaskPayload = {
   id: PlanningTaskId;
   qty?: string;
   worker?: string;
+  /** Set when the worker was picked from the project's plumbers / labour. */
+  plumberId?: string;
 };
 
 export type DprTaskPayload = {
@@ -26,6 +28,7 @@ export type DprTaskPayload = {
   plannedQty?: string;
   completedQty?: string;
   worker?: string;
+  plumberId?: string;
   delayReason?: string;
 };
 
@@ -37,11 +40,18 @@ export type PlanningEvidenceFile = {
   capturedAt?: string;
 };
 
+/** Admin review of a plan: saving again re-submits a sent-back plan; approved is final. */
+export type PlanStatus = "submitted" | "approved" | "sent_back";
+
 export type BackendSitePlan = {
   id: string;
+  status?: PlanStatus;
+  reviewNote?: string | null;
+  reviewedAt?: string | null;
+  reviewedByName?: string | null;
   customerId: string;
   projectId: string;
-  siteId: string;
+  siteId: string | null;
   date: string;
   supervisorId: string;
   tasks: PlanTaskPayload[];
@@ -63,6 +73,24 @@ export type SiteOverviewRow = {
   status: PlanningOverviewStatus;
 };
 
+/** One row per project the user is on (planning is per project now). */
+export type ProjectOverviewRow = {
+  projectId: string;
+  projectName: string;
+  totalCustomers: number;
+  completedCustomers: number;
+  status: PlanningOverviewStatus;
+};
+
+export type ProjectCustomerRow = {
+  id: string;
+  trBpNumber: string;
+  customerName: string;
+  projectId: string;
+  siteId: string | null;
+  siteName: string | null;
+};
+
 export type SiteCustomerRow = {
   id: string;
   trBpNumber: string;
@@ -75,7 +103,7 @@ export type BackendDprRecord = {
   id: string;
   customerId: string;
   projectId: string;
-  siteId: string;
+  siteId: string | null;
   date: string;
   supervisorId: string;
   status: DprStatus;
@@ -109,13 +137,14 @@ export const planningApi = {
   async upsertSitePlan(body: {
     customerId: string;
     projectId: string;
-    siteId: string;
+    /** Optional: the server takes the customer's own site. */
+    siteId?: string | null;
     date: string;
     tasks: PlanTaskPayload[];
   }): Promise<BackendSitePlan> {
     return apiRequest<BackendSitePlan>("/planning/site-plans", {
       method: "PUT",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, siteId: body.siteId || undefined }),
     });
   },
 
@@ -138,7 +167,7 @@ export const planningApi = {
   async upsertDprRecord(body: {
     customerId: string;
     projectId: string;
-    siteId: string;
+    siteId?: string | null;
     date: string;
     status?: DprStatus;
     remarks?: string;
@@ -147,7 +176,7 @@ export const planningApi = {
   }): Promise<BackendDprRecord> {
     return apiRequest<BackendDprRecord>("/planning/dpr-records", {
       method: "PUT",
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, siteId: body.siteId || undefined }),
     });
   },
 
@@ -157,6 +186,16 @@ export const planningApi = {
 
   async getDprOverview(date: string): Promise<SiteOverviewRow[]> {
     return apiRequest<SiteOverviewRow[]>(`/planning/dpr-records/overview?date=${encodeURIComponent(date)}`);
+  },
+
+  async getProjectOverview(date: string, mode: "work" | "dpr"): Promise<ProjectOverviewRow[]> {
+    return apiRequest<ProjectOverviewRow[]>(
+      `/planning/project-overview?date=${encodeURIComponent(date)}&mode=${mode}`,
+    );
+  },
+
+  async listProjectCustomers(projectId: string): Promise<ProjectCustomerRow[]> {
+    return apiRequest<ProjectCustomerRow[]>(`/planning/project-customers?projectId=${encodeURIComponent(projectId)}`);
   },
 
   async listSiteCustomers(siteId: string): Promise<SiteCustomerRow[]> {

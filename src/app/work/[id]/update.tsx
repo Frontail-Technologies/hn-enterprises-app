@@ -258,7 +258,7 @@ function WorkProgressUpdateForm({
       </Card>
 
       <Card style={styles.sectionCard}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Supervisor Remarks</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Remarks</Text>
         <TextInput
           ref={remarksRef}
           onFocus={remarksOnFocus}

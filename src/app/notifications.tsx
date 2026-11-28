@@ -2,13 +2,14 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { ComplaintBoxSkeleton } from '@/components/shared/ComplaintBoxSkeleton';
 import { NotificationListItem } from '@/components/shared/NotificationListItem';
 import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Screen } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
 import { notificationDateFilters, notificationTypeFilters } from '@/constants/notifications';
@@ -26,7 +27,7 @@ export default function NotificationsScreen() {
   const { colors } = useTheme();
   const authGuard = useAuthGuard();
   const [filterOpen, setFilterOpen] = useState(false);
-  const { notifications: allNotifications, markAllAsRead, isLoading } = useNotifications();
+  const { notifications: allNotifications, markAllAsRead, isLoading, isError, isRefetching, refetch } = useNotifications();
   const {
     notifications,
     selectedNotification,
@@ -122,9 +123,20 @@ export default function NotificationsScreen() {
         renderItem={({ item }) => <NotificationListItem item={item} onPress={handleNotificationPress} />}
         ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching && !isLoading}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primaryDark}
+            colors={[colors.primaryDark]}
+            progressBackgroundColor={colors.card}
+          />
+        }
         ListEmptyComponent={
           isLoading ? (
             <ComplaintBoxSkeleton />
+          ) : isError ? (
+            <ErrorState fill title="Couldn't load notifications" description="Check your connection and try again." onRetry={() => void refetch()} />
           ) : (
             <EmptyState
               fill

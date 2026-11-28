@@ -5,6 +5,7 @@ import { useCallback, useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { AppHeader } from "@/components/shared/AppHeader";
+import { NoProjectsState, useHasNoProjects } from "@/components/shared/NoProjectsState";
 import { AttendanceSummarySection } from "@/components/home/AttendanceSummarySection";
 import { OpenComplaintsSection } from "@/components/home/OpenComplaintsSection";
 import { RecentActivitySection } from "@/components/home/RecentActivitySection";
@@ -18,6 +19,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useNotifications } from "@/context/NotificationsContext";
 import { useTheme } from "@/context/ThemeContext";
 import { guardNavigation } from "@/lib/navigation";
+import { userRoleLabel } from "@/utils/format";
 import { queryKeys, useComplaintsQuery } from "@/queries";
 import { complaintsApi } from "@/services/complaints.service";
 
@@ -30,12 +32,14 @@ export default function HomeScreen() {
   const attendance = useAttendanceStatus();
   const { refetch: refetchComplaints } = useComplaintsQuery();
   const queryClient = useQueryClient();
+  const noProjects = useHasNoProjects();
 
   const onRefresh = useCallback(async () => {
     await Promise.all([
       attendance.refetch(),
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.summary }),
       queryClient.invalidateQueries({ queryKey: queryKeys.activity.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.projects.all }),
       refetchComplaints(),
     ]);
   }, [attendance, queryClient, refetchComplaints]);
@@ -52,7 +56,8 @@ export default function HomeScreen() {
   return (
     <Screen scroll tabBarAware edges={["bottom"]} contentStyle={styles.screen} onRefresh={onRefresh} revealContent={false}>
       <AppHeader
-        title={user?.name ?? "Supervisor"}
+        title={user?.name ?? userRoleLabel(user)}
+        subtitle={user ? userRoleLabel(user) : undefined}
         right={
           <View style={styles.headerActions}>
             <Pressable
@@ -77,12 +82,19 @@ export default function HomeScreen() {
       />
 
       <View style={styles.content}>
-        <RevealGroup>
-          <AttendanceSummarySection />
-          <StatsSection />
-          <OpenComplaintsSection />
-          <RecentActivitySection />
-        </RevealGroup>
+        {noProjects ? (
+          <RevealGroup>
+            <AttendanceSummarySection />
+            <NoProjectsState />
+          </RevealGroup>
+        ) : (
+          <RevealGroup>
+            <AttendanceSummarySection />
+            <StatsSection />
+            <OpenComplaintsSection />
+            <RecentActivitySection />
+          </RevealGroup>
+        )}
       </View>
     </Screen>
   );

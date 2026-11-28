@@ -40,7 +40,38 @@ export type PaginationMeta = {
   totalPages: number;
 };
 
-let refreshPromise: Promise<boolean> | null = null;
+/** true = new tokens; "expired" = refresh refused (logged out); false = couldn't reach the server. */
+type RefreshResult = true | false | "expired";
+let refreshPromise: Promise<RefreshResult> | null = null;
+
+/**
+ * Fired when the session is really over (the refresh token was refused), so
+ * AuthContext can log out instead of leaving a "logged in" UI where every call
+ * fails. Not fired for network errors: offline is not a logout.
+ */
+const sessionExpiredListeners = new Set<() => void>();
+
+export function onSessionExpired(listener: () => void) {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+function emitSessionExpired() {
+  sessionExpiredListeners.forEach((listener) => {
+    try {
+      listener();
+    } catch (error) {
+      console.error("[apiClient] session-expired listener failed", error);
+    }
+  });
+}
+
+/** True for errors that mean "you can't see this" / "it is gone": no point retrying. */
+export function isAccessError(error: unknown): error is ApiError {
+  return error instanceof ApiError && (error.status === 401 || error.status === 403 || error.status === 404);
+}
 
 let memoryAccessToken: string | null = null;
 let memoryRefreshToken: string | null = null;
@@ -112,9 +143,10 @@ async function performRequest(path: string, options: ApiRequestOptions): Promise
 
   if (response.status === 401 && auth && !skipRefresh) {
     const refreshed = await refreshAccessToken();
-    if (refreshed) {
+    if (refreshed === true) {
       return performRequest(path, { ...options, skipRefresh: true });
     }
+    if (refreshed === "expired") emitSessionExpired();
   }
 
   return response;
@@ -160,9 +192,10 @@ export async function apiRequestFormData<T>(
 
   if (status === 401 && auth && !skipRefresh) {
     const refreshed = await refreshAccessToken();
-    if (refreshed) {
+    if (refreshed === true) {
       return apiRequestFormData<T>(path, formData, { ...options, skipRefresh: true });
     }
+    if (refreshed === "expired") emitSessionExpired();
   }
 
   if (status < 200 || status >= 300 || payload?.success === false) {
@@ -223,9 +256,9 @@ async function refreshAccessToken() {
   return refreshPromise;
 }
 
-async function performRefreshAccessToken() {
+async function performRefreshAccessToken(): Promise<RefreshResult> {
   const refreshToken = await getRefreshToken();
-  if (!refreshToken) return false;
+  if (!refreshToken) return "expired";
 
   try {
     const response = await requestWithTimeout(`${API_BASE_URL}/auth/refresh`, {
@@ -245,9 +278,11 @@ async function performRefreshAccessToken() {
     if (!data.accessToken || !data.refreshToken) return false;
     await setTokens(data.accessToken, data.refreshToken);
     return true;
-  } catch {
+  } catch (error) {
+    // No network / timeout (status 0) or a server error: keep the session and try again later.
+    if (error instanceof ApiError && (error.status === 0 || error.status >= 500)) return false;
     await clearTokens();
-    return false;
+    return "expired";
   }
 }
 

@@ -13,6 +13,9 @@ type NotificationsContextValue = {
   notifications: Notification[];
   unreadCount: number;
   isLoading: boolean;
+  isError: boolean;
+  isRefetching: boolean;
+  refetch: () => Promise<unknown>;
   markAsRead: (id: string) => void;
   markAllAsRead: () => void;
   deleteNotification: (id: string) => void;
@@ -55,11 +58,24 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       notifications: items,
       unreadCount,
       isLoading: notificationsQuery.isLoading,
+      isError: notificationsQuery.isError,
+      isRefetching: notificationsQuery.isRefetching,
+      refetch: notificationsQuery.refetch,
       markAsRead,
       markAllAsRead,
       deleteNotification,
     }),
-    [items, unreadCount, markAllAsRead, markAsRead, deleteNotification, notificationsQuery.isLoading],
+    [
+      items,
+      unreadCount,
+      markAllAsRead,
+      markAsRead,
+      deleteNotification,
+      notificationsQuery.isLoading,
+      notificationsQuery.isError,
+      notificationsQuery.isRefetching,
+      notificationsQuery.refetch,
+    ],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

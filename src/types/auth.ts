@@ -4,6 +4,8 @@ export type UserRole =
   | "supervisor"
   | "viewer";
 
+export type StaffDesignation = "supervisor" | "site_manager" | "project_manager";
+
 export type AuthUser = {
   id: string;
   name: string;
@@ -11,6 +13,8 @@ export type AuthUser = {
   email?: string | null;
   mobile?: string | null;
   role: UserRole;
+  /** Job title of supervisor-role logins (null / missing for others or older servers). */
+  designation?: StaffDesignation | null;
   status?: string;
   isActive?: boolean;
   lastLoginAt?: string | null;

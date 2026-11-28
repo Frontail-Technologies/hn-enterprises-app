@@ -5,7 +5,7 @@ import { spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import type { AuthUser } from '@/types/auth';
-import { formatRole } from '@/utils/format';
+import { userRoleLabel } from '@/utils/format';
 
 export function ProfileIdentityRow({ user, roleColor }: { user: AuthUser | null; roleColor?: string }) {
   const { colors } = useTheme();
@@ -17,7 +17,7 @@ export function ProfileIdentityRow({ user, roleColor }: { user: AuthUser | null;
       </View>
       <View style={styles.profileCopy}>
         <Text style={[styles.nameText, { color: colors.text }]}>{user?.name ?? '-'}</Text>
-        <Text style={[styles.roleText, { color: roleColor ?? colors.muted }]}>{formatRole(user?.role)}</Text>
+        <Text style={[styles.roleText, { color: roleColor ?? colors.muted }]}>{userRoleLabel(user)}</Text>
         <Text style={[styles.emailText, { color: colors.muted }]}>{user?.email ?? '-'}</Text>
         <Text style={[styles.phoneText, { color: colors.text }]}>{user?.mobile ?? '-'}</Text>
       </View>

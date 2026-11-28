@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { WorkerPicker } from "@/components/planning/WorkerPicker";
 import { AppHeader } from "@/components/shared/AppHeader";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
 import { ScrollableTable } from "@/components/shared/ScrollableTable";
@@ -34,7 +35,8 @@ export default function DprScreen() {
     date,
     customerName,
     trBpNumber,
-    siteLabel,
+    projectId,
+    projectLabel,
     remarks,
     setRemarks,
     evidence,
@@ -43,6 +45,7 @@ export default function DprScreen() {
     isLoading,
     items,
     updateItem,
+    updateWorker,
     tasksFilled,
     submitting,
     canSubmit,
@@ -88,7 +91,7 @@ export default function DprScreen() {
     >
       <AppHeader
         title={customerName}
-        subtitle={`${trBpNumber} · ${siteLabel} · ${formatDate(date)}`}
+        subtitle={[trBpNumber, projectLabel, formatDate(date)].filter(Boolean).join(" · ")}
         left={<BackButton />}
         right={
           isLoading ? null : (
@@ -237,12 +240,11 @@ export default function DprScreen() {
                   },
                 ]}
               >
-                <TextInput
-                  value={item.worker}
-                  onChangeText={(value) => updateItem(item.id, "worker", value)}
-                  placeholder="—"
-                  placeholderTextColor={colors.muted}
-                  style={[styles.cellInput, inputStyle]}
+                <WorkerPicker
+                  projectId={projectId}
+                  worker={item.worker}
+                  plumberId={item.plumberId}
+                  onChange={(next) => updateWorker(item.id, next)}
                 />
               </View>
               <View style={[styles.cell, { width: DPR_COL_WIDTH.delay }]}>
@@ -262,7 +264,7 @@ export default function DprScreen() {
       </View>
 
       <Input
-        label="Supervisor Remarks"
+        label="Remarks"
         value={remarks}
         onChangeText={setRemarks}
         placeholder="Add DPR remarks or issues"

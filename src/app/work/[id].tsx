@@ -14,6 +14,7 @@ import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import { useCustomerRecord } from '@/hooks/useCustomerRecord';
+import { recordErrorCopy } from '@/utils/recordError';
 import { guardNavigation } from '@/lib/navigation';
 import { useWorkProgressHistoryQuery } from '@/queries';
 import {
@@ -34,6 +35,7 @@ export default function WorkProgressDetailScreen() {
     data: history = [],
     isLoading: historyLoading,
     isError: historyIsError,
+    error: historyError,
     refetch: refetchHistory,
   } = useWorkProgressHistoryQuery(customerId);
   const onRefresh = useCallback(async () => {
@@ -61,6 +63,7 @@ export default function WorkProgressDetailScreen() {
   }
 
   if (customerError || historyIsError) {
+    const copy = recordErrorCopy(customerError ?? historyError, 'work record');
     return (
       <Screen edges={['bottom']} contentStyle={styles.screen}>
         <AppHeader
@@ -72,9 +75,10 @@ export default function WorkProgressDetailScreen() {
           }
         />
         <View style={styles.emptyState}>
-          <Text style={[typography.bodyMedium, { color: colors.text }]}>Couldn&apos;t load this record</Text>
-          <Text style={[typography.caption, { color: colors.muted }]}>Check your connection and try again.</Text>
-          <Button label="Retry" onPress={onRefresh} />
+          <Text style={[typography.bodyMedium, { color: colors.text }]}>{copy.title}</Text>
+          <Text style={[typography.caption, { color: colors.muted }]}>{copy.description}</Text>
+          {copy.canRetry ? <Button label="Retry" onPress={onRefresh} /> : null}
+          <Button label="Go Back" variant={copy.canRetry ? 'outline' : undefined} onPress={() => router.back()} />
         </View>
       </Screen>
     );

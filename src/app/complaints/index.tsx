@@ -10,6 +10,7 @@ import { ComplaintListItem } from '@/components/shared/ComplaintListItem';
 import { FilterChip } from '@/components/shared/FilterChip';
 import { ComplaintUpdateSheet } from '@/components/complaints/ComplaintUpdateSheet';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Input } from '@/components/ui/Input';
 import { Screen } from '@/components/ui/Screen';
 import { complaintStatusFilters, complaintStatusLabels } from '@/constants/complaints';
@@ -152,7 +153,9 @@ export default function ComplaintsScreen() {
         }
         ListHeaderComponent={isLoading ? <View style={styles.headerBlock}><ComplaintBoxSkeleton /></View> : null}
         ListEmptyComponent={
-          isLoading ? null : (
+          isLoading ? null : isError ? (
+            <ErrorState fill title="Couldn't load complaints" description="Check your connection and try again." onRetry={() => void refetch()} />
+          ) : (
             <EmptyState
               fill
               title={hasFilter ? 'No matching complaints' : 'No complaints yet'}

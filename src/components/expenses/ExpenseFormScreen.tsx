@@ -44,6 +44,13 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     refetchModes,
     categoryOptions,
     statusOptions,
+    projectOptions,
+    projectValue,
+    projectsLoading,
+    projectsError,
+    refetchProjects,
+    onChangeProject,
+    deletedCustomerName,
     selectedCustomer,
     onSelectCustomer,
     onClearCustomer,
@@ -63,6 +70,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
   const pendingActionRef = useRef<Parameters<typeof navigation.dispatch>[0] | null>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [plumberOpen, setPlumberOpen] = useState(false);
+  const [projectOpen, setProjectOpen] = useState(false);
   const [modeOpen, setModeOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [discardOpen, setDiscardOpen] = useState(false);
@@ -158,7 +166,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             />
             {draft.category === 'plumber_payment' ? (
               <SimpleSelect
-                label="Select Plumber"
+                label="Plumber / Labour"
                 value={draft.plumberId}
                 options={plumberOptions}
                 open={plumberOpen}
@@ -168,7 +176,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
                 loading={plumbersLoading}
                 error={plumbersError}
                 onRetry={() => refetchPlumbers()}
-                emptyLabel="No plumbers available"
+                emptyLabel="No plumbers or labour available"
               />
             ) : (
               <Input
@@ -179,6 +187,19 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
               />
             )}
           </FormRow>
+
+          <SimpleSelect
+            label="Project"
+            value={projectValue}
+            options={projectOptions}
+            open={projectOpen}
+            onOpenChange={setProjectOpen}
+            onChange={onChangeProject}
+            searchable={projectOptions.length > 6}
+            loading={projectsLoading}
+            error={projectsError}
+            onRetry={() => refetchProjects()}
+          />
 
           <CustomerPicker
             value={selectedCustomer}
@@ -199,6 +220,11 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
            * input here any more. The customer's own address is shown for
            * reference only and is never stored on the expense itself.
            */}
+          {deletedCustomerName ? (
+            <Text style={[typography.caption, styles.customerAddress, { color: colors.muted }]} numberOfLines={1}>
+              Deleted customer ({deletedCustomerName})
+            </Text>
+          ) : null}
           {selectedCustomer?.address ? (
             <Text style={[typography.caption, styles.customerAddress, { color: colors.muted }]} numberOfLines={2}>
               {selectedCustomer.address}

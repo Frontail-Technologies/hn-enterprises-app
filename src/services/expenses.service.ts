@@ -60,6 +60,11 @@ export type ExpenseRecord = {
   plumberId: string;
   customerId: string;
   customerName: string;
+  /** The customer was deleted; customerName is the name saved on the expense. */
+  customerDeleted: boolean;
+  /** "" = general / office (no project). */
+  projectId: string;
+  projectName: string;
   amount: string;
   date: string;
   paymentMode: ExpenseMode;
@@ -70,13 +75,17 @@ export type ExpenseRecord = {
   createdByName: string;
 };
 
-type BackendPayment = {
+export type BackendPayment = {
   id: string;
   category: ExpenseCategory;
   paidTo: string | null;
   plumberId: string | null;
   customerId: string | null;
   customerName?: string | null;
+  customerNameSnapshot?: string | null;
+  customerDeleted?: boolean | null;
+  projectId?: string | null;
+  projectName?: string | null;
   // Legacy "Site Address" field - expenses select a Customer now, not a
   // Site (R6/R14). Still typed here so older API records that still carry
   // it don't break mapping, but it is intentionally never read below.
@@ -104,7 +113,7 @@ function mapEvidenceFile(item: Record<string, unknown>, index: number): Evidence
   };
 }
 
-function mapExpense(raw: BackendPayment): ExpenseRecord {
+export function mapExpense(raw: BackendPayment): ExpenseRecord {
   return {
     id: raw.id,
     category: raw.category,
@@ -112,7 +121,10 @@ function mapExpense(raw: BackendPayment): ExpenseRecord {
     paidTo: raw.paidTo ?? "",
     plumberId: raw.plumberId ?? "",
     customerId: raw.customerId ?? "",
-    customerName: raw.customerName ?? "",
+    customerName: raw.customerName ?? raw.customerNameSnapshot ?? "",
+    customerDeleted: raw.customerDeleted ?? (!raw.customerId && Boolean(raw.customerNameSnapshot)),
+    projectId: raw.projectId ?? "",
+    projectName: raw.projectName ?? "",
     amount: raw.amount,
     date: (raw.paymentDate ?? "").slice(0, 10),
     paymentMode: raw.mode,
@@ -124,12 +136,14 @@ function mapExpense(raw: BackendPayment): ExpenseRecord {
   };
 }
 
-type ExpenseInput = {
+export type ExpenseInput = {
   category: ExpenseCategory;
   purpose: string;
   paidTo: string;
   plumberId: string;
   customerId: string;
+  /** "" = general / office; the server takes the customer's project when a customer is set. */
+  projectId: string;
   amount: string;
   date: string;
   paymentMode: ExpenseMode;
@@ -138,13 +152,15 @@ type ExpenseInput = {
   evidence: EvidenceFile[];
 };
 
-function buildExpenseFormData(input: ExpenseInput) {
+export function buildExpenseFormData(input: ExpenseInput) {
   const formData = new FormData();
   formData.append("category", input.category);
   if (input.purpose) formData.append("purpose", input.purpose);
   if (input.paidTo) formData.append("paidTo", input.paidTo);
   if (input.plumberId) formData.append("plumberId", input.plumberId);
   if (input.customerId) formData.append("customerId", input.customerId);
+  // Always sent: "" = General / office (on edit this clears an old project).
+  formData.append("projectId", input.projectId ?? "");
   formData.append("amount", input.amount);
   formData.append("paymentDate", input.date);
   formData.append("mode", input.paymentMode);

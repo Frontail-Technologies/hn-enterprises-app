@@ -25,10 +25,10 @@ export function useCustomerListQuery(search?: string) {
   });
 }
 
-export function useCustomerOptionsQuery(search?: string) {
+export function useCustomerOptionsQuery(search?: string, projectId?: string) {
   return useQuery({
-    queryKey: queryKeys.customers.options(search),
-    queryFn: () => customersService.listOptions(search),
+    queryKey: projectId ? [...queryKeys.customers.options(search), projectId] : queryKeys.customers.options(search),
+    queryFn: () => customersService.listOptions(search, projectId),
     placeholderData: keepPreviousData,
   });
 }

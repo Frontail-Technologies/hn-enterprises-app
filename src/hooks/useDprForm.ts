@@ -34,13 +34,13 @@ function toPlanningEvidence(files: EvidenceFile[]): PlanningEvidenceFile[] {
 export function useDprForm() {
   const { showToast } = useToast();
   const { user } = useAuth();
-  const { customerId, customerName, trBpNumber, projectId, siteId, siteName, date } = useLocalSearchParams<{
+  const { customerId, customerName, trBpNumber, projectId, projectName, siteId, date } = useLocalSearchParams<{
     customerId: string;
     customerName?: string;
     trBpNumber?: string;
     projectId: string;
-    siteId: string;
-    siteName?: string;
+    projectName?: string;
+    siteId?: string;
     date: string;
   }>();
 
@@ -85,9 +85,16 @@ export function useDprForm() {
   );
   const tasksFilled = useMemo(() => items.filter((item) => item.completedQty !== '').length, [items]);
 
-  const updateItem = (id: string, field: keyof DprItem, value: string) => {
+  const updateItem = (id: string, field: Exclude<keyof DprItem, 'plumberId'>, value: string) => {
     setItems((current) =>
       current.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
+    );
+  };
+
+  /** Worker picked from the project's plumbers / labour (or cleared). */
+  const updateWorker = (id: string, next: { worker: string; plumberId?: string }) => {
+    setItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, worker: next.worker, plumberId: next.plumberId } : item)),
     );
   };
 
@@ -100,13 +107,14 @@ export function useDprForm() {
         plannedQty: item.plannedQty || undefined,
         completedQty: item.completedQty || undefined,
         worker: item.worker || undefined,
+        plumberId: item.plumberId || undefined,
         delayReason: item.delayReason || undefined,
       }));
 
       const record = await upsertDprRecordMutation.mutateAsync({
         customerId,
         projectId,
-        siteId,
+        siteId: siteId || undefined,
         date,
         status: 'submitted',
         remarks: remarks || undefined,
@@ -128,7 +136,8 @@ export function useDprForm() {
     date,
     customerName: customerName || 'Customer',
     trBpNumber: trBpNumber || '-',
-    siteLabel: siteName || '-',
+    projectId,
+    projectLabel: projectName || '',
     isLoading: hydratedFor !== scopeKey,
     remarks,
     setRemarks,
@@ -137,6 +146,7 @@ export function useDprForm() {
     evidenceLoadToken,
     items,
     updateItem,
+    updateWorker,
     totalPlanned,
     totalCompleted,
     tasksFilled,

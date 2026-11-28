@@ -58,7 +58,7 @@ export const ExpenseListItem = memo(function ExpenseListItem({
             row here would just be dead space. */}
         {expense.customerName ? (
           <Text style={[styles.customerName, { color: colors.text }]} numberOfLines={1}>
-            {expense.customerName}
+            {expense.customerDeleted ? `Deleted customer (${expense.customerName})` : expense.customerName}
           </Text>
         ) : null}
 

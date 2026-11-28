@@ -9,6 +9,7 @@ import { AppHeader } from '@/components/shared/AppHeader';
 import { RecentActivitySkeleton } from '@/components/shared/RecentActivitySkeleton';
 import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Screen } from '@/components/ui/Screen';
 import { activityDateFilters, activityTypeFilters } from '@/constants/activity';
 import { radius, spacing } from '@/constants/spacing';
@@ -132,7 +133,9 @@ export default function ActivityScreen() {
         }
         ListHeaderComponent={isLoading ? <RecentActivitySkeleton /> : null}
         ListEmptyComponent={
-          isLoading ? null : (
+          isLoading ? null : isError ? (
+            <ErrorState fill title="Couldn't load activity" description="Check your connection and try again." onRetry={() => void refetch()} />
+          ) : (
             <EmptyState fill title={hasFilter ? 'No matching activity' : 'No recent activity'} />
           )
         }

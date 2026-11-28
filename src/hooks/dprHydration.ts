@@ -54,6 +54,7 @@ export function buildDprDraft(existing: BackendDprRecord | undefined): DprDraftS
         plannedQty: match?.plannedQty ?? '',
         completedQty: match?.completedQty ?? '',
         worker: match?.worker ?? '',
+        plumberId: match?.plumberId,
         delayReason: match?.delayReason ?? '',
       };
     }),
@@ -62,13 +63,13 @@ export function buildDprDraft(existing: BackendDprRecord | undefined): DprDraftS
   };
 }
 
-type DprItemSnapshot = Record<string, { plannedQty: string; completedQty: string; worker: string; delayReason: string }>;
+type DprItemSnapshot = Record<string, { plannedQty: string; completedQty: string; worker: string; plumberId?: string; delayReason: string }>;
 
 export function normalizeDprItems(items: DprItem[]): DprItemSnapshot {
   return Object.fromEntries(
     items.map((item) => [
       item.id,
-      { plannedQty: item.plannedQty, completedQty: item.completedQty, worker: item.worker, delayReason: item.delayReason },
+      { plannedQty: item.plannedQty, completedQty: item.completedQty, worker: item.worker, plumberId: item.plumberId, delayReason: item.delayReason },
     ]),
   );
 }

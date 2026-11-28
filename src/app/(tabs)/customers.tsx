@@ -8,6 +8,7 @@ import { PAGINATION_OVERLAY_SPACE, PaginationOverlay } from "@/components/shared
 import { ScrollableTable } from "@/components/shared/ScrollableTable";
 import { TableFilterSheet } from "@/components/shared/TableFilterSheet";
 import { TableSkeleton } from "@/components/shared/TableSkeleton";
+import { NoProjectsState, useHasNoProjects } from "@/components/shared/NoProjectsState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/Input";
@@ -62,6 +63,7 @@ export default function CustomersScreen() {
     activeFilterCount,
   } = useCustomersGrid();
 
+  const noProjects = useHasNoProjects();
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const hasQueryOrFilter = search.trim().length > 0 || activeFilterCount > 0;
@@ -130,6 +132,8 @@ export default function CustomersScreen() {
           />
         ) : isError && filteredRows.length === 0 ? (
           <ErrorState title="Couldn't load customers" description="Check your connection and try again." onRetry={refetch} />
+        ) : filteredRows.length === 0 && noProjects ? (
+          <NoProjectsState fill />
         ) : filteredRows.length === 0 ? (
           <EmptyState
             fill

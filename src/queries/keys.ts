@@ -69,6 +69,10 @@ export const queryKeys = {
     dprOverview: (date: string) => ["planning", "dpr-overview", date] as const,
     siteCustomers: (siteId: string) =>
       ["planning", "site-customers", siteId] as const,
+    projectOverview: (date: string, mode: "work" | "dpr") =>
+      ["planning", "project-overview", date, mode] as const,
+    projectCustomers: (projectId: string) =>
+      ["planning", "project-customers", projectId] as const,
   },
   work: {
     all: ["work"] as const,

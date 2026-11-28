@@ -27,7 +27,7 @@ export default function AllStatsScreen() {
     <Screen scroll edges={["bottom"]} contentStyle={styles.screen} onRefresh={onRefresh}>
       <AppHeader
         title="All Stats"
-        subtitle="Supervisor work progress summary"
+        subtitle="Work progress for your projects"
         left={<BackButton />}
       />
       {isLoading ? (

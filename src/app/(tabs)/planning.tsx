@@ -18,8 +18,11 @@ import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { useSwipeableTabs } from "@/hooks/useSwipeableTabs";
 import { guardNavigation } from "@/lib/navigation";
-import { useDprOverviewQuery, useWorkPlanningOverviewQuery } from "@/queries";
-import type { SiteOverviewRow } from "@/services/planning.service";
+import { ProjectCustomerList } from "@/components/planning/ProjectCustomerList";
+import { ErrorState } from "@/components/ui/ErrorState";
+import { useProjectOverviewQuery } from "@/queries";
+import type { ProjectOverviewRow } from "@/services/planning.service";
+import { filterForMode, type StatusFilter } from "@/utils/planningStatus";
 import { toDateKey } from "@/utils/date";
 import { formatCount } from "@/utils/format";
 
@@ -32,15 +35,17 @@ const MODE_TABS = [
 
 const MODE_KEYS = MODE_TABS.map((tab) => tab.key);
 
-function filterSites(rows: SiteOverviewRow[] | undefined, search: string) {
+function filterProjects(rows: ProjectOverviewRow[] | undefined, search: string) {
   const allRows = rows ?? [];
   const query = search.trim().toLowerCase();
   if (!query) return allRows;
-  return allRows.filter(
-    (row) => row.siteName.toLowerCase().includes(query) || row.projectName.toLowerCase().includes(query),
-  );
+  return allRows.filter((row) => row.projectName.toLowerCase().includes(query));
 }
 
+/**
+ * DPR / Planning: the user's projects for a day (done / total customers).
+ * Someone on a single project sees that project's customers straight away.
+ */
 export default function PlanningOverviewScreen() {
   const { colors } = useTheme();
   const {
@@ -56,35 +61,69 @@ export default function PlanningOverviewScreen() {
   const [search, setSearch] = useState("");
   const [dateOpen, setDateOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Kept while switching Work Planning <-> DPR (falls back to All where it doesn't exist).
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
 
-  const workQuery = useWorkPlanningOverviewQuery(date);
-  const dprQuery = useDprOverviewQuery(date);
+  const workQuery = useProjectOverviewQuery(date, "work");
+  const dprQuery = useProjectOverviewQuery(date, "dpr");
+  const projects = workQuery.data ?? dprQuery.data;
+  // One project: no project list, the customers are the list.
+  const singleProject = projects?.length === 1 ? projects[0] : null;
 
-  const filteredWorkRows = useMemo(() => filterSites(workQuery.data, search), [workQuery.data, search]);
-  const filteredDprRows = useMemo(() => filterSites(dprQuery.data, search), [dprQuery.data, search]);
+  const filteredWorkRows = useMemo(() => filterProjects(workQuery.data, search), [workQuery.data, search]);
+  const filteredDprRows = useMemo(() => filterProjects(dprQuery.data, search), [dprQuery.data, search]);
   const activeRowCount = mode === "work" ? filteredWorkRows.length : filteredDprRows.length;
   const activeTotalCount = mode === "work" ? (workQuery.data?.length ?? 0) : (dprQuery.data?.length ?? 0);
 
-  const openSite = useCallback(
-    (site: SiteOverviewRow, siteMode: Mode) => {
+  const openProject = useCallback(
+    (project: ProjectOverviewRow, projectMode: Mode) => {
       guardNavigation(() =>
         router.push({
-          pathname: "/planning/site",
-          params: { mode: siteMode, siteId: site.siteId, siteName: site.siteName, date },
+          pathname: "/planning/project",
+          params: { mode: projectMode, projectId: project.projectId, projectName: project.projectName, date, status: statusFilter },
         }),
       );
     },
-    [date],
+    [date, statusFilter],
   );
 
   const hasFilter = Boolean(search.trim());
+
+  const renderPage = (pageMode: Mode) => {
+    const query = pageMode === "work" ? workQuery : dprQuery;
+    if (singleProject) {
+      return (
+        <ProjectCustomerList
+          projectId={singleProject.projectId}
+          projectName={singleProject.projectName}
+          mode={pageMode}
+          date={date}
+          search={search}
+          statusFilter={filterForMode(pageMode, statusFilter)}
+          onStatusFilterChange={setStatusFilter}
+        />
+      );
+    }
+    return (
+      <PlanningProjectList
+        mode={pageMode}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        rows={pageMode === "work" ? filteredWorkRows : filteredDprRows}
+        hasFilter={hasFilter}
+        onPressProject={(project) => openProject(project, pageMode)}
+        refreshing={query.isRefetching}
+        onRefresh={query.refetch}
+      />
+    );
+  };
 
   return (
     <Screen scroll={false} tabBarAware edges={["bottom"]} contentStyle={styles.screen} revealContent={false}>
       <StickyHeaderGroup>
         <AppHeader
           title="DPR / Planning"
-          subtitle={formatCount(activeRowCount, activeTotalCount, "sites")}
+          subtitle={singleProject ? singleProject.projectName : formatCount(activeRowCount, activeTotalCount, "projects")}
           actions={
             dateOpen || searchOpen
               ? undefined
@@ -98,7 +137,7 @@ export default function PlanningOverviewScreen() {
                   {
                     key: "search",
                     icon: Search,
-                    accessibilityLabel: "Search sites",
+                    accessibilityLabel: singleProject ? "Search customers" : "Search projects",
                     active: Boolean(search.trim()),
                     onPress: () => setSearchOpen(true),
                   },
@@ -124,7 +163,7 @@ export default function PlanningOverviewScreen() {
                 <View style={styles.expandedContent}>
                   <Input
                     autoFocus
-                    placeholder="Search site or project..."
+                    placeholder={singleProject ? "Search customer or TR/BP..." : "Search project..."}
                     value={search}
                     onChangeText={setSearch}
                     leftIcon={<Search size={18} color={colors.muted} />}
@@ -137,72 +176,42 @@ export default function PlanningOverviewScreen() {
           }
         />
 
-        <SectionTabBar
-          tabs={MODE_TABS}
-          activeKey={mode}
-          onChange={setActiveTab}
-          fullWidth
-          surface
-        />
+        <SectionTabBar tabs={MODE_TABS} activeKey={mode} onChange={setActiveTab} fullWidth surface />
       </StickyHeaderGroup>
 
-      <PagerView
-        ref={pagerRef}
-        style={styles.pager}
-        initialPage={initialIndex}
-        onPageSelected={onPageSelected}
-      >
+      <PagerView ref={pagerRef} style={styles.pager} initialPage={initialIndex} onPageSelected={onPageSelected}>
         <View key="work" style={styles.page}>
-          {isMounted("work") ? (
-            <PlanningSiteList
-              mode="work"
-              isLoading={workQuery.isLoading}
-              rows={filteredWorkRows}
-              hasFilter={hasFilter}
-              onPressSite={(site) => openSite(site, "work")}
-              refreshing={workQuery.isRefetching}
-              onRefresh={workQuery.refetch}
-            />
-          ) : null}
+          {isMounted("work") ? renderPage("work") : null}
         </View>
 
         <View key="dpr" style={styles.page}>
-          {isMounted("dpr") ? (
-            <PlanningSiteList
-              mode="dpr"
-              isLoading={dprQuery.isLoading}
-              rows={filteredDprRows}
-              hasFilter={hasFilter}
-              onPressSite={(site) => openSite(site, "dpr")}
-              refreshing={dprQuery.isRefetching}
-              onRefresh={dprQuery.refetch}
-            />
-          ) : null}
+          {isMounted("dpr") ? renderPage("dpr") : null}
         </View>
       </PagerView>
     </Screen>
   );
 }
 
-function PlanningSiteList({
+function PlanningProjectList({
   mode,
   isLoading,
+  isError,
   rows,
   hasFilter,
-  onPressSite,
+  onPressProject,
   refreshing,
   onRefresh,
 }: {
   mode: Mode;
   isLoading: boolean;
-  rows: SiteOverviewRow[];
+  isError: boolean;
+  rows: ProjectOverviewRow[];
   hasFilter: boolean;
-  onPressSite: (site: SiteOverviewRow) => void;
+  onPressProject: (project: ProjectOverviewRow) => void;
   refreshing: boolean;
   onRefresh: () => void;
 }) {
   const { colors } = useTheme();
-
   if (isLoading) {
     return (
       <View style={styles.skeletonList}>
@@ -212,26 +221,31 @@ function PlanningSiteList({
       </View>
     );
   }
-
+  if (isError) {
+    return (
+      <View style={styles.emptyFill}>
+        <ErrorState onRetry={onRefresh} />
+      </View>
+    );
+  }
   if (rows.length === 0) {
     return (
       <View style={styles.emptyFill}>
         <EmptyState
           fill
-          title={hasFilter ? "No matching sites" : "No sites/customers available for this date."}
-          description={hasFilter ? "Try a different search." : undefined}
+          title={hasFilter ? "No matching projects" : "You're not added to any project yet."}
+          description={hasFilter ? "Try a different search." : "Ask your admin to add you to a project."}
           icon={mode === "work" ? <ClipboardList size={22} color={colors.primary} /> : <FileText size={22} color={colors.primary} />}
         />
       </View>
     );
   }
-
   return (
     <FlashList
       style={styles.flex}
       data={rows}
-      keyExtractor={(item) => item.siteId}
-      renderItem={({ item }) => <SiteRow row={item} onPress={() => onPressSite(item)} />}
+      keyExtractor={(item) => item.projectId}
+      renderItem={({ item }) => <ProjectRow row={item} onPress={() => onPressProject(item)} />}
       ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryDark} colors={[colors.primaryDark]} progressBackgroundColor={colors.card} />
@@ -241,7 +255,7 @@ function PlanningSiteList({
   );
 }
 
-function SiteRow({ row, onPress }: { row: SiteOverviewRow; onPress: () => void }) {
+function ProjectRow({ row, onPress }: { row: ProjectOverviewRow; onPress: () => void }) {
   const { colors } = useTheme();
   const tone = row.status === "done" ? colors.green : row.status === "partial" ? colors.amber : colors.muted;
   const label = row.status === "done" ? "Done" : row.status === "partial" ? "Partial" : "Pending";
@@ -252,11 +266,11 @@ function SiteRow({ row, onPress }: { row: SiteOverviewRow; onPress: () => void }
       style={({ pressed }) => [styles.row, { backgroundColor: colors.card, borderColor: colors.border }, pressed && { opacity: 0.78 }]}
     >
       <View style={styles.rowInfo}>
-        <Text style={[styles.siteName, { color: colors.text }]} numberOfLines={1}>
-          {row.siteName}
+        <Text style={[styles.siteName, { color: colors.text }]} numberOfLines={2}>
+          {row.projectName}
         </Text>
         <Text style={[styles.projectName, { color: colors.muted }]} numberOfLines={1}>
-          {row.projectName}
+          {row.totalCustomers} customers
         </Text>
       </View>
       <View style={styles.rowStatus}>

@@ -62,6 +62,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { useCustomerRecord } from "@/hooks/useCustomerRecord";
+import { recordErrorCopy } from "@/utils/recordError";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { successHaptic } from "@/lib/haptics";
 import { addActionBreadcrumb } from "@/lib/sentry";
@@ -438,7 +439,7 @@ export default function CustomerWorkspaceScreen() {
         revealContent={false}
       >
         <AppHeader title={params.name ?? "Customer"} left={<BackButton />} />
-        <EmptyCustomer onRetry={refetch} />
+        <EmptyCustomer error={error} onRetry={refetch} />
       </Screen>
     );
   }
@@ -790,14 +791,14 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
   );
 }
 
-function EmptyCustomer({ onRetry }: { onRetry: () => void }) {
+function EmptyCustomer({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { colors } = useTheme();
+  const copy = recordErrorCopy(error, "customer");
   return (
     <View style={styles.emptyState}>
-      <Text style={[typography.bodyMedium, { color: colors.text }]}>
-        Customer not found
-      </Text>
-      <Button label="Retry" variant="outline" onPress={onRetry} />
+      <Text style={[typography.bodyMedium, { color: colors.text }]}>{copy.title}</Text>
+      <Text style={[typography.caption, { color: colors.muted, textAlign: "center" }]}>{copy.description}</Text>
+      {copy.canRetry ? <Button label="Retry" variant="outline" onPress={onRetry} /> : null}
       <Button label="Go Back" onPress={() => router.back()} />
     </View>
   );
