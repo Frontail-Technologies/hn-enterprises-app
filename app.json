@@ -40,13 +40,6 @@
     "plugins": [
       "expo-router",
       [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow HN Enterprises to scan meters and capture field photos.",
-          "recordAudioAndroid": false
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F5F5F3",
