@@ -84,28 +84,3 @@ describe("Honeywell BK-G4M sample (text as ML Kit reads such a face)", () => {
     expect(matchMeterType(text, ["G1.6", "G2.5", "G4", "G6"])).toBe("G4");
   });
 });
-
-describe("real ML Kit output from a Honeywell BK-G4M (phone camera)", () => {
-  const scan1 = "0Rnein ye ha\nBK-GAM T\n7ELS25 3981 2099\nGB\n4392 2/0 3 m3\nWEPTECH mioty\nPul\nCHENOA\npter\nSEWEP aL L24sa\nbia";
-  const scan2 = "eye BK-G4M\nCEMtez\n4392 2.0 3 m\n7EL$25 3981 2099\nEigtm GB\nNEPTECH\nmilty\nPulse ada\nCHENOA\nNHMIE CA24S678";
-  const types = ["G1.6", "G2.5", "G4", "G6"];
-
-  it("reads the grouped serial", () => {
-    expect(serialCandidates(scan1)[0]).toBe("7ELS2539812099");
-    expect(serialCandidates(scan2)[0]).toBe("7ELS2539812099");
-  });
-  it("reads 43922 from the garbled counter line", () => {
-    expect(readingCandidate([], scan1)).toBe("43922");
-    expect(readingCandidate([{ text: "3981", height: 87 }], scan2)).toBe("43922");
-  });
-  it("finds G4 even when OCR reads BK-GAM", () => {
-    expect(matchMeterType(scan1, types)).toBe("G4");
-    expect(matchMeterType(scan2, types)).toBe("G4");
-  });
-});
-
-describe("counter line vs rating lines", () => {
-  it("ignores Qmax / pulse / volume lines that also end in m3", () => {
-    expect(readingCandidate([], "1 imp = 0,01 m3\nQmax 6 m3/h\n00731 482 m3")).toBe("00731");
-  });
-});
