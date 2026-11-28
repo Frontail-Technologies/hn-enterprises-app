@@ -38,18 +38,30 @@ export function serialCandidates(text: string): string[] {
 }
 
 /**
- * The counter reading: the biggest digit-only group (counter digits are the
- * largest print on the face). Falls back to the longest 4-8 digit group.
+ * The counter reading in whole m3: the biggest digit print on the face (the
+ * counter wheels). Domestic gas meters show 5 black wheels (m3) followed by 3
+ * red ones (litres); the red part is dropped, whether OCR reads the two as one
+ * group ("43922037") or as two ("43922" + "037"). Falls back to the longest
+ * 4-8 digit group in the text.
  */
 export function readingCandidate(elements: OcrElement[], text: string): string | null {
-  const digitGroups = elements
-    .map((element) => ({ value: element.text.replace(/\s/g, ""), height: element.height ?? 0 }))
+  const groups = elements
+    .map((element) => ({ value: element.text.replace(/[\s.,]/g, ""), height: element.height ?? 0 }))
     .filter((element) => /^\d{3,8}$/.test(element.value) && !/^(19|20)\d\d$/.test(element.value));
-  if (digitGroups.some((element) => element.height > 0)) {
-    return digitGroups.sort((a, b) => b.height - a.height || b.value.length - a.value.length)[0]?.value ?? null;
+  if (groups.some((element) => element.height > 0)) {
+    const tallest = Math.max(...groups.map((element) => element.height));
+    // Counter digits: within 25% of the tallest print.
+    const counter = groups.filter((element) => element.height >= tallest * 0.75);
+    const whole = counter.find((element) => element.value.length >= 4 && element.value.length <= 6);
+    if (whole) return whole.value;
+    const joined = counter.find((element) => element.value.length >= 7);
+    if (joined) return joined.value.slice(0, joined.value.length - 3);
+    return counter[0]?.value ?? null;
   }
   const fromText = (text.match(/\b\d{4,8}\b/g) ?? []).filter((value) => !/^(19|20)\d\d$/.test(value));
-  return fromText.sort((a, b) => b.length - a.length)[0] ?? null;
+  const best = fromText.sort((a, b) => b.length - a.length)[0];
+  if (!best) return null;
+  return best.length >= 7 ? best.slice(0, best.length - 3) : best;
 }
 
 /** A meter type from the master list that appears in the text (e.g. "G1.6"), compared without spaces / case. */
