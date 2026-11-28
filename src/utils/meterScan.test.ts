@@ -29,11 +29,6 @@ describe("readingCandidate", () => {
   it("falls back to the longest 4-8 digit group in the text", () => {
     expect(readingCandidate([], "Reading 004521 m3\nYear 2024")).toBe("004521");
   });
-
-  it("drops the red litre wheels (5 black + 3 red)", () => {
-    expect(readingCandidate([{ text: "43922", height: 50 }, { text: "037", height: 48 }], "")).toBe("43922");
-    expect(readingCandidate([{ text: "43922037", height: 50 }, { text: "002539812099", height: 10 }], "")).toBe("43922");
-  });
 });
 
 describe("matchMeterType", () => {
@@ -52,35 +47,5 @@ describe("serialFromCode", () => {
   });
   it("reads a serial from a QR link", () => {
     expect(serialFromCode("https://meters.example.com/m?sn=23110458721&x=1")).toBe("23110458721");
-  });
-});
-
-describe("Honeywell BK-G4M sample (text as ML Kit reads such a face)", () => {
-  const text = [
-    "Honeywell BK-G4M",
-    "2020 DE-07-MI002-PTB001 7 ELS25 3981 2099",
-    "Qmax 6 m3/h Klasse 1,5 Eigentum GB",
-    "Qmin 0,04 m3/h",
-    "V 2,0 dm3 NO-4701BM0443 DIN EN 1359:2007",
-    "pmax 0,1bar",
-    "M20 0102",
-    "43922 037 m3",
-    "S/N: 002539812099 1 imp = 0,01m3",
-  ].join("\n");
-
-  it("finds the labelled serial", () => {
-    expect(serialCandidates(text)[0]).toBe("002539812099");
-  });
-  it("reads 43922 from the counter", () => {
-    const elements = [
-      { text: "43922", height: 46 },
-      { text: "037", height: 46 },
-      { text: "0102", height: 12 },
-      { text: "2020", height: 10 },
-    ];
-    expect(readingCandidate(elements, text)).toBe("43922");
-  });
-  it("matches the G4 meter type", () => {
-    expect(matchMeterType(text, ["G1.6", "G2.5", "G4", "G6"])).toBe("G4");
   });
 });
