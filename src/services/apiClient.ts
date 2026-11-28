@@ -1,5 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
+import { emitMaintenance, isMaintenanceResponse } from "@/lib/maintenance";
+
 const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3005/api";
 const REQUEST_TIMEOUT_MS = 12000;
@@ -28,6 +30,8 @@ type ApiRequestOptions = RequestInit & {
 type ApiResponse<T> = {
   success?: boolean;
   message?: string;
+  /** "MAINTENANCE" with a 503 while the admin has the app blocked. */
+  code?: string;
   data?: T;
   errors?: unknown;
   meta?: { pagination?: PaginationMeta };
@@ -56,6 +60,13 @@ export function onSessionExpired(listener: () => void) {
   return () => {
     sessionExpiredListeners.delete(listener);
   };
+}
+
+/** Shows the maintenance screen when the server says the app is blocked. */
+function checkMaintenance(status: number, payload: ApiResponse<unknown> | null) {
+  if (isMaintenanceResponse(status, payload)) {
+    emitMaintenance({ enabled: true, message: payload?.message ?? "The app is under maintenance." });
+  }
 }
 
 function emitSessionExpired() {
@@ -168,6 +179,7 @@ export async function apiRequestPaginated<T>(
   const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
   if (!response.ok || payload?.success === false) {
+    checkMaintenance(response.status, payload);
     throw new ApiError(payload?.message ?? "Something went wrong", response.status, payload?.errors);
   }
 
@@ -199,6 +211,7 @@ export async function apiRequestFormData<T>(
   }
 
   if (status < 200 || status >= 300 || payload?.success === false) {
+    checkMaintenance(status, payload);
     throw new ApiError(payload?.message ?? "Something went wrong", status, payload?.errors);
   }
 
@@ -315,6 +328,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
     | null;
 
   if (!response.ok || payload?.success === false) {
+    checkMaintenance(response.status, payload);
     throw new ApiError(
       payload?.message ?? "Something went wrong",
       response.status,

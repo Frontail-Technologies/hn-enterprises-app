@@ -18,6 +18,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AnimatedSplash } from "@/components/shared/AnimatedSplash";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { MaintenanceGate } from "@/components/shared/MaintenanceGate";
 import { AttendanceProvider } from "@/context/AttendanceContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { NotificationsProvider } from "@/context/NotificationsContext";
@@ -63,6 +64,7 @@ function RootLayout() {
                       <ErrorBoundary label="root">
                         <ThemedStack />
                       </ErrorBoundary>
+                      <MaintenanceGate />
                       <AnimatedSplash />
                     </BottomSheetModalProvider>
                   </AttendanceProvider>
