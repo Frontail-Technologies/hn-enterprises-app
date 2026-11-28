@@ -1,9 +1,9 @@
 import { router, type Href } from "expo-router";
-import { Calendar, ChevronRight, ClipboardList, FileText, Map as MapIcon, Users, X } from "lucide-react-native";
+import { Calendar, ChevronRight, ClipboardList, FileText, Map as MapIcon, X } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { EmptyIllustration, WorkIcon, type WorkIconKey } from "@/components/icons";
+import { EmptyIllustration } from "@/components/icons";
 import { STATUS_COLOR, STATUS_LABEL, StatusIcon, type FilingStatus } from "@/components/planning/PlanningIcons";
 import { AppHeader } from "@/components/shared/AppHeader";
 import { NoProjectsState, useHasNoProjects } from "@/components/shared/NoProjectsState";
@@ -25,7 +25,6 @@ import { toDateKey } from "@/utils/date";
 import { formatDate } from "@/utils/format";
 
 const HISTORY_DAYS = 7;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function shiftDate(dateKey: string, days: number) {
   const date = new Date(`${dateKey}T00:00:00`);
@@ -34,10 +33,6 @@ function shiftDate(dateKey: string, days: number) {
 }
 
 /** "25 Nov" from yyyy-MM-dd. */
-function shortDate(dateKey: string) {
-  const [, month, day] = dateKey.split("-").map(Number);
-  return `${day} ${MONTHS[(month ?? 1) - 1] ?? ""}`;
-}
 
 const planStatus = (plan: ProjectPlan | undefined): FilingStatus => plan?.status ?? "not_filed";
 const dprStatus = (dpr: ProjectDpr | undefined): FilingStatus =>
@@ -156,20 +151,23 @@ export default function PlanningOverviewScreen() {
         </View>
       ) : (
         <View style={styles.stack}>
-          {projects.length === 1 ? (
-            <Text style={[styles.projectName, { color: colors.text }]} numberOfLines={1}>
-              {project.name}
-            </Text>
-          ) : null}
-
-          <PlanCard key={`plan-${date}-${plan?.id ?? "none"}-${plan?.status ?? ""}`} plan={plan} title={isToday ? "Today's plan" : `Plan · ${shortDate(date)}`} onOpen={() => open("/planning/plan")} />
-          <DprCard key={`dpr-${date}-${dpr?.id ?? "none"}-${dpr?.status ?? ""}`} dpr={dpr}
-            planStatus={plan?.status}
-            title={isToday ? "Today's DPR" : `DPR · ${shortDate(date)}`}
-            onOpen={() => open("/planning/dpr")}
+          <DayCard
+            key={`day-${date}-${plan?.id ?? "none"}-${plan?.status ?? ""}-${dpr?.id ?? "none"}-${dpr?.status ?? ""}`}
+            title={isToday ? "Today" : formatDate(date)}
+            projectName={projects.length === 1 ? project.name : undefined}
+            plan={plan}
+            dpr={dpr}
+            onOpenPlan={() => open("/planning/plan")}
+            onOpenDpr={() => open("/planning/dpr")}
           />
 
-          <Text style={[styles.sectionTitle, { color: colors.muted }]}>Last {HISTORY_DAYS} days</Text>
+          <View style={styles.historyHead}>
+            <Text style={[styles.sectionTitle, { color: colors.muted }]}>Last {HISTORY_DAYS} days</Text>
+            <View style={styles.historyLegend}>
+              <Text style={[styles.legendText, { color: colors.muted }]}>Plan</Text>
+              <Text style={[styles.legendText, { color: colors.muted }]}>DPR</Text>
+            </View>
+          </View>
           <View style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {historyRows.map((row, index) => (
               <Pressable
@@ -185,8 +183,8 @@ export default function PlanningOverviewScreen() {
                 <Text style={[styles.historyDate, { color: colors.text }]}>
                   {row.date === today ? "Today" : formatDate(row.date)}
                 </Text>
-                <HistoryPill label="Plan" status={planStatus(row.plan)} />
-                <HistoryPill label="DPR" status={dprStatus(row.dpr)} />
+                <HistoryDot status={planStatus(row.plan)} />
+                <HistoryDot status={dprStatus(row.dpr)} />
                 <ChevronRight size={16} color={colors.muted} />
               </Pressable>
             ))}
@@ -197,161 +195,148 @@ export default function PlanningOverviewScreen() {
   );
 }
 
-function CardShell({
-  icon,
-  title,
-  status,
-  children,
-  action,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  status: FilingStatus;
-  children: React.ReactNode;
-  action: React.ReactNode;
-}) {
-  const { colors } = useTheme();
-  const tone = STATUS_COLOR[status];
-  return (
-    <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <View style={styles.cardHead}>
-        <View style={[styles.cardIcon, { backgroundColor: colors.softOrange }]}>{icon}</View>
-        <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={1}>
-          {title}
-        </Text>
-        <View style={[styles.pill, { backgroundColor: `${tone}1f` }]}>
-          <StatusIcon status={status} size={18} />
-          <Text style={[styles.pillText, { color: tone }]}>{STATUS_LABEL[status]}</Text>
-        </View>
-      </View>
-      {children}
-      <View style={styles.cardAction} collapsable={false}>{action}</View>
-    </View>
-  );
-}
-
-/** Small illustration + line for a card that has nothing filed yet. */
-function CardEmpty({ kind, text }: { kind: "plan" | "dpr"; text: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.cardEmpty} collapsable={false}>
-      <EmptyIllustration kind={kind} size={64} />
-      <Text style={[typography.caption, styles.cardEmptyText, { color: colors.muted }]}>{text}</Text>
-    </View>
-  );
-}
-
-/** Task chips with the task's own icon: "GI 12", "Laying 80 m", "Conversion 5/6". */
-function TaskChips({ rows }: { rows: { id: string; text: string }[] }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.taskWrap} collapsable={false}>
-      {rows.map((row) => (
-        <View key={row.id} style={[styles.taskChip, { backgroundColor: colors.background, borderColor: colors.border }]}>
-          <WorkIcon name={row.id as WorkIconKey} size={14} />
-          <Text style={[styles.taskChipText, { color: colors.text }]}>{row.text}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function PlanCard({ plan, title, onOpen }: { plan: ProjectPlan | undefined; title: string; onOpen: () => void }) {
-  const { colors } = useTheme();
-  const status = planStatus(plan);
-  const rows = (plan?.tasks ?? []).filter((task) => task.qty).map((task) => ({ id: task.id, text: taskQtyText(task.id, task.qty ?? "") }));
-  return (
-    <CardShell
-      icon={<ClipboardList size={18} color={colors.primary} />}
-      title={title}
-      status={status}
-      action={
-        <Button
-          label={!plan ? "Fill plan" : status === "approved" ? "View plan" : status === "sent_back" ? "Fix & resubmit" : "Edit plan"}
-          variant={plan ? "outline" : "primary"}
-          size="compact"
-          fullWidth={false}
-          onPress={onOpen}
-        />
-      }
-    >
-      {status === "sent_back" && plan?.reviewNote ? (
-        <Text style={[typography.caption, { color: STATUS_COLOR.sent_back }]}>Sent back: {plan.reviewNote}</Text>
-      ) : null}
-      {!plan ? <CardEmpty kind="plan" text="No plan filed for this day yet." /> : rows.length ? <TaskChips rows={rows} /> : null}
-    </CardShell>
-  );
+/** Short one-line summary of task quantities: "GI 12 · Laying 80 m · +2 more". */
+function summaryLine(parts: string[], max = 2) {
+  if (!parts.length) return "";
+  const shown = parts.slice(0, max).join(" · ");
+  return parts.length > max ? `${shown} · +${parts.length - max} more` : shown;
 }
 
 /** Why the DPR can't be filed yet (it opens once the day's plan is approved). */
 function dprLockedReason(planStatus: string | undefined) {
-  if (!planStatus) return "File the plan first. The DPR opens once the plan is approved.";
-  if (planStatus === "sent_back") return "The plan was sent back. Fix and resubmit it; the DPR opens once it is approved.";
-  if (planStatus !== "approved") return "Waiting for plan approval. The DPR opens once it is approved.";
+  if (!planStatus) return "Opens after the plan is approved";
+  if (planStatus === "sent_back") return "Plan sent back. Opens after it is approved";
+  if (planStatus !== "approved") return "Opens after the plan is approved";
   return null;
 }
 
-function DprCard({
-  dpr,
-  planStatus,
+/**
+ * The day in one card, as two steps: 1 Plan (morning) and 2 DPR (evening),
+ * each one line of status / summary and a small button.
+ */
+function DayCard({
   title,
-  onOpen,
+  projectName,
+  plan,
+  dpr,
+  onOpenPlan,
+  onOpenDpr,
 }: {
-  dpr: ProjectDpr | undefined;
-  planStatus: string | undefined;
   title: string;
-  onOpen: () => void;
+  projectName?: string;
+  plan: ProjectPlan | undefined;
+  dpr: ProjectDpr | undefined;
+  onOpenPlan: () => void;
+  onOpenDpr: () => void;
 }) {
   const { colors } = useTheme();
-  const locked = dpr ? null : dprLockedReason(planStatus);
-  const status = dprStatus(dpr);
-  const rows = (dpr?.tasks ?? [])
+  const pStatus = planStatus(plan);
+  const dStatus = dprStatus(dpr);
+  const planParts = (plan?.tasks ?? []).filter((task) => task.qty).map((task) => taskQtyText(task.id, task.qty ?? ""));
+  const dprParts = (dpr?.tasks ?? [])
     .filter((task) => task.doneQty || task.plannedQty)
-    .map((task) => ({ id: task.id, text: taskQtyText(task.id, `${task.doneQty || 0}/${task.plannedQty || 0}`) }));
+    .map((task) => taskQtyText(task.id, `${task.doneQty || 0}/${task.plannedQty || 0}`));
+  const locked = dpr ? null : dprLockedReason(plan?.status);
+
+  const planLine =
+    pStatus === "sent_back" && plan?.reviewNote
+      ? `Sent back: ${plan.reviewNote}`
+      : !plan
+        ? "Not filed yet"
+        : summaryLine(planParts) || "No quantities";
+  const dprLine = dpr ? [summaryLine(dprParts), `${dpr.manpower.length} working`].filter(Boolean).join(" · ") : (locked ?? "Not filed yet");
+
   return (
-    <CardShell
-      icon={<FileText size={18} color={colors.primary} />}
-      title={title}
-      status={status}
-      action={
-        <Button
-          label={dpr ? "Edit DPR" : "Fill DPR"}
-          variant={dpr ? "outline" : "primary"}
-          size="compact"
-          fullWidth={false}
-          disabled={Boolean(locked)}
-          onPress={onOpen}
-        />
-      }
-    >
-      {!dpr ? (
-        <CardEmpty kind="dpr" text={locked ?? "No DPR filed for this day yet."} />
-      ) : (
-        <>
-          {rows.length ? <TaskChips rows={rows} /> : null}
-          <View style={styles.manpower} collapsable={false}>
-            <Users size={14} color={colors.muted} />
-            <Text style={[typography.caption, { color: colors.muted }]}>{dpr.manpower.length} working</Text>
-          </View>
-        </>
-      )}
-    </CardShell>
+    <View style={[styles.dayCard, { backgroundColor: colors.card, borderColor: colors.border }]} collapsable={false}>
+      <View style={styles.dayHead}>
+        <Text style={[styles.dayTitle, { color: colors.text }]}>{title}</Text>
+        {projectName ? (
+          <Text style={[styles.dayProject, { color: colors.muted }]} numberOfLines={1}>
+            {projectName}
+          </Text>
+        ) : null}
+      </View>
+      <Step
+        icon={<ClipboardList size={17} color={colors.primary} />}
+        label="Plan"
+        status={pStatus}
+        line={planLine}
+        lineTone={pStatus === "sent_back" ? STATUS_COLOR.sent_back : undefined}
+        button={
+          <Button
+            label={!plan ? "Fill" : pStatus === "approved" ? "View" : pStatus === "sent_back" ? "Fix" : "Edit"}
+            variant={plan ? "outline" : "primary"}
+            size="compact"
+            fullWidth={false}
+            onPress={onOpenPlan}
+          />
+        }
+      />
+      <View style={[styles.stepDivider, { backgroundColor: colors.border }]} />
+      <Step
+        icon={<FileText size={17} color={colors.primary} />}
+        label="DPR"
+        status={dStatus}
+        line={dprLine}
+        button={
+          <Button
+            label={dpr ? "Edit" : "Fill"}
+            variant={dpr ? "outline" : "primary"}
+            size="compact"
+            fullWidth={false}
+            disabled={Boolean(locked)}
+            onPress={onOpenDpr}
+          />
+        }
+      />
+    </View>
   );
 }
 
-function HistoryPill({ label, status }: { label: string; status: FilingStatus }) {
+function Step({
+  icon,
+  label,
+  status,
+  line,
+  lineTone,
+  button,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  status: FilingStatus;
+  line: string;
+  lineTone?: string;
+  button: React.ReactNode;
+}) {
   const { colors } = useTheme();
-  const filed = status !== "not_filed";
   const tone = STATUS_COLOR[status];
   return (
-    <View
-      style={[
-        styles.historyPill,
-        filed ? { backgroundColor: `${tone}1f`, borderColor: `${tone}55` } : { backgroundColor: "transparent", borderColor: colors.border },
-      ]}
-    >
-      {filed ? <StatusIcon status={status} size={16} /> : null}
-      <Text style={[styles.historyPillText, { color: filed ? tone : colors.muted, opacity: filed ? 1 : 0.7 }]}>{label}</Text>
+    <View style={styles.step} collapsable={false}>
+      <View style={[styles.stepIcon, { backgroundColor: colors.softOrange }]} collapsable={false}>
+        {icon}
+      </View>
+      <View style={styles.stepCopy}>
+        <View style={styles.stepTitleRow}>
+          <Text style={[styles.stepLabel, { color: colors.text }]}>{label}</Text>
+          <View style={[styles.pill, { backgroundColor: `${tone}1f` }]} collapsable={false}>
+            <StatusIcon status={status} size={14} />
+            <Text style={[styles.pillText, { color: tone }]}>{STATUS_LABEL[status]}</Text>
+          </View>
+        </View>
+        <Text style={[styles.stepLine, { color: lineTone ?? colors.muted }]} numberOfLines={1}>
+          {line}
+        </Text>
+      </View>
+      <View collapsable={false}>{button}</View>
+    </View>
+  );
+}
+
+/** History: just the status icon (faint ring when nothing was filed). */
+function HistoryDot({ status }: { status: FilingStatus }) {
+  return (
+    <View style={[styles.historyDot, status === "not_filed" && { opacity: 0.45 }]} collapsable={false}>
+      <StatusIcon status={status} size={20} />
     </View>
   );
 }
@@ -366,23 +351,25 @@ const styles = StyleSheet.create({
   projectRow: { flexDirection: "row", paddingTop: spacing.sm, paddingHorizontal: SCREEN_INSET.compact },
   projectName: { ...typography.bodyMedium, fontSize: 15, paddingHorizontal: spacing.xs },
   emptyBlock: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xxl },
-  card: { gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, padding: spacing.md },
-  cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  cardIcon: { width: 32, height: 32, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
-  cardTitle: { ...typography.bodyMedium, fontSize: 15, flex: 1 },
-  cardAction: { flexDirection: "row", justifyContent: "flex-end" },
-  cardEmpty: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  cardEmptyText: { flex: 1 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: radius.pill, paddingLeft: 3, paddingRight: spacing.sm, paddingVertical: 2 },
-  pillText: { ...typography.caption, fontSize: 12 },
-  taskWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  taskChip: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderRadius: radius.pill, paddingLeft: 5, paddingRight: spacing.sm, paddingVertical: 3 },
-  taskChipText: { ...typography.caption, fontSize: 12 },
-  manpower: { flexDirection: "row", alignItems: "center", gap: 4 },
-  sectionTitle: { ...typography.caption, fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", marginTop: spacing.xs, paddingHorizontal: spacing.xs },
+  dayCard: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xs },
+  dayHead: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, paddingBottom: spacing.xs },
+  dayTitle: { ...typography.bodyMedium, fontSize: 15 },
+  dayProject: { ...typography.caption, fontSize: 12, flex: 1 },
+  step: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingVertical: spacing.sm },
+  stepIcon: { width: 32, height: 32, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  stepCopy: { flex: 1, minWidth: 0, gap: 2 },
+  stepTitleRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  stepLabel: { ...typography.bodyMedium, fontSize: 14 },
+  stepLine: { ...typography.caption, fontSize: 12 },
+  stepDivider: { height: StyleSheet.hairlineWidth, marginLeft: 40 },
+  pill: { flexDirection: "row", alignItems: "center", gap: 3, borderRadius: radius.pill, paddingLeft: 2, paddingRight: 7, paddingVertical: 1 },
+  pillText: { ...typography.caption, fontSize: 11 },
+  historyHead: { flexDirection: "row", alignItems: "flex-end", marginTop: spacing.xs, paddingHorizontal: spacing.md },
+  sectionTitle: { ...typography.caption, fontSize: 11, letterSpacing: 0.6, textTransform: "uppercase", flex: 1 },
+  historyLegend: { flexDirection: "row", gap: 6, marginRight: 22 },
+  legendText: { ...typography.caption, fontSize: 10, width: 28, textAlign: "center" },
   historyCard: { borderWidth: 1, borderRadius: radius.md, overflow: "hidden" },
-  historyRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 10 },
+  historyRow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: spacing.md, paddingVertical: 9 },
   historyDate: { ...typography.caption, fontSize: 13, flex: 1 },
-  historyPill: { flexDirection: "row", alignItems: "center", gap: 3, borderWidth: 1, borderRadius: radius.pill, paddingLeft: 3, paddingRight: 8, paddingVertical: 2, minHeight: 22 },
-  historyPillText: { ...typography.caption, fontSize: 11 },
+  historyDot: { width: 28, alignItems: "center" },
 });
