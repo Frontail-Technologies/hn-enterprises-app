@@ -8,9 +8,8 @@ import {
   StyleSheet,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 
-import { slideTabScene, slideTabSpec } from "@/components/app/tabTransition";
 import { TabBarIcon, type TabIconName } from "@/components/icons/TabIcons";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
 import { radius } from "@/constants/spacing";
@@ -19,6 +18,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { selectionHaptic } from "@/lib/haptics";
 import { queryClient, queryKeys } from "@/queries";
 import { customersService } from "@/services/customers.service";
 import { expensesApi } from "@/services/expenses.service";
@@ -87,11 +87,7 @@ export default function TabsLayout() {
           paddingTop: 8,
           paddingBottom: Math.max(insets.bottom, 12),
         },
-        // Slide between tabs (like the other apps) instead of a plain fade.
-        animation: "shift",
-        sceneStyleInterpolator: slideTabScene,
-        transitionSpec: slideTabSpec,
-        freezeOnBlur: false,
+        animation: "fade",
         tabBarItemStyle: styles.tabItem,
         tabBarIconStyle: styles.tabIcon,
         tabBarLabelStyle: {
@@ -197,9 +193,12 @@ function TabButton({
       accessibilityState={accessibilityState}
       android_ripple={{ color: "transparent", borderless: false }}
       onLongPress={onLongPress}
-      onPress={onPress}
-      scaleTo={1}
-      opacityTo={0.6}
+      onPress={(event) => {
+        if (!accessibilityState?.selected) selectionHaptic();
+        onPress?.(event);
+      }}
+      scaleTo={0.9}
+      opacityTo={1}
       style={styles.tabButton}
       testID={testID}
     >
@@ -208,7 +207,8 @@ function TabButton({
   );
 }
 
-const TAB_ICON_TRANSITION_MS = 180;
+const TAB_ICON_TRANSITION_MS = 160;
+const TAB_SPRING = { damping: 16, stiffness: 260, mass: 0.7 } as const;
 
 /**
  * Tab icon: outline at normal size when idle; filled in the brand colour and
@@ -220,14 +220,17 @@ function TabIcon({ focused, name, color }: { focused?: boolean; name: TabIconNam
   const progress = useSharedValue(focused ? 1 : 0);
 
   useEffect(() => {
-    progress.value = reduceMotion ? (focused ? 1 : 0) : withTiming(focused ? 1 : 0, { duration: TAB_ICON_TRANSITION_MS });
+    const target = focused ? 1 : 0;
+    progress.value = reduceMotion ? target : focused ? withSpring(target, TAB_SPRING) : withTiming(target, { duration: TAB_ICON_TRANSITION_MS });
   }, [focused, reduceMotion, progress]);
 
-  // Normal size when idle; only the active tab's icon grows (23px -> ~28px).
-  const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + progress.value * 0.22 }] }));
+  // Normal size when idle; only the active tab's icon grows (23px -> ~28px) and lifts a touch.
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: -1.5 * progress.value }, { scale: 1 + progress.value * 0.22 }],
+  }));
 
   return (
-    <Animated.View style={[styles.iconWrap, animatedStyle]}>
+    <Animated.View style={[styles.iconWrap, animatedStyle]} collapsable={false}>
       <TabBarIcon name={name} active={Boolean(focused)} color={focused ? colors.primary : String(color)} cutColor={colors.card} size={23} />
     </Animated.View>
   );
