@@ -95,6 +95,11 @@ export function MeterScanner({
       const elements: OcrElement[] = ocr.blocks.flatMap((block) =>
         block.lines.flatMap((line) => line.elements.map((element) => ({ text: element.text, height: element.frame?.height }))),
       );
+      if (__DEV__) {
+        // Raw OCR, to tune the parsing on real meters (dev builds only).
+        console.log("[MeterScan] OCR_TEXT " + JSON.stringify(ocr.text));
+        console.log("[MeterScan] OCR_ELEMENTS " + JSON.stringify(elements.map((e) => [e.text, Math.round(e.height ?? 0)])));
+      }
       const candidates = serialCandidates(ocr.text);
       const serial = barcode ?? candidates[0] ?? "";
       setReview({
