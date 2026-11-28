@@ -51,7 +51,6 @@ export default function ProjectPlanningScreen() {
 
       <ProjectCustomerList
         projectId={params.projectId}
-        projectName={params.projectName ?? ""}
         mode={mode}
         date={params.date}
         search={search}

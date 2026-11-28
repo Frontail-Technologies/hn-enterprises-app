@@ -34,7 +34,7 @@ type ApiResponse<T> = {
   code?: string;
   data?: T;
   errors?: unknown;
-  meta?: { pagination?: PaginationMeta };
+  meta?: { pagination?: PaginationMeta; [key: string]: unknown };
 };
 
 export type PaginationMeta = {
@@ -174,7 +174,7 @@ export async function apiRequest<T>(
 export async function apiRequestPaginated<T>(
   path: string,
   options: ApiRequestOptions = {},
-): Promise<{ data: T; pagination?: PaginationMeta }> {
+): Promise<{ data: T; pagination?: PaginationMeta; meta?: Record<string, unknown> }> {
   const response = await performRequest(path, options);
   const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
@@ -183,7 +183,7 @@ export async function apiRequestPaginated<T>(
     throw new ApiError(payload?.message ?? "Something went wrong", response.status, payload?.errors);
   }
 
-  return { data: payload?.data as T, pagination: payload?.meta?.pagination };
+  return { data: payload?.data as T, pagination: payload?.meta?.pagination, meta: payload?.meta as Record<string, unknown> | undefined };
 }
 
 export async function apiRequestFormData<T>(

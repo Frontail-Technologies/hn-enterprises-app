@@ -1,4 +1,4 @@
-import { apiRequest } from "./apiClient";
+import { apiRequest, apiRequestPaginated, type PaginationMeta } from "./apiClient";
 
 export type PlanningTaskId =
   | "survey"
@@ -117,6 +117,26 @@ export type BackendDprRecord = {
   customer: { id: string; name: string; trBpNumber: string } | null;
 };
 
+export type PlanningCustomerStatus = "not_planned" | "submitted" | "approved" | "sent_back" | "not_reported" | "reported";
+
+/** One row of the paged DPR / Planning customer list (status for the chosen day). */
+export type PlanningCustomerRow = {
+  id: string;
+  trBpNumber: string;
+  customerName: string;
+  projectId: string;
+  projectName: string;
+  siteId: string | null;
+  status: PlanningCustomerStatus;
+};
+
+export type PlanningCustomersPage = {
+  items: PlanningCustomerRow[];
+  pagination: PaginationMeta;
+  /** Customers per status for the current project / search ("all" = total). */
+  counts: Record<string, number>;
+};
+
 export const planningApi = {
   async listSitePlans(params: {
     siteId?: string;
@@ -196,6 +216,27 @@ export const planningApi = {
 
   async listProjectCustomers(projectId: string): Promise<ProjectCustomerRow[]> {
     return apiRequest<ProjectCustomerRow[]>(`/planning/project-customers?projectId=${encodeURIComponent(projectId)}`);
+  },
+
+  async listCustomersPage(params: {
+    date: string;
+    mode: "work" | "dpr";
+    projectId?: string;
+    status?: string;
+    search?: string;
+    page: number;
+    limit: number;
+  }): Promise<PlanningCustomersPage> {
+    const query = new URLSearchParams({ date: params.date, mode: params.mode, page: String(params.page), limit: String(params.limit) });
+    if (params.projectId) query.set("projectId", params.projectId);
+    if (params.status && params.status !== "all") query.set("status", params.status);
+    if (params.search?.trim()) query.set("search", params.search.trim());
+    const { data, pagination, meta } = await apiRequestPaginated<PlanningCustomerRow[]>(`/planning/customers?${query.toString()}`);
+    return {
+      items: data ?? [],
+      pagination: pagination ?? { page: params.page, limit: params.limit, total: (data ?? []).length, totalPages: 1 },
+      counts: (meta?.counts as Record<string, number> | undefined) ?? {},
+    };
   },
 
   async listSiteCustomers(siteId: string): Promise<SiteCustomerRow[]> {

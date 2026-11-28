@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   planningApi,
@@ -10,6 +10,7 @@ import {
   type PlanTaskPayload,
 } from "@/services/planning.service";
 import { queryKeys } from "./keys";
+import { nextPageParam } from "./pagination";
 
 type PlanningParams = {
   projectId?: string;
@@ -115,5 +116,24 @@ export function useUpsertDprRecordMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.projects.sites(record.projectId) });
     },
+  });
+}
+
+const PLANNING_PAGE_SIZE = 40;
+
+/** Paged DPR / Planning customers with their status for the day (server filters and counts). */
+export function usePlanningCustomersInfiniteQuery(params: {
+  date: string;
+  mode: "work" | "dpr";
+  projectId: string;
+  status: string;
+  search: string;
+}) {
+  return useInfiniteQuery({
+    queryKey: queryKeys.planning.customers(params),
+    queryFn: ({ pageParam }) => planningApi.listCustomersPage({ ...params, page: pageParam, limit: PLANNING_PAGE_SIZE }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => nextPageParam(lastPage.pagination),
+    placeholderData: keepPreviousData,
   });
 }

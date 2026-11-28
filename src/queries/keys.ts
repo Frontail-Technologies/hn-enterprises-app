@@ -74,6 +74,8 @@ export const queryKeys = {
       ["planning", "project-overview", date, mode] as const,
     projectCustomers: (projectId: string) =>
       ["planning", "project-customers", projectId] as const,
+    customers: (params: { date: string; mode: string; projectId: string; status: string; search: string }) =>
+      ["planning", "customers", params] as const,
   },
   work: {
     all: ["work"] as const,
