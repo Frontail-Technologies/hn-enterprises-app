@@ -1,7 +1,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { router, type Href } from "expo-router";
 import { guardNavigation } from "@/lib/navigation";
-import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, UsersRound, X } from "lucide-react-native";
+import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -145,7 +145,7 @@ export default function CustomersScreen() {
         ) : filteredRows.length === 0 ? (
           <EmptyState
             fill
-            icon={<UsersRound size={22} color={colors.primary} />}
+            illustration="customers"
             title={hasQueryOrFilter ? "No matching customers" : "No customers yet"}
             description={
               hasQueryOrFilter

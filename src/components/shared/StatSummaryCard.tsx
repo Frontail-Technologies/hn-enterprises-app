@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import type { ClipboardCheck } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
+import { WorkIcon } from '@/components/icons';
+import { statWorkIcon } from '@/components/icons/statIconMap';
 import { AnimatedPressable } from '@/components/ui/AnimatedPressable';
 import { Card } from '@/components/ui/Card';
 import { radius, spacing } from '@/constants/spacing';
@@ -22,14 +23,12 @@ type StatSummaryCardProps = {
   id: string;
   label: string;
   value: string;
-  icon: typeof ClipboardCheck;
   tone: SupervisorStatTone;
 };
 
-export function StatSummaryCard({ id, label, value, icon: Icon, tone }: StatSummaryCardProps) {
+export function StatSummaryCard({ id, label, value, tone }: StatSummaryCardProps) {
   const { colors } = useTheme();
   const accentColor = getAccentColor(tone, colors);
-  const softColor = getSoftColor(tone, colors);
 
   return (
     <AnimatedPressable
@@ -38,9 +37,8 @@ export function StatSummaryCard({ id, label, value, icon: Icon, tone }: StatSumm
       style={styles.pressable}
     >
       <Card style={styles.card}>
-        <View style={[styles.iconBox, { backgroundColor: softColor }]}>
-          <Icon size={16} color={accentColor} />
-        </View>
+        {/* Same icon and colour for this work on every screen. */}
+        <WorkIcon name={statWorkIcon(id)} size={28} />
         <Text style={[styles.label, { color: colors.text }]} numberOfLines={2}>
           {label}
         </Text>
@@ -64,12 +62,6 @@ function getAccentColor(tone: SupervisorStatTone, colors: ReturnType<typeof useT
   return colors.blue;
 }
 
-function getSoftColor(tone: SupervisorStatTone, colors: ReturnType<typeof useTheme>['colors']) {
-  if (tone === 'red') return '#FEE2E2';
-  if (tone === 'green') return '#DCFCE7';
-  if (tone === 'orange') return colors.softOrange;
-  return colors.softBlue;
-}
 
 const styles = StyleSheet.create({
   // Sizing comes entirely from the parent StatGrid cell (flex: 1 +
@@ -84,13 +76,6 @@ const styles = StyleSheet.create({
     minHeight: 106,
     gap: spacing.xs,
     padding: spacing.sm,
-    borderRadius: radius.sm,
-  },
-  iconBox: {
-    width: 26,
-    height: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
     borderRadius: radius.sm,
   },
   label: {

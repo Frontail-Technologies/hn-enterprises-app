@@ -4,29 +4,33 @@ import { StyleSheet, Text, View } from 'react-native';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
-import { StateIllustration } from './StateIllustration';
+import { EmptyIllustration, type EmptyIllustrationKind } from '@/components/icons';
 
 type EmptyStateProps = {
   title: string;
   description?: string;
   action?: ReactNode;
   icon?: ReactNode;
+  /** Custom illustration from the app's icon set (shown large, no badge). Default: generic tray. */
+  illustration?: EmptyIllustrationKind;
   compact?: boolean;
   fill?: boolean;
 };
 
-export function EmptyState({ title, description, action, icon, compact, fill }: EmptyStateProps) {
+export function EmptyState({ title, description, action, icon, illustration, compact, fill }: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact, fill && styles.wrapFill]}>
       <View style={[styles.message, compact && styles.messageCompact]}>
-        {icon ? (
+        {illustration ? (
+          <EmptyIllustration kind={illustration} size={compact ? 64 : 92} />
+        ) : icon ? (
           <View style={[styles.iconWrap, compact && styles.iconWrapCompact, { backgroundColor: colors.softOrange }]}>
             {icon}
           </View>
         ) : (
-          <StateIllustration kind="empty" size={compact ? 48 : 64} />
+          <EmptyIllustration kind="generic" size={compact ? 64 : 92} />
         )}
         <Text style={[typography.bodyMedium, styles.centered, { color: colors.text }]}>{title}</Text>
         {description ? (

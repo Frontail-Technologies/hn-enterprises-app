@@ -10,11 +10,12 @@ import {
   initialDprItems,
   requiresDprWorkflowTransition,
   shouldHydrateDprDraft,
+  unionWorkers,
   type DprDraftState,
 } from '@/hooks/dprHydration';
 import { successHaptic } from '@/lib/haptics';
 import { useProjectDprsQuery, useProjectPlansQuery, useUpsertProjectDprMutation } from '@/queries';
-import type { PlanningEvidenceFile, ProjectDprManpower, ProjectDprTask } from '@/services/planning.service';
+import type { PlanningEvidenceFile, ProjectDprManpower, ProjectDprTask, ProjectTaskWorker } from '@/services/planning.service';
 import type { EvidenceFile } from '@/types/evidence';
 import type { DprItem } from '@/types/planning';
 import { normalizeError } from '@/utils/normalizeError';
@@ -84,6 +85,12 @@ export function useDprForm() {
     setItems((current) => current.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
   };
 
+  /** Who works on a task; anyone new also joins today's manpower (still editable there). */
+  const updateWorkers = (id: string, workers: ProjectTaskWorker[]) => {
+    setItems((current) => current.map((item) => (item.id === id ? { ...item, workers } : item)));
+    setManpower((current) => unionWorkers([current, workers]));
+  };
+
   /** Add or remove a plumber / labourer from today's manpower. */
   const togglePerson = (person: ProjectDprManpower) => {
     setManpower((current) =>
@@ -101,6 +108,7 @@ export function useDprForm() {
         plannedQty: item.plannedQty || undefined,
         doneQty: item.doneQty || undefined,
         delayReason: item.delayReason || undefined,
+        workers: item.workers.length ? item.workers : undefined,
       }));
       const saved = await upsertDpr.mutateAsync({
         projectId,
@@ -130,6 +138,7 @@ export function useDprForm() {
     hasPlan: Boolean(plansQuery.data?.[0]),
     items,
     updateItem,
+    updateWorkers,
     manpower,
     togglePerson,
     remarks,

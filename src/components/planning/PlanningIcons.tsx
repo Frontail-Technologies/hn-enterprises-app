@@ -58,27 +58,3 @@ export function StatusIcon({ status, size = 28 }: { status: FilingStatus; size?:
     </Svg>
   );
 }
-
-/** Empty-state illustration: a clipboard with a pin, in the app's orange. */
-export function PlanningEmptyIllustration({ size = 96 }: { size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 96 96">
-      <Defs>
-        <LinearGradient id="pe-bg" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#ffedd5" />
-          <Stop offset="1" stopColor="#fed7aa" />
-        </LinearGradient>
-        <LinearGradient id="pe-board" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#ffffff" />
-          <Stop offset="1" stopColor="#fff7ed" />
-        </LinearGradient>
-      </Defs>
-      <Circle cx={48} cy={48} r={44} fill="url(#pe-bg)" />
-      <Rect x={28} y={22} width={40} height={52} rx={6} fill="url(#pe-board)" stroke="#fdba74" strokeWidth={2} />
-      <Rect x={38} y={17} width={20} height={10} rx={4} fill="#f97316" />
-      <Path d="M36 40h24M36 49h18M36 58h12" stroke="#fdba74" strokeWidth={3} strokeLinecap="round" />
-      <Path d="M62 60c0 6-6 12-6 12s-6-6-6-12a6 6 0 0 1 12 0z" fill="#f97316" />
-      <Circle cx={56} cy={60} r={2.4} fill="#ffffff" />
-    </Svg>
-  );
-}

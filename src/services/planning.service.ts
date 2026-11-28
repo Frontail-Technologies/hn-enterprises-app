@@ -17,9 +17,11 @@ export type PlanningEvidenceFile = {
   capturedAt?: string;
 };
 
-export type ProjectPlanTask = { id: string; qty?: string };
-export type ProjectDprTask = { id: string; plannedQty?: string; doneQty?: string; delayReason?: string };
 export type ProjectDprManpower = { plumberId?: string; name: string; category?: "plumber" | "labour" };
+/** Plumbers / labour on one task (same shape as manpower). */
+export type ProjectTaskWorker = ProjectDprManpower;
+export type ProjectPlanTask = { id: string; qty?: string; workers?: ProjectTaskWorker[] };
+export type ProjectDprTask = { id: string; plannedQty?: string; doneQty?: string; delayReason?: string; workers?: ProjectTaskWorker[] };
 
 export type ProjectPlan = {
   id: string;

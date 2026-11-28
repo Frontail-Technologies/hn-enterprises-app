@@ -1,38 +1,57 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, CheckCircle2, ClipboardList, Undo2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { WorkIcon, type WorkIconKey } from "@/components/icons";
+import { QtyInput } from "@/components/planning/QtyInput";
+import { TaskWorkersPicker } from "@/components/planning/TaskWorkersPicker";
 import { AppHeader } from "@/components/shared/AppHeader";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { dprTaskTemplates } from "@/constants/dprTasks";
 import { radius, spacing } from "@/constants/spacing";
-import { tableText } from "@/constants/table";
 import { typography } from "@/constants/typography";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { successHaptic } from "@/lib/haptics";
-import { useProjectPlansQuery, useUpsertProjectPlanMutation } from "@/queries";
-import type { ProjectPlan } from "@/services/planning.service";
+import { usePlumbersOptionsQuery, useProjectPlansQuery, useUpsertProjectPlanMutation } from "@/queries";
+import type { ProjectPlan, ProjectTaskWorker } from "@/services/planning.service";
 import { formatDate } from "@/utils/format";
 import { normalizeError } from "@/utils/normalizeError";
 
-type QtyMap = Record<string, string>;
+type TaskDraft = { qty: string; workers: ProjectTaskWorker[] };
+type DraftMap = Record<string, TaskDraft>;
 
-const qtyFromPlan = (plan: ProjectPlan | undefined): QtyMap =>
-  Object.fromEntries(dprTaskTemplates.map((task) => [task.id, plan?.tasks.find((item) => item.id === task.id)?.qty ?? ""]));
+const workersKey = (rows: ProjectTaskWorker[]) =>
+  rows
+    .map((row) => row.plumberId ?? `name:${row.name}`)
+    .sort()
+    .join("|");
 
-const sameQty = (a: QtyMap, b: QtyMap) => dprTaskTemplates.every((task) => (a[task.id] ?? "") === (b[task.id] ?? ""));
+const draftFromPlan = (plan: ProjectPlan | undefined): DraftMap =>
+  Object.fromEntries(
+    dprTaskTemplates.map((task) => {
+      const saved = plan?.tasks.find((item) => item.id === task.id);
+      return [task.id, { qty: saved?.qty ?? "", workers: saved?.workers ?? [] }];
+    }),
+  );
+
+const sameDraft = (a: DraftMap, b: DraftMap) =>
+  dprTaskTemplates.every(
+    (task) =>
+      (a[task.id]?.qty ?? "") === (b[task.id]?.qty ?? "") &&
+      workersKey(a[task.id]?.workers ?? []) === workersKey(b[task.id]?.workers ?? []),
+  );
 
 /**
- * The project's plan for a day: planned quantity per task and remarks. Saving
- * sends it for approval (again, after a send-back); an approved plan is final.
- * Also opened from the "Plan sent back" notification (projectId, projectName, date).
+ * The project's plan for a day: per task the planned quantity and who works
+ * on it, plus remarks. Saving sends it for approval (again, after a
+ * send-back); an approved plan is final. Also opened from the "Plan sent
+ * back" notification (projectId, projectName, date).
  */
 export default function PlanScreen() {
   const { colors } = useTheme();
@@ -41,22 +60,30 @@ export default function PlanScreen() {
   const { projectId, projectName, date } = useLocalSearchParams<{ projectId: string; projectName?: string; date: string }>();
 
   const plansQuery = useProjectPlansQuery({ projectId, date }, { enabled: Boolean(projectId && date && user?.id) });
+  const peopleQuery = usePlumbersOptionsQuery({ projectId }, { enabled: Boolean(projectId) });
   const upsertPlan = useUpsertProjectPlanMutation();
   const plan = plansQuery.data?.[0];
+  const people = useMemo(
+    () =>
+      [...(peopleQuery.data ?? [])].sort((a, b) =>
+        a.category === b.category ? a.name.localeCompare(b.name) : a.category === "plumber" ? -1 : 1,
+      ),
+    [peopleQuery.data],
+  );
 
   // Edits on top of the saved plan (null = nothing changed yet), so a refetch never wipes typing.
-  const [draftQty, setDraftQty] = useState<QtyMap | null>(null);
+  const [draft, setDraft] = useState<DraftMap | null>(null);
   const [draftRemarks, setDraftRemarks] = useState<string | null>(null);
-  const savedQty = useMemo(() => qtyFromPlan(plan), [plan]);
-  const qty = draftQty ?? savedQty;
+  const saved = useMemo(() => draftFromPlan(plan), [plan]);
+  const tasks = draft ?? saved;
   const remarks = draftRemarks ?? plan?.remarks ?? "";
 
   const locked = plan?.status === "approved";
-  const isDirty = (draftQty !== null && !sameQty(draftQty, savedQty)) || (draftRemarks !== null && draftRemarks !== (plan?.remarks ?? ""));
-  const totalQty = dprTaskTemplates.reduce((sum, task) => sum + (Number(qty[task.id]) || 0), 0);
+  const isDirty =
+    (draft !== null && !sameDraft(draft, saved)) || (draftRemarks !== null && draftRemarks !== (plan?.remarks ?? ""));
   const title = projectName || plan?.projectName || "Project";
 
-  const setTaskQty = (id: string, value: string) => setDraftQty({ ...qty, [id]: value });
+  const setTask = (id: string, patch: Partial<TaskDraft>) => setDraft({ ...tasks, [id]: { ...tasks[id], ...patch } });
 
   const handleSave = async () => {
     if (!isDirty || locked) return;
@@ -64,7 +91,11 @@ export default function PlanScreen() {
       await upsertPlan.mutateAsync({
         projectId,
         date,
-        tasks: dprTaskTemplates.map((task) => ({ id: task.id, qty: (qty[task.id] ?? "").trim() || undefined })),
+        tasks: dprTaskTemplates.map((task) => ({
+          id: task.id,
+          qty: (tasks[task.id]?.qty ?? "").trim() || undefined,
+          workers: tasks[task.id]?.workers?.length ? tasks[task.id].workers : undefined,
+        })),
         remarks: remarks.trim() || undefined,
       });
       successHaptic();
@@ -83,10 +114,11 @@ export default function PlanScreen() {
       bottomAccessory={
         <View style={[styles.footer, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
           <Button
-            label={locked ? "Approved - can't be changed" : plan?.status === "sent_back" ? "Save & resubmit" : "Save Plan"}
+            label={locked ? "Approved, can't be changed" : plan?.status === "sent_back" ? "Save & resubmit" : "Save plan"}
             onPress={() => void handleSave()}
             loading={upsertPlan.isPending}
             disabled={!isDirty || locked}
+            size="default"
             style={styles.footerButton}
           />
         </View>
@@ -94,18 +126,12 @@ export default function PlanScreen() {
     >
       <AppHeader title="Work Planning" subtitle={formatDate(date)} left={<BackButton />} />
 
-      <Card style={styles.summaryCard}>
-        <View style={[styles.summaryIcon, { backgroundColor: colors.softOrange }]}>
-          <ClipboardList size={20} color={colors.primary} />
-        </View>
-        <View style={styles.summaryCopy}>
-          <Text style={[styles.summaryTitle, { color: colors.text }]} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text style={[typography.caption, { color: colors.muted }]}>Planned for {formatDate(date)}</Text>
-        </View>
-        {plansQuery.isLoading ? null : <Text style={[styles.totalText, { color: colors.primary }]}>{totalQty}</Text>}
-      </Card>
+      <View style={styles.info}>
+        <Text style={[styles.infoTitle, { color: colors.text }]} numberOfLines={2}>
+          {title}
+        </Text>
+        <Text style={[typography.caption, { color: colors.muted }]}>Plan for {formatDate(date)}</Text>
+      </View>
 
       {!plansQuery.isLoading && plan ? <PlanReviewBanner plan={plan} /> : null}
 
@@ -115,24 +141,32 @@ export default function PlanScreen() {
         </View>
       ) : (
         <>
-          <View style={[styles.workTable, { borderColor: colors.border }]}>
-            <View style={[styles.workHeaderRow, { backgroundColor: colors.surfaceMuted, borderBottomColor: colors.border }]}>
-              <Text style={[styles.workHeaderText, { color: colors.muted }]}>TASK</Text>
-              <Text style={[styles.qtyHeaderText, { color: colors.muted }]}>PLANNED QTY</Text>
-            </View>
-            {dprTaskTemplates.map((task) => (
-              <View key={task.id} style={[styles.workRow, { borderBottomColor: colors.border }]}>
-                <Text style={[styles.workLabel, { color: colors.text }]} numberOfLines={2}>
-                  {task.label}
-                </Text>
-                <TextInput
-                  value={qty[task.id] ?? ""}
-                  onChangeText={(value) => setTaskQty(task.id, value)}
-                  editable={!locked}
-                  keyboardType="numeric"
-                  placeholder="-"
-                  placeholderTextColor={colors.muted}
-                  style={[styles.qtyInput, { backgroundColor: colors.surfaceMuted, borderColor: colors.border, color: colors.text }]}
+          <View style={[styles.taskList, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            {dprTaskTemplates.map((task, index) => (
+              <View
+                key={task.id}
+                style={[styles.taskRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
+              >
+                <View style={styles.taskTop}>
+                  <WorkIcon name={task.id as WorkIconKey} size={22} />
+                  <Text style={[styles.taskLabel, { color: colors.text }]} numberOfLines={2}>
+                    {task.label}
+                  </Text>
+                  <QtyInput
+                    value={tasks[task.id]?.qty ?? ""}
+                    onChangeText={(value) => setTask(task.id, { qty: value })}
+                    unit={task.unit}
+                    editable={!locked}
+                    label={`${task.label} planned quantity`}
+                  />
+                </View>
+                <TaskWorkersPicker
+                  taskLabel={task.label}
+                  workers={tasks[task.id]?.workers ?? []}
+                  people={people}
+                  peopleLoading={peopleQuery.isLoading}
+                  onChange={(workers) => setTask(task.id, { workers })}
+                  disabled={locked}
                 />
               </View>
             ))}
@@ -191,41 +225,18 @@ function BackButton() {
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: spacing.lg, paddingBottom: 116 },
+  screen: { gap: spacing.md },
   headerButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  summaryCard: { minHeight: 78, flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.md, borderRadius: radius.sm },
-  summaryIcon: { width: 42, height: 42, alignItems: "center", justifyContent: "center", borderRadius: radius.sm },
-  summaryCopy: { flex: 1, minWidth: 0 },
-  summaryTitle: { ...typography.bodyMedium, fontSize: 16, lineHeight: 22 },
-  totalText: { fontFamily: typography.h1.fontFamily, fontSize: 27, lineHeight: 32 },
+  info: { gap: 2, paddingHorizontal: spacing.xs },
+  infoTitle: { ...typography.bodyMedium, fontSize: 16, lineHeight: 22 },
   skeletonBlock: { gap: spacing.md },
-  workTable: { borderRadius: radius.sm, overflow: "hidden" },
-  workHeaderRow: { height: 42, flexDirection: "row", alignItems: "center", gap: spacing.md, borderBottomWidth: 1, paddingHorizontal: spacing.md },
-  workHeaderText: { flex: 1, ...tableText.header },
-  qtyHeaderText: { width: 104, ...tableText.header, textAlign: "center" },
-  workRow: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    borderBottomWidth: 1,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  workLabel: { flex: 1, ...typography.caption, fontSize: 12, lineHeight: 15 },
-  qtyInput: {
-    width: 104,
-    minHeight: 36,
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    textAlign: "center",
-    textAlignVertical: "center",
-    ...typography.body,
-  },
+  taskList: { borderWidth: 1, borderRadius: radius.md, overflow: "hidden" },
+  taskRow: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  taskTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  taskLabel: { ...typography.bodyMedium, fontSize: 14, flex: 1 },
   banner: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, borderWidth: 1, borderRadius: radius.sm, padding: spacing.md },
   bannerCopy: { flex: 1, minWidth: 0, gap: 2 },
   bannerTitle: { ...typography.bodyMedium, fontSize: 14 },
-  footer: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, padding: spacing.md },
+  footer: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   footerButton: { flex: 1, minWidth: 0, width: "auto" },
 });

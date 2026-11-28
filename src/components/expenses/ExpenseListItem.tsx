@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { AnimatedPressable } from '@/components/ui/AnimatedPressable';
 import { expenseStatusLabels, formatExpenseCategory, formatExpenseMode } from '@/constants/expenses';
-import { getExpenseCategoryVisual } from '@/constants/expenseVisuals';
+import { ExpenseIcon } from '@/components/icons';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
@@ -23,9 +23,6 @@ export const ExpenseListItem = memo(function ExpenseListItem({
   onPress,
 }: ExpenseListItemProps) {
   const { colors } = useTheme();
-  const visual = getExpenseCategoryVisual(expense.category);
-  const Icon = visual.icon;
-  const tint = colors[visual.colorKey];
 
   const resolvedPaidTo =
     expense.category === 'plumber_payment'
@@ -39,9 +36,7 @@ export const ExpenseListItem = memo(function ExpenseListItem({
       scaleTo={0.99}
       style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}
     >
-      <View style={[styles.iconWrap, { backgroundColor: `${tint}1F` }]}>
-        <Icon size={18} color={tint} />
-      </View>
+      <ExpenseIcon category={expense.category} size={38} />
 
       <View style={styles.body}>
         <View style={styles.topRow}>
@@ -108,13 +103,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.sm,
     padding: spacing.md,
-  },
-  iconWrap: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.sm,
   },
   body: {
     flex: 1,

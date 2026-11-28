@@ -1,10 +1,10 @@
-import { IndianRupee } from 'lucide-react-native';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { DonutChart } from '@/components/expenses/DonutChart';
 import { ExpenseListItem } from '@/components/expenses/ExpenseListItem';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
+import { ExpenseIcon } from '@/components/icons';
 import { getExpenseCategoryVisual } from '@/constants/expenseVisuals';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -115,14 +115,14 @@ export function ExpensesOverview({
       ) : !hasAnyExpenses ? (
         <EmptyState
           fill
-          icon={<IndianRupee size={22} color={colors.primary} />}
+          illustration="expenses"
           title="No expenses yet"
           description="Expenses added for your projects will appear here."
         />
       ) : !hasResults ? (
         <EmptyState
           fill
-          icon={<IndianRupee size={22} color={colors.primary} />}
+          illustration="expenses"
           title="No expenses found"
           description="Try changing your filters."
         />
@@ -135,7 +135,7 @@ export function ExpensesOverview({
               segments={categoryBreakdown.map((item) => ({
                 key: item.category,
                 value: item.total,
-                color: lightenHex(colors[getExpenseCategoryVisual(item.category).colorKey], DONUT_LIGHTEN_AMOUNT),
+                color: lightenHex(getExpenseCategoryVisual(item.category).color, DONUT_LIGHTEN_AMOUNT),
               }))}
             >
               <Text
@@ -198,9 +198,6 @@ function CategoryRow({
   onPress: () => void;
 }) {
   const { colors } = useTheme();
-  const visual = getExpenseCategoryVisual(item.category);
-  const Icon = visual.icon;
-  const tint = colors[visual.colorKey];
 
   return (
     <Pressable
@@ -211,9 +208,7 @@ function CategoryRow({
         pressed && { opacity: 0.7 },
       ]}
     >
-      <View style={[styles.rowIcon, { backgroundColor: `${tint}1F` }]}>
-        <Icon size={18} color={tint} />
-      </View>
+      <ExpenseIcon category={item.category} size={38} />
       <View style={styles.rowCopy}>
         <Text style={[styles.rowLabel, { color: colors.text }]} numberOfLines={1}>
           {item.label}
@@ -303,13 +298,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-  },
-  rowIcon: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.md,
   },
   rowCopy: {
     flex: 1,

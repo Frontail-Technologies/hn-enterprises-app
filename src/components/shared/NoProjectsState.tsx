@@ -1,8 +1,5 @@
-import { FolderX } from "lucide-react-native";
-
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth } from "@/context/AuthContext";
-import { useTheme } from "@/context/ThemeContext";
 import { useProjectsQuery } from "@/queries";
 
 /**
@@ -22,14 +19,13 @@ export const NO_PROJECTS_TITLE = "You're not added to any project yet.";
 export const NO_PROJECTS_DESCRIPTION = "Ask your admin to add you to a project.";
 
 export function NoProjectsState({ compact, fill }: { compact?: boolean; fill?: boolean }) {
-  const { colors } = useTheme();
   return (
     <EmptyState
       compact={compact}
       fill={fill}
       title={NO_PROJECTS_TITLE}
       description={NO_PROJECTS_DESCRIPTION}
-      icon={<FolderX size={22} color={colors.primary} />}
+      illustration="noProject"
     />
   );
 }

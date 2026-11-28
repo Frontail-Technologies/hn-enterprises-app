@@ -4,6 +4,7 @@ import { spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { Button } from "./Button";
+import { EmptyIllustration } from "@/components/icons";
 import { StateIllustration } from "./StateIllustration";
 
 type ErrorStateProps = {
@@ -33,7 +34,11 @@ export function ErrorState({
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact, fill && styles.wrapFill]}>
       <View style={[styles.message, compact && styles.messageCompact]}>
-        <StateIllustration kind={offline ? "offline" : "error"} size={compact ? 48 : 64} />
+        {offline ? (
+          <EmptyIllustration kind="offline" size={compact ? 64 : 92} />
+        ) : (
+          <StateIllustration kind="error" size={compact ? 48 : 64} />
+        )}
         <Text style={[typography.bodyMedium, styles.centered, { color: colors.text }]}>
           {resolvedTitle}
         </Text>

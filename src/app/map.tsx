@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 
+import { WorkIcon } from "@/components/icons";
+import { MAP_STAGE_WORK_ICON } from "@/components/icons/statIconMap";
 import { buildCustomerMapHtml } from "@/components/map/mapHtml";
 import { PIN_STYLE } from "@/components/map/mapPins";
 import { NoProjectsState, useHasNoProjects } from "@/components/shared/NoProjectsState";
@@ -262,6 +264,7 @@ function CustomerCard({ point, stageKey, onClose }: { point: CustomerMapPoint; s
                 },
               ]}
             >
+              <WorkIcon name={MAP_STAGE_WORK_ICON[stage.key] ?? "survey"} size={12} bare color={done ? PIN_STYLE.done.color : colors.muted} />
               <Text style={[styles.stageText, { color: done ? PIN_STYLE.done.color : colors.muted }]}>
                 {done ? "✓ " : ""}
                 {stage.label}
@@ -348,7 +351,15 @@ const styles = StyleSheet.create({
   barFill: { height: "100%", borderRadius: 3 },
   stageList: { maxHeight: 120 },
   stageWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingVertical: spacing.xs },
-  stageChip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
+  stageChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
   stageText: { ...typography.caption, fontSize: 11 },
   cardActions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs },
 });

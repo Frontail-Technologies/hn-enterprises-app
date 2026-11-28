@@ -1,35 +1,31 @@
 import { router } from "expo-router";
 import { ArrowLeft, CheckCircle2, Users } from "lucide-react-native";
+import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
+import { WorkerIcon, WorkIcon, type WorkIconKey } from "@/components/icons";
+import { QtyInput } from "@/components/planning/QtyInput";
+import { TaskWorkersPicker } from "@/components/planning/TaskWorkersPicker";
 import { AppHeader } from "@/components/shared/AppHeader";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
-import { ScrollableTable } from "@/components/shared/ScrollableTable";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { dprTaskTemplates } from "@/constants/dprTasks";
 import { radius, spacing } from "@/constants/spacing";
-import { tableDividers, tableMetrics, tableText } from "@/constants/table";
+import { tableText } from "@/constants/table";
 import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { useDprForm } from "@/hooks/useDprForm";
 import { usePlumbersOptionsQuery } from "@/queries";
 import { formatDate } from "@/utils/format";
 
-const DPR_COL_WIDTH = {
-  task: 158,
-  planned: 84,
-  done: 92,
-  delay: 160,
-};
+const UNIT = new Map<string, string | undefined>(dprTaskTemplates.map((task) => [task.id, task.unit]));
 
-const DPR_TABLE_WIDTH = Object.values(DPR_COL_WIDTH).reduce((total, width) => total + width, 0);
-
-/** The project's DPR for a day: planned vs done per task, who worked, remarks and photos. */
+/** The project's DPR for a day: per task planned vs done, delay reason and who worked; manpower, remarks, photos. */
 export default function DprScreen() {
-  const { colors, isDark } = useTheme();
-  const dividers = tableDividers(colors, isDark);
+  const { colors } = useTheme();
   const {
     projectId,
     projectName,
@@ -38,6 +34,7 @@ export default function DprScreen() {
     hasPlan,
     items,
     updateItem,
+    updateWorkers,
     manpower,
     togglePerson,
     remarks,
@@ -45,18 +42,19 @@ export default function DprScreen() {
     evidence,
     setEvidence,
     evidenceLoadToken,
-    totals,
     tasksFilled,
     submitting,
     canSubmit,
     handleSubmit,
   } = useDprForm();
   const peopleQuery = usePlumbersOptionsQuery({ projectId }, { enabled: Boolean(projectId) });
-  const people = [...(peopleQuery.data ?? [])].sort((a, b) =>
-    a.category === b.category ? a.name.localeCompare(b.name) : a.category === "plumber" ? -1 : 1,
+  const people = useMemo(
+    () =>
+      [...(peopleQuery.data ?? [])].sort((a, b) =>
+        a.category === b.category ? a.name.localeCompare(b.name) : a.category === "plumber" ? -1 : 1,
+      ),
+    [peopleQuery.data],
   );
-
-  const inputStyle = { backgroundColor: colors.card, borderColor: colors.border, color: colors.text };
 
   const onSubmit = async () => {
     const ok = await handleSubmit();
@@ -76,6 +74,7 @@ export default function DprScreen() {
             onPress={() => void onSubmit()}
             loading={submitting}
             disabled={!canSubmit}
+            size="default"
             style={styles.footerButton}
           />
         </View>
@@ -83,7 +82,7 @@ export default function DprScreen() {
     >
       <AppHeader
         title="DPR"
-        subtitle={[projectName, formatDate(date)].filter(Boolean).join(" · ")}
+        subtitle={formatDate(date)}
         left={<BackButton />}
         right={
           isLoading ? null : (
@@ -96,9 +95,17 @@ export default function DprScreen() {
         }
       />
 
+      {projectName ? (
+        <View style={styles.info}>
+          <Text style={[styles.infoTitle, { color: colors.text }]} numberOfLines={2}>
+            {projectName}
+          </Text>
+          <Text style={[typography.caption, { color: colors.muted }]}>Daily progress for {formatDate(date)}</Text>
+        </View>
+      ) : null}
+
       {isLoading ? (
         <View style={styles.skeletonBlock}>
-          <Skeleton height={18} width={120} />
           <Skeleton height={220} borderRadius={radius.sm} />
           <Skeleton height={80} borderRadius={radius.sm} />
         </View>
@@ -112,63 +119,59 @@ export default function DprScreen() {
             </View>
           ) : null}
 
-          <View style={styles.sectionHead}>
-            <Text style={[styles.sectionLabel, { color: colors.muted }]}>Work Details</Text>
-            <Text style={[typography.caption, { color: colors.muted }]}>
-              Done {totals.done} / Planned {totals.planned}
-            </Text>
-          </View>
-          <View>
-            <ScrollableTable
-              minWidth={DPR_TABLE_WIDTH}
-              header={
-                <View style={[styles.tableHeader, { backgroundColor: colors.surfaceMuted, borderBottomColor: dividers.header }]}>
-                  <HeaderCell label="Task" width={DPR_COL_WIDTH.task} divider={dividers.vertical} color={colors.muted} />
-                  <HeaderCell label="Planned" width={DPR_COL_WIDTH.planned} divider={dividers.vertical} color={colors.muted} />
-                  <HeaderCell label="Done" width={DPR_COL_WIDTH.done} divider={dividers.vertical} color={colors.muted} />
-                  <HeaderCell label="Delay Reason" width={DPR_COL_WIDTH.delay} color={colors.muted} />
+          <View style={[styles.taskList, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            {items.map((item, index) => (
+              <View
+                key={item.id}
+                style={[styles.taskRow, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
+              >
+                <View style={styles.taskTop}>
+                  <WorkIcon name={item.id as WorkIconKey} size={22} />
+                  <Text style={[styles.taskLabel, { color: colors.text }]} numberOfLines={2}>
+                    {item.label}
+                  </Text>
                 </View>
-              }
-            >
-              {items.map((item) => (
-                <View key={item.id} style={[styles.tableRow, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-                  <View style={[styles.cell, styles.cellDivider, { width: DPR_COL_WIDTH.task, borderRightColor: dividers.vertical }]}>
-                    <Text style={[styles.taskText, { color: colors.text }]} numberOfLines={2}>
-                      {item.label}
-                    </Text>
-                  </View>
-                  <View style={[styles.cell, styles.cellDivider, { width: DPR_COL_WIDTH.planned, borderRightColor: dividers.vertical }]}>
-                    <TextInput
+                <View style={styles.qtyRow}>
+                  <View style={styles.qtyField}>
+                    <Text style={[styles.qtyLabel, { color: colors.muted }]}>Planned</Text>
+                    <QtyInput
                       value={item.plannedQty}
                       onChangeText={(value) => updateItem(item.id, "plannedQty", value)}
-                      keyboardType="numeric"
-                      placeholder="—"
-                      placeholderTextColor={colors.muted}
-                      style={[styles.cellInput, styles.cellInputCentered, inputStyle]}
+                      unit={UNIT.get(item.id)}
+                      label={`${item.label} planned`}
+                      width={96}
                     />
                   </View>
-                  <View style={[styles.cell, styles.cellDivider, { width: DPR_COL_WIDTH.done, borderRightColor: dividers.vertical }]}>
-                    <TextInput
+                  <View style={styles.qtyField}>
+                    <Text style={[styles.qtyLabel, { color: colors.muted }]}>Done</Text>
+                    <QtyInput
                       value={item.doneQty}
                       onChangeText={(value) => updateItem(item.id, "doneQty", value)}
-                      keyboardType="numeric"
-                      placeholder="—"
-                      placeholderTextColor={colors.muted}
-                      style={[styles.cellInput, styles.cellInputCentered, inputStyle]}
+                      unit={UNIT.get(item.id)}
+                      label={`${item.label} done`}
+                      width={96}
                     />
                   </View>
-                  <View style={[styles.cell, { width: DPR_COL_WIDTH.delay }]}>
+                  <View style={[styles.qtyField, styles.delayField]}>
+                    <Text style={[styles.qtyLabel, { color: colors.muted }]}>Delay reason</Text>
                     <TextInput
                       value={item.delayReason}
                       onChangeText={(value) => updateItem(item.id, "delayReason", value)}
-                      placeholder="—"
+                      placeholder="If short"
                       placeholderTextColor={colors.muted}
-                      style={[styles.cellInput, inputStyle]}
+                      style={[styles.delayInput, { backgroundColor: colors.card, borderColor: colors.border, color: colors.text }]}
                     />
                   </View>
                 </View>
-              ))}
-            </ScrollableTable>
+                <TaskWorkersPicker
+                  taskLabel={item.label}
+                  workers={item.workers}
+                  people={people}
+                  peopleLoading={peopleQuery.isLoading}
+                  onChange={(workers) => updateWorkers(item.id, workers)}
+                />
+              </View>
+            ))}
           </View>
 
           <View style={[styles.manpowerCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -179,6 +182,9 @@ export default function DprScreen() {
               </View>
               <Text style={[typography.caption, { color: colors.muted }]}>{manpower.length} working today</Text>
             </View>
+            <Text style={[typography.caption, { color: colors.muted }]}>
+              Filled from the tasks above. Tap to add or remove anyone else.
+            </Text>
             {peopleQuery.isLoading ? (
               <Skeleton height={36} borderRadius={radius.sm} />
             ) : people.length === 0 ? (
@@ -195,13 +201,11 @@ export default function DprScreen() {
                       accessibilityState={{ checked: on }}
                       style={[
                         styles.personChip,
-                        {
-                          backgroundColor: on ? colors.primary : colors.background,
-                          borderColor: on ? colors.primary : colors.border,
-                        },
+                        { backgroundColor: on ? colors.softOrange : colors.background, borderColor: on ? colors.primary : colors.border },
                       ]}
                     >
-                      <Text style={[styles.personText, { color: on ? "#FFFFFF" : colors.text }]}>
+                      <WorkerIcon category={person.category} size={14} />
+                      <Text style={[styles.personText, { color: colors.text }]}>
                         {person.name}
                         {person.category === "labour" ? " (Labour)" : ""}
                       </Text>
@@ -235,18 +239,8 @@ function BackButton() {
   );
 }
 
-function HeaderCell({ label, width, divider, color }: { label: string; width: number; divider?: string; color: string }) {
-  return (
-    <View style={[styles.cell, divider ? styles.cellDivider : null, { width, borderRightColor: divider }]}>
-      <Text style={[styles.headerText, { color }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  screen: { gap: spacing.lg, paddingBottom: 116 },
+  screen: { gap: spacing.md },
   headerButton: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   countBadge: {
     minHeight: 30,
@@ -256,31 +250,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   countBadgeText: { ...tableText.header, color: "#FFFFFF", fontSize: 13 },
+  info: { gap: 2, paddingHorizontal: spacing.xs },
+  infoTitle: { ...typography.bodyMedium, fontSize: 16, lineHeight: 22 },
   skeletonBlock: { gap: spacing.md },
   note: { borderWidth: 1, borderRadius: radius.sm, padding: spacing.sm },
+  taskList: { borderWidth: 1, borderRadius: radius.md, overflow: "hidden" },
+  taskRow: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
+  taskTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  taskLabel: { ...typography.bodyMedium, fontSize: 14, flex: 1 },
+  qtyRow: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm },
+  qtyField: { gap: 3 },
+  delayField: { flex: 1, minWidth: 0 },
+  qtyLabel: { ...typography.caption, fontSize: 11 },
+  delayInput: { height: 38, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, ...typography.caption, fontSize: 13 },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
-  sectionLabel: { ...tableText.header },
-  tableHeader: { flexDirection: "row", height: tableMetrics.headerHeight, borderBottomWidth: 1 },
-  tableRow: { flexDirection: "row", minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth },
-  cell: { justifyContent: "center", paddingHorizontal: tableMetrics.cellPaddingH, paddingVertical: spacing.xs },
-  cellDivider: { borderRightWidth: StyleSheet.hairlineWidth },
-  headerText: { ...tableText.header },
-  taskText: { ...tableText.medium },
-  cellInput: {
-    width: "100%",
-    minHeight: 36,
-    borderWidth: 1,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    ...tableText.secondary,
-  },
-  cellInputCentered: { textAlign: "center", textAlignVertical: "center" },
-  manpowerCard: { gap: spacing.sm, borderWidth: 1, borderRadius: radius.sm, padding: spacing.md },
+  manpowerCard: { gap: spacing.sm, borderWidth: 1, borderRadius: radius.md, padding: spacing.md },
   manpowerTitle: { flexDirection: "row", alignItems: "center", gap: 6 },
   manpowerHeading: { ...typography.bodyMedium, fontSize: 15 },
   peopleWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
-  personChip: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  personChip: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
   personText: { ...typography.caption, fontSize: 13 },
-  footer: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, padding: spacing.md },
+  footer: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   footerButton: { flex: 1, minWidth: 0, width: "auto" },
 });

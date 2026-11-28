@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import { IndianRupee, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { ExpenseCardSkeleton } from '@/components/expenses/ExpenseCardSkeleton';
@@ -121,7 +121,7 @@ export function ExpensesList({
             ListEmptyComponent={
               <EmptyState
                 fill
-                icon={<IndianRupee size={22} color={colors.primary} />}
+                illustration="expenses"
                 title={
                   search.trim() || hasActiveFilters || categoryFilterLabel
                     ? 'No matching expenses'

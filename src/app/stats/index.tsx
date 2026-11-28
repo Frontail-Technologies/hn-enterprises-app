@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { ArrowLeft, ClipboardCheck } from "lucide-react-native";
+import { ArrowLeft } from "lucide-react-native";
 import { useCallback } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
@@ -12,7 +12,6 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Screen } from "@/components/ui/Screen";
 import { spacing } from "@/constants/spacing";
-import { statIcons } from "@/constants/statIcons";
 import { queryKeys, useSupervisorStatsQuery } from "@/queries";
 
 export default function AllStatsScreen() {
@@ -45,7 +44,7 @@ export default function AllStatsScreen() {
           items={stats}
           columns={columns}
           keyExtractor={(stat) => stat.id}
-          renderItem={(stat) => <StatSummaryCard {...stat} icon={statIcons[stat.id] ?? ClipboardCheck} />}
+          renderItem={(stat) => <StatSummaryCard {...stat} />}
         />
       )}
     </Screen>

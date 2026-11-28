@@ -40,6 +40,18 @@ const CONTENT_INSET: Record<ContentInset, number> = {
   none: 0,
 };
 
+/**
+ * Horizontal inset of a screen's body, for content that sits in the sticky
+ * header group (e.g. a filter under the AppHeader) so it lines up with the body.
+ */
+export const SCREEN_INSET = CONTENT_INSET;
+
+/**
+ * Space under the last item of a scrolling tab screen so it clears the bottom
+ * tab bar comfortably (same idea as udharipay's getTabBarInset).
+ */
+export const TAB_BAR_CONTENT_SPACE = spacing.xxl * 2;
+
 type ScreenProps = PropsWithChildren<{
   scroll?: boolean;
   edges?: Edge[];
@@ -70,7 +82,10 @@ export function Screen({
   const [refreshing, setRefreshing] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
-  const tabBarAwarePadding = tabBarAware ? spacing.lg : 0;
+  // Scrolling tab screens: room under the last item. Non-scrolling ones host
+  // their own list (FlashList / ScrollView), which owns its bottom space, so
+  // the body adds none: padding there showed as a band that cut the list off.
+  const tabBarAwarePadding = tabBarAware ? TAB_BAR_CONTENT_SPACE : 0;
   const horizontalInset = CONTENT_INSET[contentInset];
 
   const contentChildren = useMemo(() => Children.toArray(children), [children]);
@@ -91,7 +106,7 @@ export function Screen({
     tabBarAwarePadding,
     bottomAccessory ? footerHeight + spacing.lg : 0,
   );
-  const bottomPadding = scroll ? scrollBottomPadding : tabBarAwarePadding;
+  const bottomPadding = scroll ? scrollBottomPadding : 0;
 
   const revealedChildren = useMemo(
     () =>

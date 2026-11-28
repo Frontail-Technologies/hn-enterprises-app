@@ -1,5 +1,5 @@
 import { dprTaskTemplates } from '@/constants/dprTasks';
-import type { PlanningEvidenceFile, ProjectDpr, ProjectDprManpower, ProjectPlan } from '@/services/planning.service';
+import type { PlanningEvidenceFile, ProjectDpr, ProjectDprManpower, ProjectPlan, ProjectTaskWorker } from '@/services/planning.service';
 import type { DprItem } from '@/types/planning';
 import type { EvidenceFile } from '@/types/evidence';
 import { isEvidenceDirty } from '@/utils/evidenceSnapshot';
@@ -11,6 +11,7 @@ export const initialDprItems: DprItem[] = dprTaskTemplates.map((task) => ({
   plannedQty: '',
   doneQty: '',
   delayReason: '',
+  workers: [],
 }));
 
 export function fromPlanningEvidence(files: PlanningEvidenceFile[]): EvidenceFile[] {
@@ -45,37 +46,60 @@ export type DprDraftState = {
  * column wherever the DPR has no planned quantity of its own.
  */
 export function buildDprDraft(existing: ProjectDpr | undefined, plan?: ProjectPlan): DprDraftState {
-  const planQty = new Map((plan?.tasks ?? []).map((task) => [task.id, task.qty ?? '']));
+  const planTask = new Map((plan?.tasks ?? []).map((task) => [task.id, task]));
+  const items = dprTaskTemplates.map((task) => {
+    const match = existing?.tasks.find((item) => item.id === task.id);
+    const planned = planTask.get(task.id);
+    return {
+      id: task.id,
+      label: task.label,
+      plannedQty: match?.plannedQty || planned?.qty || '',
+      doneQty: match?.doneQty ?? '',
+      delayReason: match?.delayReason ?? '',
+      // A saved DPR keeps its own workers; a new one starts from the plan's.
+      workers: existing ? (match?.workers ?? []) : (planned?.workers ?? []),
+    };
+  });
   return {
-    items: dprTaskTemplates.map((task) => {
-      const match = existing?.tasks.find((item) => item.id === task.id);
-      return {
-        id: task.id,
-        label: task.label,
-        plannedQty: match?.plannedQty || planQty.get(task.id) || '',
-        doneQty: match?.doneQty ?? '',
-        delayReason: match?.delayReason ?? '',
-      };
-    }),
-    manpower: existing?.manpower ?? [],
+    items,
+    manpower: existing?.manpower?.length ? existing.manpower : unionWorkers(items.map((item) => item.workers)),
     remarks: existing?.remarks ?? '',
     evidence: fromPlanningEvidence(existing?.evidence ?? []),
   };
 }
 
-type DprItemSnapshot = Record<string, { plannedQty: string; doneQty: string; delayReason: string }>;
+/** Everyone on any task, each person once (plumberId, else name). */
+export function unionWorkers(groups: ProjectTaskWorker[][]): ProjectDprManpower[] {
+  const seen = new Set<string>();
+  const result: ProjectDprManpower[] = [];
+  for (const group of groups) {
+    for (const worker of group) {
+      const key = worker.plumberId ?? `name:${worker.name.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(worker);
+    }
+  }
+  return result;
+}
+
+type DprItemSnapshot = Record<string, { plannedQty: string; doneQty: string; delayReason: string; workers: string }>;
 
 export function normalizeDprItems(items: DprItem[]): DprItemSnapshot {
   return Object.fromEntries(
-    items.map((item) => [item.id, { plannedQty: item.plannedQty, doneQty: item.doneQty, delayReason: item.delayReason }]),
+    items.map((item) => [
+      item.id,
+      { plannedQty: item.plannedQty, doneQty: item.doneQty, delayReason: item.delayReason, workers: manpowerKey(item.workers ?? []) },
+    ]),
   );
 }
 
-const manpowerKey = (rows: ProjectDprManpower[]) =>
-  rows
+function manpowerKey(rows: ProjectDprManpower[]) {
+  return rows
     .map((row) => row.plumberId ?? `name:${row.name}`)
     .sort()
     .join('|');
+}
 
 export function hasDprContentChanged(current: DprDraftState, baseline: DprDraftState): boolean {
   const itemsChanged = !isEqualSnapshot(normalizeDprItems(current.items), normalizeDprItems(baseline.items));

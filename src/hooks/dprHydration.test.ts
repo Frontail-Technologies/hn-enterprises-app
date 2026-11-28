@@ -5,6 +5,7 @@ import {
   initialDprItems,
   requiresDprWorkflowTransition,
   shouldHydrateDprDraft,
+  unionWorkers,
   type DprDraftState,
 } from './dprHydration';
 import type { ProjectDpr, ProjectPlan } from '@/services/planning.service';
@@ -142,5 +143,35 @@ describe('requiresDprWorkflowTransition', () => {
   it('is false once submitted or approved', () => {
     expect(requiresDprWorkflowTransition('submitted')).toBe(false);
     expect(requiresDprWorkflowTransition('approved')).toBe(false);
+  });
+});
+
+describe('task workers', () => {
+  const ram = { plumberId: 'pl-1', name: 'Ram', category: 'plumber' as const };
+  const shyam = { plumberId: 'pl-2', name: 'Shyam', category: 'labour' as const };
+
+  it("a new DPR takes each task's workers from the plan and builds manpower from them", () => {
+    const plan = makePlan({ tasks: [{ id: 'gi', qty: '5', workers: [ram, shyam] }, { id: 'survey', qty: '2', workers: [ram] }] });
+    const draft = buildDprDraft(undefined, plan);
+    expect(draft.items.find((item) => item.id === 'gi')?.workers).toEqual([ram, shyam]);
+    expect(draft.manpower).toEqual([ram, shyam]);
+  });
+
+  it('a saved DPR keeps its own workers and manpower', () => {
+    const plan = makePlan({ tasks: [{ id: 'survey', qty: '12', workers: [shyam] }] });
+    const draft = buildDprDraft(makeDpr({ tasks: [{ id: 'survey', doneQty: '3', workers: [ram] }] }), plan);
+    expect(draft.items.find((item) => item.id === 'survey')?.workers).toEqual([ram]);
+    expect(draft.manpower).toEqual([{ plumberId: 'pl-1', name: 'Ramesh', category: 'plumber' }]);
+  });
+
+  it('unionWorkers lists each person once', () => {
+    expect(unionWorkers([[ram], [ram, shyam], [{ name: 'ram ' }]])).toHaveLength(3);
+    expect(unionWorkers([[ram], [ram, shyam]])).toEqual([ram, shyam]);
+  });
+
+  it("changing a task's workers counts as a change", () => {
+    const base = buildDprDraft(makeDpr());
+    const items = base.items.map((item) => (item.id === 'survey' ? { ...item, workers: [ram] } : item));
+    expect(hasDprContentChanged({ ...base, items }, base)).toBe(true);
   });
 });
