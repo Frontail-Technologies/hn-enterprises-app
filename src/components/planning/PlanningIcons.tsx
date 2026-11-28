@@ -1,4 +1,4 @@
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 /** Where a day's plan or DPR stands. */
 export type FilingStatus = "not_filed" | "draft" | "submitted" | "approved" | "sent_back";
