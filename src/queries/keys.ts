@@ -48,6 +48,7 @@ export const queryKeys = {
     sites: (projectId: string) => ["projects", "sites", projectId] as const,
     allSites: ["projects", "sites", "all"] as const,
   },
+  customerMap: ["customer-map"] as const,
   planning: {
     all: ["planning"] as const,
     sitePlans: (params: {

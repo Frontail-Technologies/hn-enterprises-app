@@ -1,6 +1,6 @@
 import { FlashList } from "@shopify/flash-list";
-import { router } from "expo-router";
-import { Calendar, ChevronLeft, ChevronRight, ClipboardList, FileText, Search, X } from "lucide-react-native";
+import { router, type Href } from "expo-router";
+import { Calendar, ChevronLeft, ChevronRight, ClipboardList, FileText, Map as MapIcon, Search, X } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import PagerView from "react-native-pager-view";
@@ -128,6 +128,12 @@ export default function PlanningOverviewScreen() {
             dateOpen || searchOpen
               ? undefined
               : [
+                  {
+                    key: "map",
+                    icon: MapIcon,
+                    accessibilityLabel: "Customers on map",
+                    onPress: () => guardNavigation(() => router.push("/map" as Href)),
+                  },
                   {
                     key: "date",
                     icon: Calendar,
