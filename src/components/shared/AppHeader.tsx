@@ -177,6 +177,9 @@ const styles = StyleSheet.create({
   },
   titleArea: {
     position: "relative",
+    // Tall enough for the search box / date row that covers it (no title subtitle on some screens).
+    minHeight: 50,
+    justifyContent: "center",
   },
   overlay: {
     position: "absolute",
