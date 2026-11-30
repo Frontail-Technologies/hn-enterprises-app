@@ -124,7 +124,7 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
           onChange={(meterNo) => setDraft((current) => ({ ...current, meterNo }))} />
         <Field label="Meter Reading (black + red wheels)" value={draft.meterReading} keyboardType="number-pad"
           hint={result ? hint(result.confidence.reading, result.reading) : undefined}
-          onChange={(value) => setDraft((current) => ({ ...current, meterReading: value.replace(/\D/g, "") }))} />
+          onChange={(value) => setDraft((current) => ({ ...current, meterReading: value.replace(/\D/g, "").slice(0, 8) }))} />
         <Field label="Meter Type" value={draft.meterType} hint={result && !result.meterType ? "Not found - pick it in the form" : undefined}
           onChange={(meterType) => setDraft((current) => ({ ...current, meterType }))} />
         <Field label="Regulator Number" value={draft.regulatorNo}
