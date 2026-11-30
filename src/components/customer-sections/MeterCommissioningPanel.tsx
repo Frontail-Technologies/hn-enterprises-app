@@ -29,6 +29,8 @@ import { getRequiredFieldErrors } from "@/utils/validateRequired";
 import type { CustomerRecord } from "@/types/customers";
 import type { EvidenceFile } from "@/types/evidence";
 
+const DEFAULT_REGULATOR_PRESSURE = "21 mbar";
+
 export function useMeterCommissioningPanel(
   customer: CustomerRecord,
   onRefetch?: () => Promise<void>,
@@ -78,6 +80,14 @@ export function useMeterCommissioningPanel(
     [meterTypes],
   );
   const [meterTypeOpen, setMeterTypeOpen] = useState(false);
+  const { data: regulatorPressures = [] } = useMasterValuesQuery("Regulator Pressures");
+  const regulatorPressureOptions = useMemo(
+    () => regulatorPressures.map((pressure) => ({ label: pressure, value: pressure })),
+    [regulatorPressures],
+  );
+  // Almost every home gets 21 mbar: shown pre-selected and saved with the form unless changed.
+  const pressureDefault = regulatorPressures.includes(DEFAULT_REGULATOR_PRESSURE) ? DEFAULT_REGULATOR_PRESSURE : "";
+  const [pressureOpen, setPressureOpen] = useState(false);
   // The evidence list re-mounts with this list when a scan adds its photo.
   const [evidenceSeed, setEvidenceSeed] = useState<{ key: number; files: EvidenceFile[] }>({
     key: 0,
@@ -99,6 +109,7 @@ export function useMeterCommissioningPanel(
     const type = meterTypes.find((item) => item.toLowerCase() === scan.meterType.toLowerCase());
     if (type) setField("meterType", type);
     if (scan.regulatorNo) updateField("regulatorNo", scan.regulatorNo);
+    if (scan.regulatorPressure) updateField("regulatorPressure", scan.regulatorPressure);
     if (scan.photo) {
       const stamp = Date.now();
       const files: EvidenceFile[] = [
@@ -133,7 +144,7 @@ export function useMeterCommissioningPanel(
         installationDate: values.installationDate,
         commissioningDate: values.commissioningDate,
         conversionDate: values.conversionDate,
-        regulatorPressure: values.regulatorPressure,
+        regulatorPressure: values.regulatorPressure || pressureDefault,
         regulatorNo: values.regulatorNo,
         meterType: values.meterType,
         meterReading: values.meterReading,
@@ -190,11 +201,23 @@ export function useMeterCommissioningPanel(
           />
           <InlineFieldError message={errors.meterType} />
         </View>
-        <Input
-          label="Regulator Pressure"
-          value={values.regulatorPressure}
-          onChangeText={(value) => updateField("regulatorPressure", value)}
-        />
+        {regulatorPressureOptions.length ? (
+          <SimpleSelect
+            label="Regulator Pressure"
+            value={values.regulatorPressure || pressureDefault}
+            options={regulatorPressureOptions}
+            open={pressureOpen}
+            onOpenChange={setPressureOpen}
+            onChange={(value) => updateField("regulatorPressure", value)}
+            emptyLabel="No regulator pressures set up"
+          />
+        ) : (
+          <Input
+            label="Regulator Pressure"
+            value={values.regulatorPressure}
+            onChangeText={(value) => updateField("regulatorPressure", value)}
+          />
+        )}
         <Input
           label="Regulator Number"
           value={values.regulatorNo}

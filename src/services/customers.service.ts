@@ -714,6 +714,7 @@ export type MeterScanResult = {
   reading: string;
   meterType: string;
   regulatorNo: string;
+  regulatorPressure: string;
   confidence: { meterNo: MeterScanConfidence; reading: MeterScanConfidence; regulatorNo: MeterScanConfidence };
   notes: string;
   model: string;

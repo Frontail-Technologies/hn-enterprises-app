@@ -21,11 +21,12 @@ export type AppliedMeterScan = {
   meterReading: string;
   meterType: string;
   regulatorNo: string;
+  regulatorPressure: string;
   /** Set when the user keeps the photo as evidence. */
   photo?: { uri: string; mimeType: string; capturedAt: string };
 };
 
-type Draft = { meterNo: string; meterReading: string; meterType: string; regulatorNo: string };
+type Draft = { meterNo: string; meterReading: string; meterType: string; regulatorNo: string; regulatorPressure: string };
 
 /**
  * "Scan meter with AI": take a photo, the server reads meter no / reading /
@@ -37,7 +38,7 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
   const [busy, setBusy] = useState(false);
   const [photo, setPhoto] = useState<{ uri: string; mimeType: string; capturedAt: string } | null>(null);
   const [result, setResult] = useState<MeterScanResult | null>(null);
-  const [draft, setDraft] = useState<Draft>({ meterNo: "", meterReading: "", meterType: "", regulatorNo: "" });
+  const [draft, setDraft] = useState<Draft>({ meterNo: "", meterReading: "", meterType: "", regulatorNo: "", regulatorPressure: "" });
   const [keepPhoto, setKeepPhoto] = useState(true);
 
   const scan = async () => {
@@ -57,7 +58,13 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
       const read = await scanMeterPhoto(shot, customerId);
       setPhoto(shot);
       setResult(read);
-      setDraft({ meterNo: read.meterNo, meterReading: read.reading, meterType: read.meterType, regulatorNo: read.regulatorNo });
+      setDraft({
+        meterNo: read.meterNo,
+        meterReading: read.reading,
+        meterType: read.meterType,
+        regulatorNo: read.regulatorNo,
+        regulatorPressure: read.regulatorPressure ?? "",
+      });
       setKeepPhoto(true);
     } catch (error) {
       showToast(normalizeError(error, "Couldn't scan the meter - please type the values in"), "error");
@@ -130,6 +137,9 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
         <Field label="Regulator Number" value={draft.regulatorNo}
           hint={result?.regulatorNo && result.confidence.regulatorNo !== "high" ? "Not fully sure - please check" : undefined}
           onChange={(regulatorNo) => setDraft((current) => ({ ...current, regulatorNo }))} />
+        <Field label="Regulator Pressure" value={draft.regulatorPressure}
+          hint={result && !result.regulatorPressure ? "Not on the photo - 21 mbar stays unless you change it" : undefined}
+          onChange={(regulatorPressure) => setDraft((current) => ({ ...current, regulatorPressure }))} />
 
         {result?.notes ? <Text style={[typography.caption, { color: colors.muted }]}>{result.notes}</Text> : null}
 
