@@ -706,3 +706,24 @@ export const customersService = {
     return mapNote(raw);
   },
 };
+
+export type MeterScanConfidence = "high" | "medium" | "low";
+
+export type MeterScanResult = {
+  meterNo: string;
+  reading: string;
+  meterType: string;
+  regulatorNo: string;
+  confidence: { meterNo: MeterScanConfidence; reading: MeterScanConfidence; regulatorNo: MeterScanConfidence };
+  notes: string;
+  model: string;
+  duplicate: { customerId: string | null; name: string; trBpNumber: string; otherProject: boolean } | null;
+};
+
+/** AI meter scan: the server reads the photo; the user confirms the values. */
+export function scanMeterPhoto(photo: { uri: string; mimeType: string }, customerId?: string) {
+  const formData = new FormData();
+  formData.append("file", toFormDataFilePart({ uri: photo.uri, fileName: `meter-${Date.now()}.jpg`, mimeType: photo.mimeType }));
+  if (customerId) formData.append("customerId", customerId);
+  return apiRequestFormData<MeterScanResult>("/customers/meter-scan", formData, { timeoutMs: 90000 });
+}

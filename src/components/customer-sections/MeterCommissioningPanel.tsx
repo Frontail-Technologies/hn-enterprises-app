@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
+import { AiMeterScan, type AppliedMeterScan } from "@/components/scan/AiMeterScan";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { InlineFieldError } from "@/components/ui/InlineFieldError";
@@ -77,6 +78,11 @@ export function useMeterCommissioningPanel(
     [meterTypes],
   );
   const [meterTypeOpen, setMeterTypeOpen] = useState(false);
+  // The evidence list re-mounts with this list when a scan adds its photo.
+  const [evidenceSeed, setEvidenceSeed] = useState<{ key: number; files: EvidenceFile[] }>({
+    key: 0,
+    files: meter.evidence ?? [],
+  });
 
   const setField = <K extends keyof typeof values>(
     key: K,
@@ -85,6 +91,31 @@ export function useMeterCommissioningPanel(
     updateField(key, value);
     if (errors[key as string])
       setErrors((current) => ({ ...current, [key as string]: "" }));
+  };
+
+  const applyScan = (scan: AppliedMeterScan) => {
+    if (scan.meterNo) setField("meterNo", scan.meterNo);
+    if (scan.meterReading) setField("meterReading", scan.meterReading);
+    const type = meterTypes.find((item) => item.toLowerCase() === scan.meterType.toLowerCase());
+    if (type) setField("meterType", type);
+    if (scan.regulatorNo) updateField("regulatorNo", scan.regulatorNo);
+    if (scan.photo) {
+      const stamp = Date.now();
+      const files: EvidenceFile[] = [
+        ...evidence,
+        {
+          id: `meter-scan-${stamp}`,
+          label: "Meter photo",
+          fileName: `evidence-${stamp}-meter.jpg`,
+          uri: scan.photo.uri,
+          mimeType: scan.photo.mimeType,
+          status: "Pending",
+          capturedAt: scan.photo.capturedAt,
+        },
+      ];
+      setEvidence(files);
+      setEvidenceSeed((current) => ({ key: current.key + 1, files }));
+    }
   };
 
   const submit = async () => {
@@ -138,6 +169,7 @@ export function useMeterCommissioningPanel(
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Meter Details
         </Text>
+        <AiMeterScan customerId={customer.id} onApply={applyScan} />
         <Input
           label="Meter Number"
           required={required.includes("meterNo")}
@@ -231,8 +263,9 @@ export function useMeterCommissioningPanel(
           />
         </View>
         <EvidenceUploader
+          key={evidenceSeed.key}
           title="Meter Photo / Installation Photos"
-          initialFiles={meter.evidence}
+          initialFiles={evidenceSeed.files}
           module="customers"
           recordId={customer.id}
           onChange={setEvidence}
