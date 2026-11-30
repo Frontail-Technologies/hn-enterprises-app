@@ -33,7 +33,12 @@ export function buildCustomerMapHtml() {
   var PINS = ${JSON.stringify(pins)};
   var COLORS = ${JSON.stringify(colors)};
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
-  var map = L.map('map', { zoomControl: false, maxZoom: 19 }).setView([22.5, 80], 4);
+  // Locked to India: no panning outside it, no zooming out past all of India.
+  var INDIA = L.latLngBounds([5.5, 67.5], [37.8, 98]);
+  var map = L.map('map', { zoomControl: false, maxZoom: 19, maxBounds: INDIA, maxBoundsViscosity: 1 }).fitBounds(INDIA);
+  function lockZoom() { map.setMinZoom(Math.max(map.getBoundsZoom(INDIA, true), 3)); }
+  lockZoom();
+  map.on('resize', lockZoom);
   var layers = {
     clean: L.layerGroup([
       L.tileLayer(ESRI + '/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Esri, OpenStreetMap' }),
@@ -71,7 +76,7 @@ export function buildCustomerMapHtml() {
     },
     fitAll: function () {
       if (lastPoints.length) map.fitBounds(lastPoints, { padding: [48, 48], maxZoom: 17 });
-      else map.setView([22.5, 80], 4);
+      else map.fitBounds(INDIA);
     },
     showMe: function (lat, lng) {
       if (me) me.setLatLng([lat, lng]);
