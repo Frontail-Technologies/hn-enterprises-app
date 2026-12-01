@@ -441,7 +441,7 @@ export default function CustomerWorkspaceScreen() {
         contentStyle={styles.screen}
         revealContent={false}
       >
-        <AppHeader title={params.name ?? "Customer"} left={<BackButton />} />
+        <AppHeader title={params.name?.trim() || "Customer"} left={<BackButton />} />
         <EmptyCustomer error={error} onRetry={refetch} />
       </Screen>
     );
@@ -522,7 +522,8 @@ function CustomerWorkspaceContent({
     >
       <StickyHeaderGroup>
         <AppHeader
-          title={connection.customerName}
+          // No name yet (e.g. imported with only a BP / TR): never a blank title; the BP / TR is in the subtitle.
+          title={connection.customerName?.trim() || "Unnamed customer"}
           subtitle={
             focusedTab
               ? [focusedTab.label, connection.trBpNo].filter(Boolean).join(" : ")
@@ -602,7 +603,7 @@ function CustomerWorkspaceSkeleton({
     >
       <StickyHeaderGroup>
         <AppHeader
-          title={name ?? "Customer"}
+          title={name?.trim() || "Customer"}
           subtitle={trBp ? [trBp, project].filter(Boolean).join(" : ") : undefined}
           left={<BackButton />}
           style={styles.header}
