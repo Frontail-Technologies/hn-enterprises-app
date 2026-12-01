@@ -270,6 +270,8 @@ export type CustomerRecord = {
   projectName: string;
   city: string;
   createdDate: string;
+  /** Who added the customer (user id). */
+  createdBy?: string | null;
   customerConnection: CustomerConnectionDetails;
   survey: CustomerSurvey;
   giMeasurements: GiMeasurements;

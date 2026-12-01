@@ -79,7 +79,6 @@ export default function AddCustomerScreen() {
   const save = async () => {
     const next: Partial<Record<keyof Draft, string>> = {};
     if (!projectId) next.projectId = "Choose the project";
-    if (!draft.trBpNumber.trim()) next.trBpNumber = "BP / TR number is required";
     if (!draft.customerName.trim()) next.customerName = "Customer name is required";
     const digits = draft.mobileNumber.replace(/\D/g, "");
     if (draft.mobileNumber.trim() && digits.length !== 10) next.mobileNumber = "Enter a 10-digit mobile number";
@@ -93,7 +92,7 @@ export default function AddCustomerScreen() {
     try {
       const created = await createFieldCustomer({
         projectId,
-        trBpNumber: draft.trBpNumber.trim(),
+        trBpNumber: draft.trBpNumber.trim() || undefined,
         customerName: draft.customerName.trim(),
         mobileNumber: digits || undefined,
         fullAddress: draft.fullAddress.trim() || undefined,
@@ -148,14 +147,18 @@ export default function AddCustomerScreen() {
           </View>
         )}
 
-        <Input
-          label="BP / TR Number"
-          required
-          value={draft.trBpNumber}
-          onChangeText={(value) => set("trBpNumber", value)}
-          autoCapitalize="characters"
-          error={errors.trBpNumber}
-        />
+        <View style={styles.field}>
+          <Input
+            label="BP / TR Number"
+            value={draft.trBpNumber}
+            onChangeText={(value) => set("trBpNumber", value)}
+            autoCapitalize="characters"
+            error={errors.trBpNumber}
+          />
+          <Text style={[typography.caption, { color: colors.muted }]}>
+            Don&apos;t have it yet? Leave it empty - a temporary ID (TEMP-APP-...) is given and the office replaces it later.
+          </Text>
+        </View>
         <Input
           label="Customer Name"
           required

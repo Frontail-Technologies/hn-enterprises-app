@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { memo, ReactNode, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
@@ -20,6 +21,7 @@ import {
   User,
   Wrench,
   type LucideIcon,
+  Trash2,
 } from "lucide-react-native";
 import {
   Linking,
@@ -53,6 +55,7 @@ import { Button } from "@/components/ui/Button";
 import { RevealGroup } from "@/components/ui/RevealGroup";
 import { Screen } from "@/components/ui/Screen";
 import { StickyHeaderGroup } from "@/components/ui/StickyHeaderGroup";
+import { deleteFieldCustomer } from "@/services/customers.service";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Sheet } from "@/components/ui/Sheet";
 import { motion } from "@/constants/motion";
@@ -68,6 +71,7 @@ import { successHaptic } from "@/lib/haptics";
 import { addActionBreadcrumb } from "@/lib/sentry";
 import { useSwipeableTabs } from "@/hooks/useSwipeableTabs";
 import {
+  queryKeys,
   useCreateCustomerNoteMutation,
   useCustomerNotesQuery,
   useSetSectionCompletionMutation,
@@ -635,6 +639,27 @@ function CustomerWorkspaceSkeleton({
 function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
   const { colors } = useTheme();
   const { showToast } = useToast();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // Supervisors delete only customers they added themselves; admins any.
+  const canDelete =
+    user?.role === "admin" || user?.role === "super_admin" || (Boolean(customer.createdBy) && customer.createdBy === user?.id);
+  const confirmDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteFieldCustomer(customer.id);
+      await queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+      setDeleteOpen(false);
+      showToast("Customer deleted", "success");
+      router.back();
+    } catch (error) {
+      showToast(normalizeError(error, "Couldn't delete the customer"), "error");
+    } finally {
+      setDeleting(false);
+    }
+  };
   const connection = customer.customerConnection;
   const [noteOpen, setNoteOpen] = useState(false);
   const [note, setNote] = useState("");
@@ -669,6 +694,7 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
         );
       },
     },
+    ...(canDelete ? [{ label: "Delete", icon: Trash2, onPress: () => setDeleteOpen(true) }] : []),
   ];
 
   return (
@@ -709,6 +735,16 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
           })}
         </View>
       </Card>
+
+      <ConfirmSheet
+        visible={deleteOpen}
+        title="Delete this customer?"
+        message={`${connection.customerName || "This customer"} (${connection.trBpNo}) will be removed. The office can restore it from the Recycle Bin.`}
+        confirmLabel={deleting ? "Deleting..." : "Delete"}
+        destructive
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setDeleteOpen(false)}
+      />
 
       <Sheet
         visible={noteOpen}

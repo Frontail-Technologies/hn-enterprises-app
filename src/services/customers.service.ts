@@ -126,6 +126,7 @@ type BackendCustomer = {
   conversionReportNumber: string | null;
   status: BackendCustomerStatus;
   createdAt: string;
+  createdBy?: string | null;
   survey: Record<string, unknown> | null;
   giMeasurements: Record<string, unknown> | null;
   valvesRegulators: Record<string, unknown> | null;
@@ -396,6 +397,7 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     projectName: raw.project?.name ?? "",
     city: raw.city ?? "",
     createdDate: toDateOnly(raw.createdAt),
+    createdBy: raw.createdBy ?? null,
     customerConnection: connection,
     survey: survey
       ? {
@@ -731,7 +733,8 @@ export function scanMeterPhoto(photo: { uri: string; mimeType: string }, custome
 
 export type FieldCustomerInput = {
   projectId: string;
-  trBpNumber: string;
+  /** Empty: the server gives a temporary ID (TEMP-APP-...). */
+  trBpNumber?: string;
   customerName: string;
   mobileNumber?: string;
   fullAddress?: string;
@@ -747,4 +750,9 @@ export function createFieldCustomer(input: FieldCustomerInput) {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+/** Delete a customer you added (goes to the admin's Recycle Bin). */
+export function deleteFieldCustomer(id: string) {
+  return apiRequest<unknown>(`/customers/${id}/field`, { method: "DELETE" });
 }
