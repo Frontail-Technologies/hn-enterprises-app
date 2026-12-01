@@ -37,7 +37,8 @@ export default function ExploreScreen() {
           return (
             <Pressable
               key={tile.label}
-              onPress={() => guardNavigation(() => router.push(tile.href))}
+              // navigate (not push): an already-open screen is reused instead of stacking a new copy.
+              onPress={() => guardNavigation(() => router.navigate(tile.href))}
               accessibilityRole="button"
               accessibilityLabel={tile.label}
               style={({ pressed }) => [styles.tile, { backgroundColor: colors.card }, pressed && styles.pressed]}
