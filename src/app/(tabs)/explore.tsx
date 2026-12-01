@@ -78,6 +78,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     borderRadius: radius.card,
     paddingHorizontal: spacing.sm,
+    // A little more room under the label than above the icon.
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.lg,
   },
   pressed: {
     opacity: 0.75,
