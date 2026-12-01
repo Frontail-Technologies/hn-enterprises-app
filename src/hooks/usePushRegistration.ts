@@ -1,6 +1,6 @@
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ensureAndroidChannel,
@@ -10,11 +10,25 @@ import {
 } from '@/lib/pushNotifications';
 import { useRegisterPushTokenMutation } from '@/queries';
 
+/** Token already sent to the server in this app session (a restart sends it once more). */
+let registeredToken: string | null = null;
+
 export function usePushRegistration(enabled: boolean) {
-  const registerPushTokenMutation = useRegisterPushTokenMutation();
+  // The mutation object changes on every status change (idle -> pending ->
+  // success). Keeping it out of the effect's deps: with it there, each
+  // registration re-ran the effect and registered again, in a loop.
+  const { mutateAsync } = useRegisterPushTokenMutation();
+  const mutateRef = useRef(mutateAsync);
+  useEffect(() => {
+    mutateRef.current = mutateAsync;
+  }, [mutateAsync]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      // Signed out: the token was unregistered, so the next sign-in sends it again.
+      registeredToken = null;
+      return;
+    }
 
     let cancelled = false;
 
@@ -24,7 +38,9 @@ export function usePushRegistration(enabled: boolean) {
       const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
       if (cancelled || !token) return;
       setStoredPushToken(token);
-      await registerPushTokenMutation.mutateAsync(token);
+      if (registeredToken === token) return;
+      await mutateRef.current(token);
+      registeredToken = token;
     }
 
     async function register() {
@@ -55,5 +71,5 @@ export function usePushRegistration(enabled: boolean) {
       cancelled = true;
       rotationSub.remove();
     };
-  }, [enabled, registerPushTokenMutation]);
+  }, [enabled]);
 }
