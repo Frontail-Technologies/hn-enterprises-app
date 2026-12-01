@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { WorkIcon } from '@/components/icons';
 import { statWorkIcon } from '@/components/icons/statIconMap';
@@ -38,17 +38,20 @@ export function StatSummaryCard({ id, label, value, tone }: StatSummaryCardProps
     >
       <Card style={styles.card}>
         {/* Same icon and colour for this work on every screen. */}
-        <WorkIcon name={statWorkIcon(id)} size={28} />
-        <Text style={[styles.label, { color: colors.text }]} numberOfLines={2}>
+        <View style={styles.top}>
+          <WorkIcon name={statWorkIcon(id)} size={28} />
+          <Text
+            style={[styles.value, { color: accentColor }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.6}
+          >
+            {formatStatValue(value)}
+          </Text>
+        </View>
+        {/* Label pinned to the bottom so labels line up across the grid. */}
+        <Text style={[styles.label, { color: colors.muted }]} numberOfLines={2}>
           {label}
-        </Text>
-        <Text
-          style={[styles.value, { color: accentColor }]}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.6}
-        >
-          {formatStatValue(value)}
         </Text>
       </Card>
     </AnimatedPressable>
@@ -74,9 +77,13 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     minHeight: 106,
+    justifyContent: 'space-between',
     gap: spacing.xs,
     padding: spacing.sm,
     borderRadius: radius.sm,
+  },
+  top: {
+    gap: spacing.xs,
   },
   label: {
     ...typography.label,
