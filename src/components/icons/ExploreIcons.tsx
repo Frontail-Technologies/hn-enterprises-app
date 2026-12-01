@@ -6,6 +6,7 @@ import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
  * ground shadow. Drawn on a 48x48 grid.
  */
 export type ExploreIconName =
+  | "field"
   | "customers"
   | "map"
   | "work"
@@ -23,6 +24,20 @@ export function ExploreIcon({ name, ink, accent, paper, size = 60 }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
       <Ellipse cx={24} cy={44.5} rx={15} ry={1.8} fill={ink} fillOpacity={0.14} />
+
+      {name === "field" ? (
+        // Digger: tracks, cab, accent arm and bucket.
+        <>
+          <Rect x={4} y={34} width={26} height={8} rx={4} fill={ink} />
+          <Circle cx={8.5} cy={38} r={1.8} fill={paper} />
+          <Circle cx={17} cy={38} r={1.8} fill={paper} />
+          <Circle cx={25.5} cy={38} r={1.8} fill={paper} />
+          <Path d="M7 33V22a3 3 0 0 1 3-3h9l4 6v8z" fill={ink} />
+          <Path d="M11 22.5h6.5l2.6 4H11z" fill={paper} />
+          <Path d="M21 25L31 11l11 9" stroke={accent} strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <Path d="M38.5 18.5l5 2.5-2 9.5-8-4z" fill={ink} />
+        </>
+      ) : null}
 
       {name === "customers" ? (
         // House with a gas flame on the door.

@@ -425,11 +425,13 @@ export default function CustomerWorkspaceScreen() {
     name?: string;
     trBp?: string;
     project?: string;
+    /** Tab to open on (e.g. from Field Activity). */
+    section?: string;
   }>();
   const { customer, error, refetch } = useCustomerRecord(params.id);
 
   if (customer) {
-    return <CustomerWorkspaceContent customer={customer} onRefetch={refetch} />;
+    return <CustomerWorkspaceContent customer={customer} onRefetch={refetch} initialSection={params.section} />;
   }
 
   if (error) {
@@ -454,7 +456,11 @@ export default function CustomerWorkspaceScreen() {
   );
 }
 
-function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
+function CustomerWorkspaceContent({
+  customer,
+  onRefetch,
+  initialSection,
+}: PanelProps & { initialSection?: string }) {
   const { colors } = useTheme();
   const { user } = useAuth();
   const connection = customer.customerConnection;
@@ -503,7 +509,7 @@ function CustomerWorkspaceContent({ customer, onRefetch }: PanelProps) {
     onPageSelected,
     isMounted,
     selectTab: handleTabChange,
-  } = useSwipeableTabs(tabKeys);
+  } = useSwipeableTabs(tabKeys, initialSection && tabKeys.includes(initialSection) ? initialSection : undefined);
 
   return (
     <Screen

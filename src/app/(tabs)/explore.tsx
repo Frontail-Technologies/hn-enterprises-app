@@ -14,7 +14,7 @@ type Tile = { icon: ExploreIconName; label: string; href: Href };
 
 /** Everything that isn't a bottom tab, one tap away. */
 const TILES: Tile[] = [
-  { icon: "customers", label: "Customers", href: "/customers" },
+  { icon: "field", label: "Field Activity", href: "/field" as Href },
   { icon: "map", label: "Map", href: "/map" as Href },
   { icon: "work", label: "Work Progress", href: "/work" as Href },
   { icon: "complaints", label: "Complaints", href: "/complaints" as Href },
