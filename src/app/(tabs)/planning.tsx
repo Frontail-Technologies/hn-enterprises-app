@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Calendar, ChevronRight, History, Lock, X } from "lucide-react-native";
+import { ChevronRight, History, Lock } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -50,7 +50,6 @@ export default function PlanningOverviewScreen() {
   const { colors } = useTheme();
   const today = toDateKey(new Date());
   const [date, setDate] = useState(today);
-  const [dateOpen, setDateOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [chosenProjectId, setProjectId] = useState("");
   const [projectOpen, setProjectOpen] = useState(false);
@@ -73,7 +72,6 @@ export default function PlanningOverviewScreen() {
   const dpr = dprsQuery.data?.[0];
   const isLoading = projectsQuery.isLoading || plansQuery.isLoading || dprsQuery.isLoading;
   const isError = plansQuery.isError || dprsQuery.isError;
-  const isToday = date === today;
   const locked = dpr ? null : dprLockedReason(plan?.status);
 
   const refresh = useCallback(async () => {
@@ -100,32 +98,12 @@ export default function PlanningOverviewScreen() {
       contentStyle={styles.screen}
       revealContent={false}
       onRefresh={refresh}
-      onBackgroundPress={() => setDateOpen(false)}
     >
       <StickyHeaderGroup>
         <AppHeader
           title="DPR / Planning"
-          subtitle={[isToday ? "Today" : formatDate(date), projects.length === 1 ? project?.name : null].filter(Boolean).join(" · ")}
-          actions={
-            dateOpen
-              ? undefined
-              : [
-                  { key: "history", icon: History, accessibilityLabel: "Past days", onPress: () => setHistoryOpen(true) },
-                  { key: "date", icon: Calendar, accessibilityLabel: "Change date", onPress: () => setDateOpen(true) },
-                ]
-          }
-          bottomContent={
-            dateOpen ? (
-              <View style={styles.expandedRow}>
-                <View style={styles.expandedContent}>
-                  <PlanningDateNav date={date} onChange={setDate} />
-                </View>
-                <Pressable onPress={() => setDateOpen(false)} style={styles.headerAction} hitSlop={8} accessibilityLabel="Close date">
-                  <X size={20} color="#FFFFFF" />
-                </Pressable>
-              </View>
-            ) : undefined
-          }
+          subtitle={projects.length === 1 ? project?.name : undefined}
+          actions={[{ key: "history", icon: History, accessibilityLabel: "Past days", onPress: () => setHistoryOpen(true) }]}
         />
         {projects.length > 1 ? (
           <View style={styles.projectRow}>
@@ -142,6 +120,8 @@ export default function PlanningOverviewScreen() {
           </View>
         ) : null}
       </StickyHeaderGroup>
+
+      {hasNoProjects ? null : <PlanningDateNav date={date} onChange={setDate} />}
 
       {hasNoProjects ? (
         <NoProjectsState fill />
@@ -253,9 +233,6 @@ function HistoryDot({ status }: { status: FilingStatus }) {
 
 const styles = StyleSheet.create({
   screen: { gap: spacing.md },
-  headerAction: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  expandedRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  expandedContent: { flex: 1, minWidth: 0 },
   projectRow: { flexDirection: "row", paddingTop: spacing.sm, paddingHorizontal: SCREEN_INSET.compact },
   boxes: { flexDirection: "row", gap: spacing.sm },
   box: { flex: 1 },
