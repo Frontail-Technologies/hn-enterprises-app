@@ -42,7 +42,7 @@ export default function ExploreScreen() {
               accessibilityLabel={tile.label}
               style={({ pressed }) => [styles.tile, { backgroundColor: colors.card }, pressed && styles.pressed]}
             >
-              <ExploreIcon name={tile.icon} ink={colors.text} accent={colors.primary} paper={colors.card} />
+              <ExploreIcon name={tile.icon} ink={colors.accent} accent={colors.primary} paper={colors.card} />
               <Text style={[styles.label, { color: colors.text }]} numberOfLines={1}>
                 {tile.label}
               </Text>

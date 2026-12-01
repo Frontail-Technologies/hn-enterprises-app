@@ -85,7 +85,7 @@ export default function FieldSectionCustomersScreen() {
           <View style={styles.headerBlock}>
             {section ? (
               <View style={[styles.hero, { backgroundColor: colors.card }]}>
-                <FieldIcon name={section.icon} ink={colors.text} accent={colors.primary} paper={colors.card} size={56} />
+                <FieldIcon name={section.icon} ink={colors.accent} accent={colors.primary} paper={colors.card} size={56} />
                 <Text style={[typography.label, styles.heroText, { color: colors.muted }]}>
                   Tap a customer to open their {section.label} page.
                 </Text>

@@ -35,7 +35,7 @@ export default function FieldActivityScreen() {
             accessibilityLabel={section.label}
             style={({ pressed }) => [styles.tile, { backgroundColor: colors.card }, pressed && styles.pressed]}
           >
-            <FieldIcon name={section.icon} ink={colors.text} accent={colors.primary} paper={colors.card} size={52} />
+            <FieldIcon name={section.icon} ink={colors.accent} accent={colors.primary} paper={colors.card} size={52} />
             <Text style={[styles.label, { color: colors.text }]} numberOfLines={2}>
               {section.label}
             </Text>
