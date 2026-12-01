@@ -1,13 +1,12 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useScrollIntoViewOnFocus } from '@/hooks/useScrollIntoViewOnFocus';
+import { FLOATING_FIELD_HEIGHT, FloatingLabel } from './FloatingLabel';
 import { InlineFieldError } from './InlineFieldError';
 
 type InputProps = TextInputProps & {
@@ -25,9 +24,7 @@ type InputProps = TextInputProps & {
   floatingLabel?: boolean;
 };
 
-const FIELD_HEIGHT = 50;
-const LABEL_SIZE = 12; // floated
-const REST_SCALE = 15 / LABEL_SIZE; // resting label reads like the input text
+const FIELD_HEIGHT = FLOATING_FIELD_HEIGHT;
 
 export function Input({
   label,
@@ -45,7 +42,6 @@ export function Input({
   ...rest
 }: InputProps) {
   const { colors } = useTheme();
-  const reduceMotion = useReducedMotion();
   const { ref, onFocus: scrollOnFocus } = useScrollIntoViewOnFocus();
   const [isFocused, setIsFocused] = useState(false);
   const insideSheet = useBottomSheetInternal(true) !== null;
@@ -53,20 +49,6 @@ export function Input({
   const floating = Boolean(label) && floatingLabel;
   const hasValue = Boolean(rest.value ?? rest.defaultValue);
   const raised = isFocused || hasValue;
-
-  // 0 = resting inside the box, 1 = up on the border.
-  const lift = useSharedValue(raised ? 1 : 0);
-  useEffect(() => {
-    lift.value = withTiming(raised ? 1 : 0, { duration: reduceMotion ? 0 : 170, easing: Easing.out(Easing.cubic) });
-  }, [raised, reduceMotion, lift]);
-
-  const restY = multiline ? 15 : FIELD_HEIGHT / 2 - 9;
-  const labelStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: interpolate(lift.value, [0, 1], [restY, -9]) },
-      { scale: interpolate(lift.value, [0, 1], [REST_SCALE, 1]) },
-    ],
-  }));
 
   const accent = error ? colors.red : isFocused ? colors.primary : colors.muted;
 
@@ -123,16 +105,15 @@ export function Input({
           </Pressable>
         ) : null}
 
-        {floating ? (
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.floatingLabel, { left: leftIcon ? 40 : 10, backgroundColor: colors.card }, labelStyle]}
-          >
-            <Text style={[styles.floatingLabelText, { color: accent }]} numberOfLines={1}>
-              {label}
-              {required ? <Text style={{ color: colors.red }}> *</Text> : null}
-            </Text>
-          </Animated.View>
+        {floating && label ? (
+          <FloatingLabel
+            label={label}
+            required={required}
+            raised={raised}
+            color={accent}
+            left={leftIcon ? 40 : 10}
+            multiline={multiline}
+          />
         ) : null}
       </View>
       <InlineFieldError message={error} />
@@ -190,17 +171,5 @@ const styles = StyleSheet.create({
     minWidth: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  floatingLabel: {
-    position: 'absolute',
-    top: 0,
-    maxWidth: '86%',
-    paddingHorizontal: 4,
-    transformOrigin: 'left center',
-  },
-  floatingLabelText: {
-    ...typography.label,
-    fontSize: LABEL_SIZE,
-    lineHeight: 16,
   },
 });

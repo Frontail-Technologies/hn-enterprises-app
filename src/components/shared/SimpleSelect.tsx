@@ -7,6 +7,7 @@ import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import { EmptyState } from '../ui/EmptyState';
 import { ErrorState } from '../ui/ErrorState';
+import { FLOATING_FIELD_HEIGHT, FloatingLabel } from '../ui/FloatingLabel';
 import { Input } from '../ui/Input';
 import { Sheet } from '../ui/Sheet';
 import { Skeleton } from '../ui/Skeleton';
@@ -55,6 +56,7 @@ export function SimpleSelect<T extends string>({
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const selected = options.find((option) => option.value === value);
+  const shown = selected?.label ?? value;
 
   const visibleOptions = useMemo(() => {
     if (!searchable) return options;
@@ -78,8 +80,8 @@ export function SimpleSelect<T extends string>({
           compact && styles.triggerCompact,
           {
             backgroundColor: disabled ? colors.background : colors.card,
-            borderColor: colors.border,
-            borderWidth: borderless ? 0 : 1,
+            borderColor: open && !compact ? colors.primary : colors.border,
+            borderWidth: borderless ? 0 : open && !compact ? 1.5 : 1,
           },
           pressed && !disabled && { opacity: 0.82 },
         ]}
@@ -90,16 +92,20 @@ export function SimpleSelect<T extends string>({
           </Text>
         ) : (
           <View style={styles.triggerCopy}>
-            <Text style={[styles.label, { color: colors.muted }]}>
-              {label}
-              {required ? <Text style={{ color: colors.red }}> *</Text> : null}
-            </Text>
             <Text style={[styles.value, { color: disabled ? colors.muted : colors.text }]} numberOfLines={1}>
-              {selected?.label ?? value}
+              {shown}
             </Text>
           </View>
         )}
-        <ChevronDown size={17} color={colors.muted} />
+        <ChevronDown size={17} color={open ? colors.primary : colors.muted} />
+        {compact ? null : (
+          <FloatingLabel
+            label={label}
+            required={required}
+            raised={Boolean(shown) || open}
+            color={open ? colors.primary : colors.muted}
+          />
+        )}
       </Pressable>
 
       <Sheet
@@ -166,7 +172,7 @@ export function SimpleSelect<T extends string>({
 
 const styles = StyleSheet.create({
   trigger: {
-    minHeight: 48,
+    minHeight: FLOATING_FIELD_HEIGHT,
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -194,8 +200,8 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   value: {
-    ...typography.label,
-    fontSize: 13,
+    ...typography.body,
+    fontSize: 15,
   },
   optionsWrap: {
     gap: spacing.sm,

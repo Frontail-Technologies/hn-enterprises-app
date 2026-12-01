@@ -13,6 +13,7 @@ import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { addMonths, toDateKey } from "@/utils/date";
 import { formatDate } from "@/utils/format";
+import { FLOATING_FIELD_HEIGHT, FloatingLabel } from "./FloatingLabel";
 import { InlineFieldError } from "./InlineFieldError";
 import { Sheet } from "./Sheet";
 
@@ -51,10 +52,6 @@ export function DateField({
 
   return (
     <View style={styles.wrapper}>
-      <Text style={[styles.label, { color: colors.text }]}>
-        {label}
-        {required ? <Text style={{ color: colors.red }}> *</Text> : null}
-      </Text>
       <Pressable
         disabled={!editable}
         onPress={() => setOpen(true)}
@@ -62,8 +59,8 @@ export function DateField({
           styles.inputRow,
           {
             backgroundColor: editable ? colors.card : colors.background,
-            borderColor: error ? colors.red : colors.border,
-            borderWidth: error ? 1.5 : 1,
+            borderColor: error ? colors.red : open ? colors.primary : colors.border,
+            borderWidth: error || open ? 1.5 : 1,
           },
           pressed && editable ? { opacity: 0.82 } : null,
         ]}
@@ -80,11 +77,17 @@ export function DateField({
             },
           ]}
         >
-          {value ? formatDate(value) : "Select date"}
+          {value ? formatDate(value) : ""}
         </Text>
         <CalendarDays
           size={18}
           color={editable ? colors.primary : colors.muted}
+        />
+        <FloatingLabel
+          label={label}
+          required={required}
+          raised={Boolean(value) || open}
+          color={error ? colors.red : open ? colors.primary : colors.muted}
         />
       </Pressable>
       <InlineFieldError message={error} />
@@ -204,7 +207,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   inputRow: {
-    minHeight: 48,
+    minHeight: FLOATING_FIELD_HEIGHT,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
