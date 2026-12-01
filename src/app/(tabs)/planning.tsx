@@ -251,9 +251,9 @@ function DayCard({
     pStatus === "sent_back" && plan?.reviewNote
       ? `Sent back: ${plan.reviewNote}`
       : !plan
-        ? "Not filed yet"
+        ? "Add the tasks and quantities for the day" // the pill already says "Not filed"
         : summaryLine(planParts) || "No quantities";
-  const dprLine = dpr ? [summaryLine(dprParts), `${dpr.manpower.length} working`].filter(Boolean).join(" · ") : (locked ?? "Not filed yet");
+  const dprLine = dpr ? [summaryLine(dprParts), `${dpr.manpower.length} working`].filter(Boolean).join(" · ") : (locked ?? "Add the work done and who worked");
 
   return (
     <View style={[styles.dayCard, { backgroundColor: colors.card, borderColor: colors.border }]} collapsable={false}>
