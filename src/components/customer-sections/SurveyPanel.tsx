@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';
+import { FilterChip } from '@/components/shared/FilterChip';
+import { SelectWithOther } from '@/components/shared/SelectWithOther';
+import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { FormStateBanner } from '@/components/shared/FormStateBanner';
 import { RequiredLabel } from '@/components/shared/RequiredLabel';
 import { SectionBodySkeleton } from '@/components/shared/SectionBodySkeleton';
@@ -19,7 +22,7 @@ import { useToast } from '@/context/ToastContext';
 import { useCurrentLocation } from '@/hooks/useCurrentLocation';
 import { useDraftForm } from '@/hooks/useDraftForm';
 import { useScrollIntoViewOnFocus } from '@/hooks/useScrollIntoViewOnFocus';
-import { useUpdateSurveyMutation } from '@/queries';
+import { useMasterValuesQuery, useUpdateSurveyMutation } from '@/queries';
 import { isEvidenceDirty } from '@/utils/evidenceSnapshot';
 import { normalizeError } from '@/utils/normalizeError';
 import { getRequiredFieldErrors } from '@/utils/validateRequired';
@@ -71,6 +74,10 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
   const [evidence, setEvidence] = useState<EvidenceFile[]>(survey.evidence ?? []);
   const [initialEvidence, setInitialEvidence] = useState<EvidenceFile[]>(survey.evidence ?? []);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [accessOpen, setAccessOpen] = useState(false);
+  const { data: placements = [] } = useMasterValuesQuery('Meter Placements');
+  const { data: routes = [] } = useMasterValuesQuery('Pipeline Routes');
+  const { data: reasons = [] } = useMasterValuesQuery('Survey Reasons');
   const required = customer.sectionCompletion?.survey.requiredFields ?? [];
   const isDirty = valuesDirty || isEvidenceDirty(evidence, initialEvidence);
 
@@ -189,10 +196,11 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
             </Pressable>
           ))}
         </View>
-        <Input
+        <SelectWithOther
           label="Reason"
           value={values.reason}
-          onChangeText={(value) => updateField('reason', value)}
+          options={reasons}
+          onChange={(value) => updateField('reason', value)}
         />
         <Input
           label="Recommended Action"
@@ -213,26 +221,39 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
           value={values.initialMeasurements}
           onChangeText={(value) => updateField('initialMeasurements', value)}
         />
-        <Input
+        <SimpleSelect
           label="Site Accessibility"
           value={values.siteAccessibility}
-          onChangeText={(value) => updateField('siteAccessibility', value)}
+          options={withCurrent(SITE_ACCESS_OPTIONS, values.siteAccessibility).map((option) => ({ label: option, value: option }))}
+          open={accessOpen}
+          onOpenChange={setAccessOpen}
+          onChange={(value) => updateField('siteAccessibility', value)}
         />
-        <Input
+        <SelectWithOther
           label="Meter Placement"
           value={values.meterPlacement}
-          onChangeText={(value) => updateField('meterPlacement', value)}
+          options={placements}
+          onChange={(value) => updateField('meterPlacement', value)}
         />
-        <Input
+        <SelectWithOther
           label="Pipeline Route"
           value={values.pipelineRoute}
-          onChangeText={(value) => updateField('pipelineRoute', value)}
+          options={routes}
+          onChange={(value) => updateField('pipelineRoute', value)}
         />
-        <Input
-          label="Civil Work Required"
-          value={values.civilWorkRequired}
-          onChangeText={(value) => updateField('civilWorkRequired', value)}
-        />
+        <View style={styles.fieldGroup}>
+          <RequiredLabel label="Civil Work Required" />
+          <View style={styles.chipRow}>
+            {(['Yes', 'No'] as const).map((option) => (
+              <FilterChip
+                key={option}
+                label={option}
+                active={values.civilWorkRequired === option}
+                onPress={() => updateField('civilWorkRequired', values.civilWorkRequired === option ? '' : option)}
+              />
+            ))}
+          </View>
+        </View>
         <View style={styles.fieldGroup}>
           <RequiredLabel label="Obstacles / Remarks" />
           <TextInput
@@ -291,7 +312,19 @@ function getWorkableTone(option: (typeof workableOptions)[number], colors: AppCo
   return { color: colors.red, background: colors.softRed };
 }
 
+/** Survey: how easy it is to reach the site. */
+const SITE_ACCESS_OPTIONS = ['Easy', 'Moderate', 'Difficult', 'Not Accessible'];
+
+/** Keep a saved value that isn't one of the options (older free text) selectable. */
+function withCurrent(options: string[], current: string) {
+  return current && !options.includes(current) ? [...options, current] : options;
+}
+
 const styles = StyleSheet.create({
+  chipRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
   sections: {
     gap: spacing.md,
   },

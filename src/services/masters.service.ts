@@ -18,6 +18,9 @@ const CATEGORY_TO_BACKEND: Record<string, string> = {
   "Material Categories": "material_categories",
   "Meter Types": "meter_types",
   "Regulator Pressures": "regulator_pressures",
+  "Meter Placements": "meter_placements",
+  "Pipeline Routes": "pipeline_routes",
+  "Survey Reasons": "survey_reasons",
 };
 
 export async function fetchMasterValues(category: string): Promise<MasterValue[]> {
