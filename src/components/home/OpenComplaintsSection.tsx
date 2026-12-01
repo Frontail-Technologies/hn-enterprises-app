@@ -95,9 +95,12 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  // Count at the top, label pinned to the bottom, so labels line up across
+  // cards whether they take one line or two.
   card: {
     flex: 1,
     minHeight: 78,
+    justifyContent: 'space-between',
     gap: spacing.xs,
     padding: spacing.sm,
     borderRadius: radius.sm,
