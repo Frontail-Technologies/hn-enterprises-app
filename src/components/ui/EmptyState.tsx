@@ -8,6 +8,7 @@ import { EmptyIllustration, type EmptyIllustrationKind } from '@/components/icon
 
 type EmptyStateProps = {
   title: string;
+  /** Not shown any more (empty states are illustration + title only); kept so callers compile. */
   description?: string;
   action?: ReactNode;
   icon?: ReactNode;
@@ -17,7 +18,7 @@ type EmptyStateProps = {
   fill?: boolean;
 };
 
-export function EmptyState({ title, description, action, icon, illustration, compact, fill }: EmptyStateProps) {
+export function EmptyState({ title, action, icon, illustration, compact, fill }: EmptyStateProps) {
   const { colors } = useTheme();
 
   return (
@@ -33,9 +34,6 @@ export function EmptyState({ title, description, action, icon, illustration, com
           <EmptyIllustration kind="generic" size={compact ? 64 : 92} />
         )}
         <Text style={[typography.bodyMedium, styles.centered, { color: colors.text }]}>{title}</Text>
-        {description ? (
-          <Text style={[typography.caption, styles.centered, { color: colors.muted }]}>{description}</Text>
-        ) : null}
       </View>
       {action}
     </View>
