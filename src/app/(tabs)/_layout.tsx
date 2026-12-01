@@ -12,7 +12,6 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 
 import { TabBarIcon, type TabIconName } from "@/components/icons/TabIcons";
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
-import { radius } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
@@ -80,8 +79,6 @@ export default function TabsLayout() {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
           borderTopWidth: 1,
-          borderTopLeftRadius: radius.navTop,
-          borderTopRightRadius: radius.navTop,
           overflow: "hidden",
           height: 74 + insets.bottom,
           paddingTop: 8,

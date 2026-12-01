@@ -8,7 +8,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 import { AnimatedPressable } from "@/components/ui/AnimatedPressable";
-import { pagePadding, radius, spacing } from "@/constants/spacing";
+import { pagePadding, spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useAppHeaderBackground } from "@/hooks/useAppHeaderBackground";
 
@@ -165,8 +165,6 @@ const styles = StyleSheet.create({
     minHeight: 76,
     paddingHorizontal: pagePadding,
     paddingBottom: spacing.md,
-    borderBottomLeftRadius: radius.card,
-    borderBottomRightRadius: radius.card,
     zIndex: 10,
   },
   titleRow: {
