@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useMemo, useState } from "react";
 import {
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -54,7 +55,11 @@ export function DateField({
     <View style={styles.wrapper}>
       <Pressable
         disabled={!editable}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          // Put away the keyboard of the field that was being typed in.
+          Keyboard.dismiss();
+          setOpen(true);
+        }}
         style={({ pressed }) => [
           styles.inputRow,
           {

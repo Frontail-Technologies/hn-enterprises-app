@@ -47,9 +47,13 @@ export function FloatingLabel({
       { scale: interpolate(lift.value, [0, 1], [REST_SCALE, 1]) },
     ],
   }));
+  // Only a thin strip behind the text where it crosses the border (a notch),
+  // not a box: above the border the page shows through, like Material.
+  const notchStyle = useAnimatedStyle(() => ({ opacity: lift.value }));
 
   return (
-    <Animated.View pointerEvents="none" style={[styles.wrap, { left, backgroundColor: colors.card }, animatedStyle]}>
+    <Animated.View pointerEvents="none" style={[styles.wrap, { left }, animatedStyle]}>
+      <Animated.View style={[styles.notch, { backgroundColor: colors.card }, notchStyle]} />
       <Text style={[styles.text, { color }]} numberOfLines={1}>
         {label}
         {required ? <Text style={{ color: colors.red }}> *</Text> : null}
@@ -65,6 +69,13 @@ const styles = StyleSheet.create({
     maxWidth: '86%',
     paddingHorizontal: 4,
     transformOrigin: 'left center',
+  },
+  notch: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 7.5,
+    height: 4,
   },
   text: {
     ...typography.label,

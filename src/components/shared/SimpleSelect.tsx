@@ -1,6 +1,6 @@
 import { Check, ChevronDown, Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -66,6 +66,8 @@ export function SimpleSelect<T extends string>({
   }, [options, query, searchable]);
 
   const handleOpenChange = (nextOpen: boolean) => {
+    // Opening a list puts away the keyboard of the field that was being typed in.
+    if (nextOpen) Keyboard.dismiss();
     if (!nextOpen) setQuery('');
     onOpenChange(nextOpen);
   };
