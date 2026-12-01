@@ -1,3 +1,4 @@
+import { useMaintenanceOn } from '@/hooks/useMaintenanceOn';
 import { router } from 'expo-router';
 import { LockKeyhole } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
@@ -18,6 +19,7 @@ import {
 } from '@/utils/attendanceReminder';
 
 export function AttendanceSummarySection() {
+  const maintenanceOn = useMaintenanceOn();
   const { colors } = useTheme();
   const attendance = useAttendanceStatus();
   const [reminderVisible, setReminderVisible] = useState(false);
@@ -86,7 +88,8 @@ export function AttendanceSummarySection() {
         </Pressable>
       </Card>
 
-      <AttendanceReminderModal visible={reminderVisible} onClose={() => setReminderVisible(false)} />
+      {/* Never over the maintenance screen. */}
+      <AttendanceReminderModal visible={reminderVisible && !maintenanceOn} onClose={() => setReminderVisible(false)} />
     </>
   );
 }

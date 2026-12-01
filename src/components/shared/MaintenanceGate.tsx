@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
-import { onMaintenance, type MaintenanceSignal } from "@/lib/maintenance";
+import { onMaintenance, setMaintenanceOn, type MaintenanceSignal } from "@/lib/maintenance";
 import { queryClient } from "@/queries/queryClient";
 import { apiRequest } from "@/services/apiClient";
 
@@ -39,6 +39,7 @@ export function MaintenanceGate() {
   const apply = useCallback((next: MaintenanceSignal) => {
     const wasOn = enabledRef.current;
     enabledRef.current = next.enabled;
+    setMaintenanceOn(next.enabled);
     setState(next);
     // Back from maintenance: reload what the screens show.
     if (wasOn && !next.enabled) void queryClient.invalidateQueries();

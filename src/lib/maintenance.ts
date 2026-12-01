@@ -27,3 +27,25 @@ export function emitMaintenance(signal: MaintenanceSignal) {
 export function isMaintenanceResponse(status: number, payload: { code?: unknown } | null | undefined) {
   return status === 503 && payload?.code === "MAINTENANCE";
 }
+
+/* Whether the maintenance screen is up right now (set by MaintenanceGate), so
+   other pop-ups (e.g. the check-in reminder) can stay away while it is. */
+let maintenanceOn = false;
+const onListeners = new Set<() => void>();
+
+export function setMaintenanceOn(value: boolean) {
+  if (maintenanceOn === value) return;
+  maintenanceOn = value;
+  onListeners.forEach((listener) => listener());
+}
+
+export function subscribeMaintenanceOn(listener: () => void) {
+  onListeners.add(listener);
+  return () => {
+    onListeners.delete(listener);
+  };
+}
+
+export function getMaintenanceOn() {
+  return maintenanceOn;
+}
