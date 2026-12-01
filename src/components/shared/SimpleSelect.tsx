@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Search } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -65,16 +66,39 @@ export function SimpleSelect<T extends string>({
     return options.filter((option) => option.label.toLowerCase().includes(normalized));
   }, [options, query, searchable]);
 
+  // Short lists open as a dropdown under the field; long or searchable ones as a sheet.
+  const asDropdown = !searchable && !loading && !error && options.length > 0 && options.length <= DROPDOWN_MAX_OPTIONS;
+  const triggerRef = useRef<View>(null);
+  const [anchor, setAnchor] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
   const handleOpenChange = (nextOpen: boolean) => {
     // Opening a list puts away the keyboard of the field that was being typed in.
     if (nextOpen) Keyboard.dismiss();
     if (!nextOpen) setQuery('');
+    if (nextOpen && asDropdown && triggerRef.current) {
+      triggerRef.current.measureInWindow((x, y, width, height) => {
+        setAnchor({ x, y, width, height });
+        onOpenChange(true);
+      });
+      return;
+    }
     onOpenChange(nextOpen);
   };
+
+  // Below the field, or above it when there isn't room.
+  const menuHeight = options.length * DROPDOWN_ROW_HEIGHT + 8;
+  const menuTop = anchor
+    ? anchor.y + anchor.height + 4 + menuHeight > window.height - insets.bottom - 8
+      ? Math.max(insets.top + 8, anchor.y - menuHeight - 4)
+      : anchor.y + anchor.height + 4
+    : 0;
 
   return (
     <>
       <Pressable
+        ref={triggerRef}
         disabled={disabled}
         onPress={() => handleOpenChange(true)}
         style={({ pressed }) => [
@@ -110,8 +134,45 @@ export function SimpleSelect<T extends string>({
         )}
       </Pressable>
 
+      {asDropdown ? (
+        <Modal visible={open && Boolean(anchor)} transparent animationType="fade" onRequestClose={() => handleOpenChange(false)} statusBarTranslucent>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => handleOpenChange(false)} accessibilityLabel="Close list" />
+          {anchor ? (
+            <View
+              style={[
+                styles.menu,
+                { top: menuTop, left: anchor.x, width: anchor.width, backgroundColor: colors.card, borderColor: colors.border },
+              ]}
+            >
+              {options.map((option) => {
+                const active = option.value === value;
+                return (
+                  <Pressable
+                    key={option.value}
+                    onPress={() => {
+                      onChange(option.value);
+                      handleOpenChange(false);
+                    }}
+                    style={({ pressed }) => [
+                      styles.menuRow,
+                      active && { backgroundColor: colors.softOrange },
+                      pressed && { opacity: 0.7 },
+                    ]}
+                  >
+                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]} numberOfLines={1}>
+                      {option.label}
+                    </Text>
+                    {active ? <Check size={17} color={colors.primary} /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+        </Modal>
+      ) : null}
+
       <Sheet
-        visible={open}
+        visible={open && !asDropdown}
         onClose={() => handleOpenChange(false)}
         title={label}
         snapPoints={searchable ? ['70%'] : undefined}
@@ -172,7 +233,30 @@ export function SimpleSelect<T extends string>({
   );
 }
 
+/** Lists up to this long (and not searchable) open as a dropdown, longer ones as a sheet. */
+const DROPDOWN_MAX_OPTIONS = 6;
+const DROPDOWN_ROW_HEIGHT = 46;
+
 const styles = StyleSheet.create({
+  menu: {
+    position: 'absolute',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.input,
+    paddingVertical: 4,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 14 },
+      android: { elevation: 8 },
+      default: {},
+    }),
+  },
+  menuRow: {
+    height: DROPDOWN_ROW_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: 14,
+  },
   trigger: {
     minHeight: FLOATING_FIELD_HEIGHT,
     flex: 1,
