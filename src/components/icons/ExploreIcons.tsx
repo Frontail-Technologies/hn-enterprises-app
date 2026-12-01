@@ -1,9 +1,9 @@
-import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
 
 /**
- * Explore tile icons, drawn on a 48x48 grid: a bold outline in the ink
- * colour, one solid accent shape that carries the meaning (the roof, the
- * pin, the clock hand...) and a soft accent tint behind for depth.
+ * Explore tile icons: solid construction-style glyphs (filled ink shapes with
+ * details cut out in the card colour), one brand-accent part each, and a soft
+ * ground shadow. Drawn on a 48x48 grid.
  */
 export type ExploreIconName =
   | "customers"
@@ -18,101 +18,96 @@ export type ExploreIconName =
 type Props = { name: ExploreIconName; ink: string; accent: string; paper: string; size?: number };
 
 export function ExploreIcon({ name, ink, accent, paper, size = 60 }: Props) {
-  const line = { stroke: ink, strokeWidth: 2.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const cut = { stroke: paper, strokeWidth: 2.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
-      <Circle cx={24} cy={24} r={23} fill={accent} fillOpacity={0.12} />
-      <G transform="translate(4.6 4.6) scale(0.81)">
+      <Ellipse cx={24} cy={44.5} rx={15} ry={1.8} fill={ink} fillOpacity={0.14} />
+
       {name === "customers" ? (
-        // A home on the gas network: accent roof, door with a flame.
+        // House with a gas flame on the door.
         <>
-          <Path d="M9 22v18h30V22" fill={paper} {...line} />
-          <Path d="M5 23.5L24 8l19 15.5z" fill={accent} {...line} />
-          <Rect x={13} y={27} width={7} height={6} rx={1} fill="none" {...line} />
-          <Path d="M27 40V30a3 3 0 0 1 6 0v10" fill="none" {...line} />
-          <Path d="M30 33.2c-1.4 1.2-1.6 2.8-.3 3.8 1.3-1 1.1-2.6.3-3.8z" fill={accent} stroke="none" />
+          <Path d="M24 5L3.5 21.5h5V42h31V21.5h5z" fill={ink} />
+          <Path d="M24 5L3.5 21.5h41z" fill={accent} />
+          <Rect x={13} y={26} width={8} height={7} rx={1} fill={paper} />
+          <Path d="M26.5 42V31a4 4 0 0 1 8 0v11z" fill={paper} />
+          <Path d="M30.5 33c-1.7 1.4-2 3.4-.4 4.6 1.6-1.2 1.3-3.2.4-4.6z" fill={accent} />
         </>
       ) : null}
 
       {name === "map" ? (
-        // Folded map, dashed route, accent pin.
+        // Folded map with a pin.
         <>
-          <Path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill={paper} {...line} />
-          <Path d="M17 7v29M31 12v8" fill="none" {...line} />
-          <Path d="M9 30c3-1 4-4 7-4" fill="none" {...line} strokeDasharray="1 4.2" />
-          <Path d="M31 17.5c-4.9 0-8.5 3.6-8.5 8.2 0 6 8.5 13.3 8.5 13.3s8.5-7.3 8.5-13.3c0-4.6-3.6-8.2-8.5-8.2z" fill={accent} {...line} />
-          <Circle cx={31} cy={25.8} r={3} fill={paper} stroke="none" />
+          <Path d="M4 11l12-5 16 5 12-5v30l-12 5-16-5-12 5z" fill={ink} />
+          <Path d="M16 6v30M32 11v8" {...cut} />
+          <Path d="M8 31c3-1 4.5-4 7.5-4" {...cut} strokeDasharray="0.1 4" />
+          <Path d="M32 16c-5.2 0-9 3.8-9 8.7 0 6.4 9 14.3 9 14.3s9-7.9 9-14.3c0-4.9-3.8-8.7-9-8.7z" fill={accent} stroke={paper} strokeWidth={2.2} />
+          <Circle cx={32} cy={24.6} r={3.2} fill={paper} />
         </>
       ) : null}
 
       {name === "work" ? (
-        // Hard hat over a progress bar.
+        // Worker in a hard hat.
         <>
-          <Path d="M8 28a16 16 0 0 1 32 0z" fill={accent} {...line} />
-          <Path d="M20.5 12.5V22M27.5 12.5V22" fill="none" {...line} />
-          <Rect x={4.5} y={28} width={39} height={5} rx={2.5} fill={paper} {...line} />
-          <Rect x={10} y={37.5} width={28} height={5} rx={2.5} fill={paper} {...line} />
-          <Rect x={10} y={37.5} width={17} height={5} rx={2.5} fill={accent} {...line} />
+          <Path d="M8 44c.6-8 6.6-13 16-13s15.4 5 16 13z" fill={ink} />
+          <Path d="M21 31l3 6 3-6" fill={paper} />
+          <Circle cx={24} cy={22} r={7.5} fill={ink} />
+          <Path d="M13.5 17.5a10.5 10.5 0 0 1 21 0z" fill={accent} />
+          <Rect x={11} y={16.5} width={26} height={3.6} rx={1.8} fill={accent} />
+          <Path d="M24 8v5" stroke={paper} strokeWidth={2} strokeLinecap="round" />
         </>
       ) : null}
 
       {name === "complaints" ? (
-        // Speech bubble with an accent alert.
+        // Traffic cone: something on site needs attention.
         <>
-          <Path d="M8 10h26a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H20l-8 7v-7H8a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill={paper} {...line} />
-          <Circle cx={36} cy={12} r={8.5} fill={accent} {...line} />
-          <Path d="M36 8.2v4.6" fill="none" {...line} stroke={paper} />
-          <Circle cx={36} cy={16.2} r={1.5} fill={paper} />
-          <Path d="M11 20h13M11 25.5h8" fill="none" {...line} />
+          <Path d="M20 6h8l11 33H9z" fill={accent} />
+          <Path d="M17.2 14.5h13.6M14.5 23h19M11.8 31.5h24.4" stroke={paper} strokeWidth={4} />
+          <Rect x={5} y={38} width={38} height={5} rx={1.6} fill={ink} />
+          <Rect x={19} y={4} width={10} height={3.4} rx={1.4} fill={ink} />
         </>
       ) : null}
 
       {name === "stats" ? (
-        // Bar chart with a rising trend.
+        // Bar chart on a base.
         <>
-          <Rect x={11} y={27} width={6} height={10} rx={1.4} fill={paper} {...line} />
-          <Rect x={21} y={20} width={6} height={17} rx={1.4} fill={accent} {...line} />
-          <Rect x={31} y={14} width={6} height={23} rx={1.4} fill={paper} {...line} />
-          <Path d="M9 37h30" fill="none" {...line} />
-          <Path d="M10 20l8-6 6 3 9-7M29 10h4v4" fill="none" {...line} />
+          <Rect x={7} y={26} width={8} height={14} rx={1.4} fill={ink} />
+          <Rect x={18} y={17} width={8} height={23} rx={1.4} fill={accent} />
+          <Rect x={29} y={9} width={8} height={31} rx={1.4} fill={ink} />
+          <Rect x={4} y={40} width={40} height={3.4} rx={1.7} fill={ink} />
+          <Path d="M9 20l9-7 7 3 12-9" stroke={ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         </>
       ) : null}
 
       {name === "attendance" ? (
-        // Clock with an accent wedge for the hours worked, and a check.
+        // Calendar page with a check.
         <>
-          <Circle cx={22} cy={25} r={17} fill={paper} {...line} />
-          <Path d="M22 25V13a12 12 0 0 1 11.3 16z" fill={accent} />
-          <Path d="M22 14v11l7 4" fill="none" {...line} />
-          <Path d="M22 8v2.5M22 39.5V42M5 25h2.5M36.5 25H39" fill="none" {...line} />
-          <Circle cx={37} cy={37} r={7.5} fill={accent} {...line} />
-          <Path d="M33.8 37.2l2.2 2.2 4-4.2" fill="none" {...line} stroke={paper} />
+          <Rect x={5} y={8} width={38} height={35} rx={4} fill={ink} />
+          <Path d="M5 12a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v6H5z" fill={accent} />
+          <Rect x={12} y={4} width={4} height={8} rx={2} fill={ink} />
+          <Rect x={32} y={4} width={4} height={8} rx={2} fill={ink} />
+          <Path d="M16.5 30.5l5 5 10-10.5" {...cut} strokeWidth={3.2} />
         </>
       ) : null}
 
       {name === "activity" ? (
-        // Notebook with a pen: the day's log.
+        // Clipboard with the day's log.
         <>
-          <Rect x={7} y={6} width={27} height={36} rx={3.5} fill={paper} {...line} />
-          <Path d="M7 6h7v36H7z" fill={accent} {...line} />
-          <Path d="M19 15h9M19 21h9M19 27h6" fill="none" {...line} />
-          <Path d="M37 12h4v25l-2 4-2-4z" fill={paper} {...line} />
-          <Path d="M37 17h4" fill="none" {...line} />
+          <Rect x={8} y={7} width={32} height={37} rx={4} fill={ink} />
+          <Rect x={16} y={3.5} width={16} height={7.5} rx={2.4} fill={accent} />
+          <Path d="M14.5 19.5h2M21 19.5h12.5M14.5 26.5h2M21 26.5h12.5M14.5 33.5h2M21 33.5h8" {...cut} />
         </>
       ) : null}
 
       {name === "notifications" ? (
-        // Bell ringing, accent clapper.
+        // Bell with a new-alert dot.
         <>
-          <Path d="M13 33V22a11 11 0 0 1 22 0v11l3 4H10z" fill={paper} {...line} />
-          <Path d="M24 8V6" fill="none" {...line} />
-          <Path d="M19.5 40.5a5 5 0 0 0 9 0" fill={accent} {...line} />
-          <Path d="M6 15c.6-3 2-5.6 4-7.6M42 15c-.6-3-2-5.6-4-7.6" fill="none" {...line} />
-          <Circle cx={34} cy={13} r={5.5} fill={accent} {...line} />
+          <Path d="M12 33V22a12 12 0 0 1 24 0v11l4 5H8z" fill={ink} />
+          <Path d="M19 40.5h10a5 5 0 0 1-10 0z" fill={ink} />
+          <Rect x={22} y={5} width={4} height={6} rx={2} fill={ink} />
+          <Circle cx={35} cy={12} r={7} fill={accent} stroke={paper} strokeWidth={2.4} />
         </>
       ) : null}
-      </G>
     </Svg>
   );
 }
