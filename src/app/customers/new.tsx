@@ -122,9 +122,6 @@ export default function AddCustomerScreen() {
       }
     >
       <View style={styles.form}>
-        <Text style={[typography.caption, { color: colors.muted }]}>
-          The customer is added to your project. The office can see that you added it.
-        </Text>
 
         {projects.length === 1 ? (
           <Input label="Project" value={projectOptions[0]?.label ?? ""} editable={false} />
