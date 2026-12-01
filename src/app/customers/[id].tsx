@@ -739,7 +739,7 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
       <ConfirmSheet
         visible={deleteOpen}
         title="Delete this customer?"
-        message={`${connection.customerName || "This customer"} (${connection.trBpNo}) will be removed. The office can restore it from the Recycle Bin.`}
+        message="It can be restored from the Recycle Bin."
         confirmLabel={deleting ? "Deleting..." : "Delete"}
         destructive
         onConfirm={() => void confirmDelete()}

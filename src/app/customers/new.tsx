@@ -156,7 +156,7 @@ export default function AddCustomerScreen() {
             error={errors.trBpNumber}
           />
           <Text style={[typography.caption, { color: colors.muted }]}>
-            Don&apos;t have it yet? Leave it empty - a temporary ID (TEMP-APP-...) is given and the office replaces it later.
+            Leave empty to get a temporary ID.
           </Text>
         </View>
         <Input
