@@ -1,4 +1,5 @@
 import { usePathname } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useRef, useState } from "react";
 import { Image, LayoutChangeEvent, StyleSheet } from "react-native";
@@ -102,6 +103,7 @@ export function AnimatedSplash() {
 
   return (
     <Animated.View pointerEvents="none" style={[styles.overlay, overlayStyle]} onLayout={handleFirstFrameLayout}>
+      <StatusBar style={isDark ? "light" : "dark"} />
       <Animated.View style={reduceMotion ? undefined : logoStyle}>
         <Image
           source={require("../../../assets/images/logo-dark.png")}

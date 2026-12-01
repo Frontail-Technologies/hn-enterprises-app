@@ -1,3 +1,4 @@
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, BackHandler, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,7 +31,7 @@ async function fetchMaintenance(): Promise<MaintenanceSignal | null> {
  * call answers 503 MAINTENANCE.
  */
 export function MaintenanceGate() {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<MaintenanceSignal>({ enabled: false, message: "" });
   const [checking, setChecking] = useState(false);
@@ -97,6 +98,7 @@ export function MaintenanceGate() {
       ]}
       accessibilityViewIsModal
     >
+      <StatusBar style={isDark ? "light" : "dark"} />
       <MaintenanceIllustration ink={colors.accent} accent={colors.primary} paper={colors.background} />
       <Text style={[typography.h1, styles.center, { color: colors.text }]}>We&apos;ll be right back</Text>
       <Text style={[typography.body, styles.center, styles.message, { color: colors.muted }]}>

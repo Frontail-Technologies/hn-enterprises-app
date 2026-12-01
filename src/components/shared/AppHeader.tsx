@@ -1,4 +1,3 @@
-import { StatusBar } from "expo-status-bar";
 import { ReactNode, useEffect, useState } from "react";
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,7 +43,6 @@ export function AppHeader({
 
   return (
     <>
-      <StatusBar style="light" />
       {/* No layout / exiting animations here: on the new architecture they crash
           ("The specified child already has a parent") when the screen goes away
           while one is running, e.g. router.back() right after a DPR submit. */}
@@ -53,7 +51,7 @@ export function AppHeader({
           styles.header,
           {
             backgroundColor: headerBackground,
-            paddingTop: insets.top + spacing.lg,
+            paddingTop: insets.top + spacing.sm,
           },
           style,
         ]}
@@ -162,9 +160,8 @@ AppHeader.isStickyHeader = true;
 
 const styles = StyleSheet.create({
   header: {
-    minHeight: 76,
     paddingHorizontal: pagePadding,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.sm,
     zIndex: 10,
   },
   titleRow: {
@@ -176,7 +173,7 @@ const styles = StyleSheet.create({
   titleArea: {
     position: "relative",
     // Tall enough for the search box / date row that covers it (no title subtitle on some screens).
-    minHeight: 50,
+    minHeight: 48,
     justifyContent: "center",
   },
   overlay: {

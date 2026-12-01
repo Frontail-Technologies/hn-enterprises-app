@@ -76,7 +76,10 @@ export function SimpleSelect<T extends string>({
   const handleOpenChange = (nextOpen: boolean) => {
     // Opening a list puts away the keyboard of the field that was being typed in.
     if (nextOpen) Keyboard.dismiss();
-    if (!nextOpen) setQuery('');
+    if (!nextOpen) {
+      setQuery('');
+      setMenuHeight(0);
+    }
     if (nextOpen && asDropdown && triggerRef.current) {
       triggerRef.current.measureInWindow((x, y, width, height) => {
         setAnchor({ x, y, width, height });
@@ -87,12 +90,24 @@ export function SimpleSelect<T extends string>({
     onOpenChange(nextOpen);
   };
 
-  // Below the field, or above it when there isn't room.
-  const menuHeight = options.length * DROPDOWN_ROW_HEIGHT + 8;
+  // Measured once drawn (labels may wrap to two lines); until then it's hidden.
+  const [menuHeight, setMenuHeight] = useState(0);
+  // At least DROPDOWN_MIN_WIDTH wide (small triggers such as Appearance), kept
+  // inside the screen edges.
+  const menuWidth = anchor ? Math.min(Math.max(anchor.width, DROPDOWN_MIN_WIDTH), window.width - 2 * DROPDOWN_EDGE) : 0;
+  const menuLeft = anchor
+    ? anchor.x + menuWidth <= window.width - DROPDOWN_EDGE
+      ? anchor.x
+      : Math.max(DROPDOWN_EDGE, Math.min(anchor.x + anchor.width, window.width - DROPDOWN_EDGE) - menuWidth)
+    : 0;
+  // Below the field, or above it when there isn't room; never past the status
+  // bar or the gesture bar.
+  const spaceBottom = window.height - insets.bottom - DROPDOWN_EDGE;
+  const below = anchor ? anchor.y + anchor.height + 4 : 0;
   const menuTop = anchor
-    ? anchor.y + anchor.height + 4 + menuHeight > window.height - insets.bottom - 8
-      ? Math.max(insets.top + 8, anchor.y - menuHeight - 4)
-      : anchor.y + anchor.height + 4
+    ? below + menuHeight <= spaceBottom
+      ? below
+      : Math.max(insets.top + DROPDOWN_EDGE, Math.min(anchor.y - menuHeight - 4, spaceBottom - menuHeight))
     : 0;
 
   return (
@@ -139,9 +154,18 @@ export function SimpleSelect<T extends string>({
           <Pressable style={StyleSheet.absoluteFill} onPress={() => handleOpenChange(false)} accessibilityLabel="Close list" />
           {anchor ? (
             <View
+              onLayout={(event) => setMenuHeight(event.nativeEvent.layout.height)}
               style={[
                 styles.menu,
-                { top: menuTop, left: anchor.x, width: anchor.width, backgroundColor: colors.card, borderColor: colors.border },
+                {
+                  top: menuTop,
+                  left: menuLeft,
+                  width: menuWidth,
+                  maxHeight: window.height - insets.top - insets.bottom - 2 * DROPDOWN_EDGE,
+                  opacity: menuHeight ? 1 : 0,
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               {options.map((option) => {
@@ -159,7 +183,7 @@ export function SimpleSelect<T extends string>({
                       pressed && { opacity: 0.7 },
                     ]}
                   >
-                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]} numberOfLines={1}>
+                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]} numberOfLines={2}>
                       {option.label}
                     </Text>
                     {active ? <Check size={17} color={colors.primary} /> : null}
@@ -236,6 +260,9 @@ export function SimpleSelect<T extends string>({
 /** Lists up to this long (and not searchable) open as a dropdown, longer ones as a sheet. */
 const DROPDOWN_MAX_OPTIONS = 6;
 const DROPDOWN_ROW_HEIGHT = 46;
+const DROPDOWN_MIN_WIDTH = 200;
+/** Gap kept between the dropdown and the screen edges / system bars. */
+const DROPDOWN_EDGE = 8;
 
 const styles = StyleSheet.create({
   menu: {
@@ -251,7 +278,8 @@ const styles = StyleSheet.create({
     }),
   },
   menuRow: {
-    height: DROPDOWN_ROW_HEIGHT,
+    minHeight: DROPDOWN_ROW_HEIGHT,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

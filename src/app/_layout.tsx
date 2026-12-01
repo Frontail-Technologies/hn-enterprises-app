@@ -83,10 +83,13 @@ function RootLayout() {
 
 export default Sentry.wrap(RootLayout);
 
+/**
+ * App-wide status bar: light icons, because every signed-in screen starts with
+ * the coloured (blue / dark) header. Login and the splash, which sit on the page
+ * background, mount their own theme-based StatusBar on top of this one.
+ */
 function ThemedStatusBar() {
-  const { isDark } = useTheme();
-
-  return <StatusBar style={isDark ? "light" : "dark"} />;
+  return <StatusBar style="light" />;
 }
 
 function ThemedRootBackground() {
