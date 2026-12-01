@@ -1,8 +1,8 @@
-import { Wrench } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, BackHandler, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { MaintenanceIllustration } from "@/components/shared/MaintenanceIllustration";
 import { Button } from "@/components/ui/Button";
 import { spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
@@ -96,13 +96,15 @@ export function MaintenanceGate() {
       ]}
       accessibilityViewIsModal
     >
-      <View style={[styles.icon, { backgroundColor: colors.softOrange }]}>
-        <Wrench size={34} color={colors.primary} />
-      </View>
-      <Text style={[typography.h1, styles.center, { color: colors.text }]}>Under maintenance</Text>
-      <Text style={[typography.body, styles.center, { color: colors.muted }]}>
+      <MaintenanceIllustration ink={colors.accent} accent={colors.primary} paper={colors.background} />
+      <Text style={[typography.h1, styles.center, { color: colors.text }]}>We&apos;ll be right back</Text>
+      <Text style={[typography.body, styles.center, styles.message, { color: colors.muted }]}>
         {state.message || "The app is under maintenance. Please try again in a little while."}
       </Text>
+      <View style={styles.autoRow}>
+        <View style={[styles.autoDot, { backgroundColor: colors.green }]} />
+        <Text style={[typography.caption, { color: colors.muted }]}>Checking again automatically</Text>
+      </View>
       <Button label="Try again" onPress={() => void retry()} loading={checking} style={styles.button} />
     </View>
   );
@@ -122,13 +124,18 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.xl,
   },
-  icon: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+  message: {
+    maxWidth: 320,
+  },
+  autoRow: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    marginBottom: spacing.sm,
+    gap: 6,
+  },
+  autoDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
   },
   center: {
     textAlign: "center",
