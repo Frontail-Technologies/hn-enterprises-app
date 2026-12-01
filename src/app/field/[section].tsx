@@ -73,6 +73,8 @@ export default function FieldSectionCustomersScreen() {
       />
 
       <FlashList
+        // Renders well ahead of the scroll, so a fast fling shows rows, not blank space.
+        drawDistance={1200}
         data={customers}
         keyExtractor={(customer) => customer.id}
         keyboardShouldPersistTaps="handled"

@@ -137,6 +137,8 @@ export default function ComplaintsScreen() {
       />
 
       <FlashList
+        // Renders well ahead of the scroll, so a fast fling shows rows, not blank space.
+        drawDistance={1200}
         style={styles.flex}
         data={filteredComplaints}
         keyExtractor={(complaint) => complaint.id}

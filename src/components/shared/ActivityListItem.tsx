@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ChevronRight, ClipboardList, FileText, Info, ReceiptText, TriangleAlert, UserRound, Wrench } from 'lucide-react-native';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
@@ -51,7 +51,7 @@ function whoWhereLine(item: ActivityEntry) {
  * lines. Tapping opens the details (full text, exact time, changed sections)
  * with a button to the record.
  */
-export function ActivityListItem({ item }: { item: ActivityEntry }) {
+function ActivityListItemView({ item }: { item: ActivityEntry }) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const category = activityDisplayCategory(item.type);
@@ -226,3 +226,6 @@ const styles = StyleSheet.create({
   detailLabel: { ...typography.caption, fontSize: 11 },
   detailValue: { ...typography.body, fontSize: 14 },
 });
+
+/** Memoised: list rows re-render only when their entry changes. */
+export const ActivityListItem = memo(ActivityListItemView);
