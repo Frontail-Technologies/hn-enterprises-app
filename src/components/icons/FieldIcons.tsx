@@ -6,6 +6,8 @@ import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
  * Drawn on a 48x48 grid.
  */
 export type FieldIconName =
+  | "plan"
+  | "dpr"
   | "excavator"
   | "survey"
   | "gi"
@@ -33,6 +35,32 @@ export function FieldIcon({ name, ink, accent, paper, size = 60 }: Props) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
       <Ellipse cx={24} cy={44.5} rx={15} ry={1.8} fill={ink} fillOpacity={0.14} />
+
+      {name === "plan" ? (
+        // Day plan: calendar page with task rows, accent pencil.
+        <>
+          <Rect x={5} y={8} width={32} height={35} rx={4} fill={ink} />
+          <Path d="M5 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v5H5z" fill={accent} />
+          <Rect x={11} y={4} width={4} height={8} rx={2} fill={ink} />
+          <Rect x={27} y={4} width={4} height={8} rx={2} fill={ink} />
+          <Path d="M11 25h3M18 25h12M11 31h3M18 31h12M11 37h3M18 37h7" {...cut} />
+          <Path d="M32 44l1.3-5 10-10 3.7 3.7-10 10z" fill={accent} stroke={paper} strokeWidth={2} strokeLinejoin="round" />
+        </>
+      ) : null}
+
+      {name === "dpr" ? (
+        // Daily progress report: report with progress bars, accent tick seal.
+        <>
+          <Path d="M8 4h20l9 9v29a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z" fill={ink} />
+          <Path d="M28 4v6a3 3 0 0 0 3 3h6" fill="none" stroke={paper} strokeWidth={2} strokeLinejoin="round" />
+          <Rect x={10} y={19} width={18} height={4} rx={2} fill={paper} />
+          <Rect x={10} y={19} width={12} height={4} rx={2} fill={accent} />
+          <Rect x={10} y={27} width={18} height={4} rx={2} fill={paper} />
+          <Rect x={10} y={27} width={7} height={4} rx={2} fill={accent} />
+          <Circle cx={35} cy={36} r={8.5} fill={accent} stroke={paper} strokeWidth={2.4} />
+          <Path d="M31.4 36.2l2.6 2.6 4.6-4.8" {...cut} strokeWidth={2.6} />
+        </>
+      ) : null}
 
       {name === "excavator" ? (
         // Digger: tracks, cab, accent arm and bucket.
