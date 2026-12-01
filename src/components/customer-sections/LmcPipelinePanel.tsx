@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import { usePipeEditForm } from '@/components/customer-sections/LmcPipeEditForm';
 import { Sheet } from '@/components/ui/Sheet';
@@ -18,36 +19,35 @@ export function useLmcPipelinePanel(customer: CustomerRecord, onRefetch?: () => 
 
   const content = (
     <>
+      <Text style={[styles.caption, { color: colors.muted }]}>All pipe records by diameter</Text>
       <View style={styles.pipeList}>
-        {customer.lmcPipelineWork.pipeRecords.map((pipe) => (
-          <Pressable
-            key={pipe.id}
-            onPress={() => setEditingPipeId(pipe.id)}
-            style={({ pressed }) => [
-              styles.pipeCard,
-              { backgroundColor: colors.surfaceMuted },
-              pressed && { opacity: 0.84 },
-            ]}
-          >
-            <View style={styles.pipeMain}>
-              <View style={styles.pipeLeft}>
-                <Text style={[styles.pipeTitle, { color: colors.accent }]}>{pipe.pipeSize}</Text>
-                <Text style={[styles.pipeLength, { color: colors.text }]}>Length: {pipe.lengthMetres || '0'} m</Text>
+        {customer.lmcPipelineWork.pipeRecords.map((pipe) => {
+          const updated = latestDate(pipe);
+          return (
+            <Pressable
+              key={pipe.id}
+              onPress={() => setEditingPipeId(pipe.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${pipe.pipeSize} pipe`}
+              style={({ pressed }) => [styles.pipeCard, { backgroundColor: colors.card }, pressed && { opacity: 0.84 }]}
+            >
+              <PipeEndIcon ink={colors.accent} accent={colors.primary} />
+              <View style={styles.pipeCopy}>
+                <Text style={[styles.pipeTitle, { color: colors.text }]}>{pipe.pipeSize}</Text>
+                <Text style={[styles.pipeMeta, { color: colors.muted }]}>
+                  Length: {formatLength(pipe.lengthMetres)}
+                </Text>
+                <Text style={[styles.pipeMeta, { color: colors.muted }]}>
+                  {updated ? `Updated: ${formatDate(updated)}` : 'No dates yet'}
+                </Text>
               </View>
-              <View style={styles.pipeDates}>
-                <PipeDateRow label="Laying" value={pipe.layingDate} />
-                <PipeDateRow label="Testing" value={pipe.testingDate} />
-                <PipeDateRow label="Purging" value={pipe.purgingDate} />
+              <PipeStatusPill pipe={pipe} />
+              <View style={styles.editIcon}>
+                <Pencil size={17} color={colors.accent} />
               </View>
-              <View style={styles.pipeActions}>
-                <PipeStatusPill pipe={pipe} />
-                <View style={[styles.editButton, { borderColor: colors.border }]}>
-                  <Pencil size={15} color={colors.accent} />
-                </View>
-              </View>
-            </View>
-          </Pressable>
-        ))}
+            </Pressable>
+          );
+        })}
       </View>
 
       <Sheet
@@ -65,14 +65,26 @@ export function useLmcPipelinePanel(customer: CustomerRecord, onRefetch?: () => 
   return { content, footer: undefined };
 }
 
-function PipeDateRow({ label, value }: { label: string; value: string }) {
-  const { colors } = useTheme();
+/** Latest of the laying / testing / purging dates (yyyy-MM-dd strings sort by date). */
+function latestDate(pipe: LmcPipeRecord) {
+  return [pipe.layingDate, pipe.testingDate, pipe.purgingDate].filter(Boolean).sort().at(-1) ?? '';
+}
 
+function formatLength(value: string) {
+  const metres = Number(value);
+  return Number.isFinite(metres) && value !== '' ? `${metres.toLocaleString('en-IN')} m` : '0 m';
+}
+
+/** Pipe seen end-on: blue pipe wall, orange inner bore, on a soft disc. */
+function PipeEndIcon({ ink, accent }: { ink: string; accent: string }) {
   return (
-    <View style={styles.dateRow}>
-      <Text style={[styles.dateLabel, { color: colors.text }]}>{label}</Text>
-      <Text style={[styles.dateValue, { color: colors.muted }]}>{formatDate(value)}</Text>
-    </View>
+    <Svg width={44} height={44} viewBox="0 0 44 44">
+      <Circle cx={22} cy={22} r={21} fill={ink} fillOpacity={0.1} />
+      <Path d="M8 26h12v8H8z" fill={ink} />
+      <Circle cx={26} cy={20} r={11} fill={ink} />
+      <Circle cx={26} cy={20} r={6.5} fill={accent} />
+      <Circle cx={26} cy={20} r={3} fill="#FFFFFF" fillOpacity={0.85} />
+    </Svg>
   );
 }
 
@@ -111,56 +123,37 @@ function getPipeTone(status: string, colors: ReturnType<typeof useTheme>['colors
 }
 
 const styles = StyleSheet.create({
+  caption: {
+    ...typography.caption,
+    fontSize: 12,
+    marginBottom: spacing.sm,
+  },
   pipeList: {
     gap: spacing.sm,
   },
   pipeCard: {
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-  },
-  pipeMain: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    borderRadius: radius.card,
+    paddingVertical: spacing.md,
+    paddingLeft: spacing.md,
+    paddingRight: spacing.xs,
   },
-  pipeLeft: {
-    width: 76,
-    gap: 8,
+  pipeCopy: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   pipeTitle: {
+    ...typography.bodyMedium,
+    fontSize: 17,
+    lineHeight: 22,
+  },
+  pipeMeta: {
     ...typography.caption,
     fontSize: 12,
     lineHeight: 16,
-  },
-  pipeLength: {
-    ...typography.caption,
-    fontSize: 10,
-    lineHeight: 13,
-  },
-  pipeDates: {
-    flex: 1,
-    gap: 3,
-  },
-  dateRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  dateLabel: {
-    ...typography.caption,
-    width: 45,
-    fontSize: 9,
-    lineHeight: 12,
-  },
-  dateValue: {
-    ...typography.caption,
-    flex: 1,
-    fontSize: 9,
-    lineHeight: 12,
-  },
-  pipeActions: {
-    alignItems: 'center',
-    gap: spacing.sm,
   },
   statusPill: {
     borderRadius: radius.sm,
@@ -169,15 +162,13 @@ const styles = StyleSheet.create({
   },
   statusText: {
     ...typography.caption,
-    fontSize: 8,
-    lineHeight: 11,
+    fontSize: 11,
+    lineHeight: 14,
   },
-  editButton: {
-    width: 32,
-    height: 32,
+  editIcon: {
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: radius.sm,
   },
 });
