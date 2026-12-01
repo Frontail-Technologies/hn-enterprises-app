@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { BellRing } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
 import { Button } from '@/components/ui/Button';
 import { radius, spacing } from '@/constants/spacing';
@@ -20,19 +20,46 @@ type AttendanceReminderModalProps = {
 export function AttendanceReminderModal({ visible, onClose }: AttendanceReminderModalProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
-  const cardOpacity = useSharedValue(reduceMotion ? 1 : 0);
-  const cardScale = useSharedValue(reduceMotion ? 1 : 0.96);
+  // The Modal stays up while the exit animation runs (adjusted during render,
+  // not in an effect, when `visible` turns false).
+  const [prevVisible, setPrevVisible] = useState(visible);
+  const [exiting, setExiting] = useState(false);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    setExiting(!visible);
+  }
+  // 0 = hidden, 1 = shown. Drives the backdrop fade and the card's rise.
+  const progress = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) return;
-    cardOpacity.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
-    cardScale.value = withTiming(1, { duration: 200, easing: Easing.out(Easing.cubic) });
-  }, [reduceMotion, cardOpacity, cardScale]);
+    if (visible) {
+      progress.value = reduceMotion
+        ? withTiming(1, { duration: 120 })
+        : withSpring(1, { damping: 17, stiffness: 210, mass: 0.9 });
+      return;
+    }
+    progress.value = withTiming(
+      0,
+      { duration: reduceMotion ? 100 : 190, easing: Easing.in(Easing.cubic) },
+      (finished) => {
+        if (finished) runOnJS(setExiting)(false);
+      },
+    );
+  }, [visible, reduceMotion, progress]);
 
-  const cardStyle = useAnimatedStyle(() => ({
-    opacity: cardOpacity.value,
-    transform: [{ scale: cardScale.value }],
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(progress.value, 1),
   }));
+
+  const cardStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    return {
+      opacity: Math.min(p * 1.4, 1),
+      transform: reduceMotion
+        ? []
+        : [{ translateY: (1 - p) * 48 }, { scale: 0.92 + 0.08 * p }],
+    };
+  });
 
   const handleClose = () => {
     addActionBreadcrumb('sheet', 'dismissed', { name: 'attendance_reminder' });
@@ -47,19 +74,19 @@ export function AttendanceReminderModal({ visible, onClose }: AttendanceReminder
 
   return (
     <Modal
-      visible={visible}
+      visible={visible || exiting}
       transparent
-      animationType="fade"
+      animationType="none"
       statusBarTranslucent
       onRequestClose={handleClose}
       onShow={() => addActionBreadcrumb('sheet', 'opened', { name: 'attendance_reminder' })}
     >
+      <View style={styles.root}>
+      <Animated.View style={[StyleSheet.absoluteFill, styles.dim, backdropStyle]} />
       <Pressable style={styles.backdrop} onPress={handleClose}>
-        {/* Swallows taps so they don't bubble to the backdrop Pressable above -
-            only tapping outside the card should dismiss. RN Modal's own
-            animationType="fade" already handles the backdrop fade and (on
-            close) the whole modal's exit - cardStyle layers a very small
-            scale-in on top of that for the card's own appearance only. */}
+        {/* The card springs up from slightly below while the backdrop fades
+            in; on close both reverse quickly. The inner Pressable swallows
+            taps so only a tap outside the card dismisses. */}
         <Animated.View style={[styles.card, { backgroundColor: colors.card }, cardStyle]}>
           <Pressable style={styles.cardContent} onPress={() => undefined}>
             <View style={[styles.iconCircle, { borderColor: colors.primary }]}>
@@ -76,16 +103,22 @@ export function AttendanceReminderModal({ visible, onClose }: AttendanceReminder
           </Pressable>
         </Animated.View>
       </Pressable>
+      </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  dim: {
+    backgroundColor: 'rgba(0,0,0,0.62)',
+  },
   backdrop: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.62)',
     padding: spacing.xl,
   },
   card: {
