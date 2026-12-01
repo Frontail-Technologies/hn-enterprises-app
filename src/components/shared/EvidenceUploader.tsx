@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 
+import { FileTypeIcon } from '@/components/icons/FileTypeIcon';
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
 import { Sheet } from '@/components/ui/Sheet';
 import { radius, spacing } from '@/constants/spacing';
@@ -356,7 +357,7 @@ export function EvidenceUploader({
                   {isImage && file.uri ? (
                     <Image source={{ uri: file.uri }} style={styles.thumbImage} contentFit="cover" />
                   ) : (
-                    <FileText size={22} color={colors.primary} />
+                    <FileTypeIcon name={file.fileName || file.uri} mimeType={file.mimeType} size={34} />
                   )}
                 </Pressable>
                 <View style={styles.fileCopy}>
@@ -447,7 +448,7 @@ export function EvidenceUploader({
             {previewFile?.uri && isImageFile(previewFile) ? (
               <Image source={{ uri: previewFile.uri }} style={styles.previewImage} contentFit="contain" />
             ) : (
-              <FileText size={52} color={colors.primary} />
+              <FileTypeIcon name={previewFile?.fileName || previewFile?.uri} mimeType={previewFile?.mimeType} size={72} />
             )}
             <Text style={[styles.previewName, { color: colors.text }]}>
               {previewFile ? displayName(previewFile, 0) : ''}
@@ -532,7 +533,7 @@ function PendingAssetRow({
         {asset.isImage ? (
           <Image source={{ uri: asset.uri }} style={styles.thumbImage} contentFit="cover" />
         ) : (
-          <FileText size={20} color={colors.primary} />
+          <FileTypeIcon name={asset.originalName || asset.uri} mimeType={asset.mimeType} size={32} />
         )}
       </View>
       <BottomSheetTextInput

@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { Eye, FileText, Image as ImageIcon } from 'lucide-react-native';
+import { Eye } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FileTypeIcon } from '@/components/icons/FileTypeIcon';
 import { isImageFile } from '@/components/shared/EvidenceUploader';
 import { resolveMediaUrl } from '@/services/uploads.service';
 import { Card } from '@/components/ui/Card';
@@ -63,7 +64,7 @@ function MediaSection({ title, files, uploadedOn }: { title: string; files: Evid
                 {isImageFile(file) && file.uri ? (
                   <Image source={{ uri: file.uri }} style={styles.thumbnailImage} contentFit="cover" />
                 ) : (
-                  <ImageIcon size={24} color={colors.primary} />
+                  <FileTypeIcon name={file.fileName || file.uri} mimeType={file.mimeType} size={38} />
                 )}
               </Pressable>
             ))}
@@ -85,7 +86,7 @@ function MediaSection({ title, files, uploadedOn }: { title: string; files: Evid
             {previewFile?.uri && isImageFile(previewFile) ? (
               <Image source={{ uri: previewFile.uri }} style={styles.previewImage} contentFit="contain" />
             ) : (
-              <FileText size={52} color={colors.primary} />
+              <FileTypeIcon name={previewFile?.fileName || previewFile?.uri} mimeType={previewFile?.mimeType} size={72} />
             )}
             <Text style={[styles.previewName, { color: colors.text }]} numberOfLines={1}>
               {previewFile?.fileName}
@@ -125,9 +126,11 @@ function DocumentSection({ customer }: { customer: CustomerRecord }) {
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <View style={[styles.documentIcon, { backgroundColor: colors.softOrange }]}>
-                <FileText size={17} color={colors.primary} />
-              </View>
+              <FileTypeIcon
+                name={document.evidence?.fileName || document.fileName}
+                mimeType={document.evidence?.mimeType}
+                size={36}
+              />
               <View style={styles.documentCopy}>
                 <Text style={[styles.documentTitle, { color: colors.text }]} numberOfLines={1}>
                   {document.fileName}
