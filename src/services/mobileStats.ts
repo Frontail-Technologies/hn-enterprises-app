@@ -55,15 +55,19 @@ export type SupervisorStatDetailRow = {
 };
 
 export const statsApi = {
-  async getSummary(): Promise<SupervisorStat[]> {
-    return apiRequest<SupervisorStat[]>("/stats/summary");
+  /** All the user's projects, or just `projectId`. */
+  async getSummary(projectId?: string): Promise<SupervisorStat[]> {
+    return apiRequest<SupervisorStat[]>(
+      projectId ? `/stats/summary?projectId=${encodeURIComponent(projectId)}` : "/stats/summary",
+    );
   },
 
   async getDetailsPage(
     type: string,
-    params: { page: number; limit: number },
+    params: { page: number; limit: number; projectId?: string },
   ): Promise<{ rows: SupervisorStatDetailRow[]; pagination: PaginationMeta }> {
     const query = new URLSearchParams({ page: String(params.page), limit: String(params.limit) });
+    if (params.projectId) query.set("projectId", params.projectId);
     const { data, pagination } = await apiRequestPaginated<SupervisorStatDetailRow[]>(
       `/stats/${type}/details?${query.toString()}`,
     );

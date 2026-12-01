@@ -18,8 +18,9 @@ export const queryKeys = {
     all: ["stats"] as const,
     summary: ["stats", "summary"] as const,
     details: (type: string) => ["stats", "details", type] as const,
-    detailsInfinite: (type: string) =>
-      ["stats", "details", type, "infinite"] as const,
+    summaryFor: (projectId?: string) => ["stats", "summary", projectId ?? "all"] as const,
+    detailsInfinite: (type: string, projectId?: string) =>
+      ["stats", "details", type, "infinite", projectId ?? "all"] as const,
   },
   customers: {
     all: ["customers"] as const,

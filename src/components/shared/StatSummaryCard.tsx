@@ -24,15 +24,17 @@ type StatSummaryCardProps = {
   label: string;
   value: string;
   tone: SupervisorStatTone;
+  /** Project filter to carry into the detail list. */
+  projectId?: string;
 };
 
-export function StatSummaryCard({ id, label, value, tone }: StatSummaryCardProps) {
+export function StatSummaryCard({ id, label, value, tone, projectId }: StatSummaryCardProps) {
   const { colors } = useTheme();
   const accentColor = getAccentColor(tone, colors);
 
   return (
     <AnimatedPressable
-      onPress={() => guardNavigation(() => router.push({ pathname: '/stats/[type]', params: { type: id } }))}
+      onPress={() => guardNavigation(() => router.push({ pathname: '/stats/[type]', params: projectId ? { type: id, projectId } : { type: id } }))}
       scaleTo={0.99}
       style={styles.pressable}
     >

@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 
 import { useSupervisorStatDetailsQuery } from "@/queries";
 
-export function useSupervisorStatDetails(type: string | undefined) {
-  const query = useSupervisorStatDetailsQuery(type);
+export function useSupervisorStatDetails(type: string | undefined, projectId?: string) {
+  const query = useSupervisorStatDetailsQuery(type, projectId);
   const rows = query.data?.pages.flatMap((page) => page.rows) ?? [];
   const total = query.data?.pages[0]?.pagination.total ?? 0;
 

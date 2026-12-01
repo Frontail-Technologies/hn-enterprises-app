@@ -35,15 +35,16 @@ const STAT_COL_WIDTH = {
 const STAT_TABLE_WIDTH = Object.values(STAT_COL_WIDTH).reduce((total, width) => total + width, 0);
 
 export default function StatDetailScreen() {
-  const { type } = useLocalSearchParams<{ type: string }>();
+  const { type, projectId } = useLocalSearchParams<{ type: string; projectId?: string }>();
   const { colors, isDark } = useTheme();
   const dividers = tableDividers(colors, isDark);
   const [refreshing, setRefreshing] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const { data: stats = [] } = useSupervisorStatsQuery();
+  const { data: stats = [] } = useSupervisorStatsQuery(projectId || undefined);
   const stat = stats.find((item) => item.id === type) ?? null;
   const { rows, total, isLoading, isFetchingNextPage, hasNextPage, loadMore, refetch, error } = useSupervisorStatDetails(
     type ? String(type) : undefined,
+    projectId || undefined,
   );
   const { search, setSearch, filteredRows } = useStatDetailFilters(rows);
   const hasFilter = Boolean(search.trim());

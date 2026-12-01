@@ -1,21 +1,25 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { AppHeader } from "@/components/shared/AppHeader";
 import { StatGrid, useStatGridColumns } from "@/components/shared/StatGrid";
 import { StatSummaryCard } from "@/components/shared/StatSummaryCard";
+import { SimpleSelect } from "@/components/shared/SimpleSelect";
 import { StatsGridSkeleton } from "@/components/shared/StatsGridSkeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Screen } from "@/components/ui/Screen";
 import { spacing } from "@/constants/spacing";
-import { queryKeys, useSupervisorStatsQuery } from "@/queries";
+import { queryKeys, useProjectsQuery, useSupervisorStatsQuery } from "@/queries";
 
 export default function AllStatsScreen() {
-  const { data: stats = [], isLoading, isError, refetch } = useSupervisorStatsQuery();
+  const [projectId, setProjectId] = useState("");
+  const [projectOpen, setProjectOpen] = useState(false);
+  const { data: projects = [] } = useProjectsQuery();
+  const { data: stats = [], isLoading, isError, refetch } = useSupervisorStatsQuery(projectId || undefined);
   const columns = useStatGridColumns();
   const queryClient = useQueryClient();
   const onRefresh = useCallback(async () => {
@@ -29,6 +33,17 @@ export default function AllStatsScreen() {
         subtitle="Work progress for your projects"
         left={<BackButton />}
       />
+      {projects.length > 1 ? (
+        <SimpleSelect
+          label="Project"
+          value={projectId}
+          options={[{ label: "All projects", value: "" }, ...projects.map((project) => ({ label: project.name, value: project.id }))]}
+          open={projectOpen}
+          onOpenChange={setProjectOpen}
+          onChange={setProjectId}
+          searchable={projects.length > 6}
+        />
+      ) : null}
       {isLoading ? (
         <StatsGridSkeleton />
       ) : isError ? (
@@ -44,7 +59,7 @@ export default function AllStatsScreen() {
           items={stats}
           columns={columns}
           keyExtractor={(stat) => stat.id}
-          renderItem={(stat) => <StatSummaryCard {...stat} />}
+          renderItem={(stat) => <StatSummaryCard {...stat} projectId={projectId || undefined} />}
         />
       )}
     </Screen>

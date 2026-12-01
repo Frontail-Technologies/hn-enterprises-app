@@ -5,10 +5,10 @@ import { useCallback } from "react";
 import { statsApi } from "@/services/mobileStats";
 import { queryKeys } from "./keys";
 
-export function useSupervisorStatsQuery() {
+export function useSupervisorStatsQuery(projectId?: string) {
   const query = useQuery({
-    queryKey: queryKeys.stats.summary,
-    queryFn: () => statsApi.getSummary(),
+    queryKey: queryKeys.stats.summaryFor(projectId),
+    queryFn: () => statsApi.getSummary(projectId),
   });
 
   // React Native never fires a "window focus" event (refetchOnWindowFocus is
@@ -30,10 +30,11 @@ export function useSupervisorStatsQuery() {
 
 const STAT_DETAILS_PAGE_SIZE = 50;
 
-export function useSupervisorStatDetailsQuery(type: string | undefined) {
+export function useSupervisorStatDetailsQuery(type: string | undefined, projectId?: string) {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.stats.detailsInfinite(type ?? ""),
-    queryFn: ({ pageParam }) => statsApi.getDetailsPage(type as string, { page: pageParam, limit: STAT_DETAILS_PAGE_SIZE }),
+    queryKey: queryKeys.stats.detailsInfinite(type ?? "", projectId),
+    queryFn: ({ pageParam }) =>
+      statsApi.getDetailsPage(type as string, { page: pageParam, limit: STAT_DETAILS_PAGE_SIZE, projectId }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.pagination.page < lastPage.pagination.totalPages ? lastPage.pagination.page + 1 : undefined,
