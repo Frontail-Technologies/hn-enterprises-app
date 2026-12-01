@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DateField';
+import { historyWindow } from '@/utils/date';
 import { Input } from '@/components/ui/Input';
 import { Sheet } from '@/components/ui/Sheet';
 import { spacing } from '@/constants/spacing';
@@ -120,8 +121,8 @@ export function ExpenseFiltersSheet({
         </View>
       ) : (
         <View style={styles.form}>
-          <DateField label="From Date" value={fromDate} onChangeText={onFromDateChange} />
-          <DateField label="To Date" value={toDate} onChangeText={onToDateChange} />
+          <DateField label="From Date" value={fromDate} onChangeText={onFromDateChange} minDate={historyWindow().min} maxDate={historyWindow().max} />
+          <DateField label="To Date" value={toDate} onChangeText={onToDateChange} minDate={historyWindow().min} maxDate={historyWindow().max} />
           <View style={styles.filterColumns}>
             {expenseGridColumns.map((column) => {
               const count = filters[column.key]?.length ?? 0;

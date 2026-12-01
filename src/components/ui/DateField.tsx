@@ -25,6 +25,9 @@ type DateFieldProps = Omit<
   required?: boolean;
   error?: string;
   onChangeText?: (value: string) => void;
+  /** yyyy-MM-dd; days outside are greyed out and can't be picked. */
+  minDate?: string;
+  maxDate?: string;
 };
 
 const weekDays = ["S", "M", "T", "W", "T", "F", "S"];
@@ -36,6 +39,8 @@ export function DateField({
   error,
   editable = true,
   onChangeText,
+  minDate,
+  maxDate,
 }: DateFieldProps) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
@@ -126,11 +131,12 @@ export function DateField({
             {days.map((day, index) => {
               const key = day ? toDateKey(day) : `empty-${index}`;
               const active = Boolean(day && value === toDateKey(day));
+              const outside = Boolean(day && ((minDate && key < minDate) || (maxDate && key > maxDate)));
 
               return (
                 <Pressable
                   key={key}
-                  disabled={!day}
+                  disabled={!day || outside}
                   onPress={() => {
                     if (!day) return;
                     onChangeText?.(toDateKey(day));
@@ -142,6 +148,7 @@ export function DateField({
                       backgroundColor: active ? colors.primary : colors.card,
                       borderColor: active ? colors.primary : colors.border,
                     },
+                    outside ? styles.dayOutside : null,
                   ]}
                 >
                   <Text
@@ -251,5 +258,8 @@ const styles = StyleSheet.create({
   },
   dayText: {
     ...typography.label,
+  },
+  dayOutside: {
+    opacity: 0.3,
   },
 });

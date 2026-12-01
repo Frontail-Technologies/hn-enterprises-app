@@ -20,10 +20,10 @@ import { useTheme } from "@/context/ThemeContext";
 import { guardNavigation } from "@/lib/navigation";
 import { useProjectDprsQuery, useProjectPlansQuery, useProjectsQuery } from "@/queries";
 import type { ProjectDpr, ProjectPlan } from "@/services/planning.service";
-import { toDateKey } from "@/utils/date";
+import { HISTORY_WINDOW_DAYS, historyWindow, toDateKey } from "@/utils/date";
 import { formatDate } from "@/utils/format";
 
-const HISTORY_DAYS = 14;
+const HISTORY_DAYS = HISTORY_WINDOW_DAYS;
 
 function shiftDate(dateKey: string, days: number) {
   const date = new Date(`${dateKey}T00:00:00`);
@@ -121,7 +121,9 @@ export default function PlanningOverviewScreen() {
         ) : null}
       </StickyHeaderGroup>
 
-      {hasNoProjects ? null : <PlanningDateNav date={date} onChange={setDate} />}
+      {hasNoProjects ? null : (
+        <PlanningDateNav date={date} onChange={setDate} minDate={historyWindow().min} maxDate={today} />
+      )}
 
       {hasNoProjects ? (
         <NoProjectsState fill />

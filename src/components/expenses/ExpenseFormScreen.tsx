@@ -9,6 +9,7 @@ import { StickyFooter } from '@/components/shared/StickyFooter';
 import { Button } from '@/components/ui/Button';
 import { ConfirmSheet } from '@/components/ui/ConfirmSheet';
 import { DateField } from '@/components/ui/DateField';
+import { historyWindow } from '@/utils/date';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { FormRow } from '@/components/ui/FormRow';
 import { FullScreenForm, type FullScreenFormHandle } from '@/components/ui/FullScreenForm';
@@ -258,7 +259,14 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
           </View>
 
           <FormRow>
-            <DateField label="Expense Date" required value={draft.date} onChangeText={(value) => updateDraft('date', value)} />
+            <DateField
+              label="Expense Date"
+              required
+              value={draft.date}
+              onChangeText={(value) => updateDraft('date', value)}
+              minDate={historyWindow().min}
+              maxDate={historyWindow().max}
+            />
             <SimpleSelect
               label="Payment Mode"
               required

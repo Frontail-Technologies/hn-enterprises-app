@@ -4,6 +4,7 @@ import { expenseGridColumns } from '@/constants/expenses';
 import { useColumnFilters } from '@/hooks/useColumnFilters';
 import { useExpenseFilterValuesQuery, useExpensesInfiniteQuery, useExpensesSummaryQuery } from '@/queries';
 import type { ExpenseCategory } from '@/services/expenses.service';
+import { historyWindow } from '@/utils/date';
 import { dedupeById } from '@/utils/dedupeById';
 
 const ALL_MONTHS = 'All';
@@ -46,6 +47,10 @@ export function useExpensesScreen() {
       from = from && from > range.from ? from : range.from;
       to = to && to < range.to ? to : range.to;
     }
+    // Only the last 30 days, never the future.
+    const window = historyWindow();
+    from = from && from > window.min ? from : window.min;
+    to = to && to < window.max ? to : window.max;
     return { from, to };
   }, [fromDate, toDate, monthFilter]);
 
@@ -117,7 +122,7 @@ export function useExpensesScreen() {
     }
     const sorted = Array.from(keys).sort((a, b) => (a < b ? 1 : -1));
     return [
-      { label: 'All Time', value: ALL_MONTHS },
+      { label: 'Last 30 days', value: ALL_MONTHS },
       ...sorted.map((value) => ({ value, label: monthLabel(value) })),
     ];
   }, [expenses]);

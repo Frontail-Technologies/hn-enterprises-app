@@ -35,12 +35,25 @@ function buildMonthDays(month: Date) {
   return days;
 }
 
-export function PlanningDateNav({ date, onChange }: { date: string; onChange: (value: string) => void }) {
+export function PlanningDateNav({
+  date,
+  onChange,
+  minDate,
+  maxDate,
+}: {
+  date: string;
+  onChange: (value: string) => void;
+  /** yyyy-MM-dd bounds; arrows and calendar days stop there. */
+  minDate?: string;
+  maxDate?: string;
+}) {
   const { colors } = useTheme();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => parseDateKey(date));
   const days = useMemo(() => buildMonthDays(visibleMonth), [visibleMonth]);
   const isToday = date === toDateKey(new Date());
+  const canGoBack = !minDate || date > minDate;
+  const canGoForward = !maxDate || date < maxDate;
 
   const openPicker = () => {
     setVisibleMonth(parseDateKey(date));
@@ -51,8 +64,10 @@ export function PlanningDateNav({ date, onChange }: { date: string; onChange: (v
     <View style={[styles.row, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Pressable
         onPress={() => onChange(shiftDateKey(date, -1))}
+        disabled={!canGoBack}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={styles.navButton}
+        style={[styles.navButton, !canGoBack && styles.navDisabled]}
+        accessibilityLabel="Previous day"
       >
         <ChevronLeft size={20} color={colors.text} />
       </Pressable>
@@ -65,8 +80,10 @@ export function PlanningDateNav({ date, onChange }: { date: string; onChange: (v
 
       <Pressable
         onPress={() => onChange(shiftDateKey(date, 1))}
+        disabled={!canGoForward}
         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={styles.navButton}
+        style={[styles.navButton, !canGoForward && styles.navDisabled]}
+        accessibilityLabel="Next day"
       >
         <ChevronRight size={20} color={colors.text} />
       </Pressable>
@@ -103,11 +120,12 @@ export function PlanningDateNav({ date, onChange }: { date: string; onChange: (v
             {days.map((day, index) => {
               const key = day ? toDateKey(day) : `empty-${index}`;
               const active = Boolean(day && date === toDateKey(day));
+              const outside = Boolean(day && ((minDate && key < minDate) || (maxDate && key > maxDate)));
 
               return (
                 <Pressable
                   key={key}
-                  disabled={!day}
+                  disabled={!day || outside}
                   onPress={() => {
                     if (!day) return;
                     onChange(toDateKey(day));
@@ -116,6 +134,7 @@ export function PlanningDateNav({ date, onChange }: { date: string; onChange: (v
                   style={[
                     styles.dayCell,
                     { backgroundColor: active ? colors.primary : colors.card, borderColor: active ? colors.primary : colors.border },
+                    outside ? styles.navDisabled : null,
                   ]}
                 >
                   <Text style={[styles.dayText, { color: active ? "#FFFFFF" : colors.text }]}>{day ? day.getDate() : ""}</Text>
@@ -207,5 +226,8 @@ const styles = StyleSheet.create({
   },
   dayText: {
     ...typography.label,
+  },
+  navDisabled: {
+    opacity: 0.3,
   },
 });

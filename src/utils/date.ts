@@ -35,3 +35,14 @@ export function getRelativeTime(value: string | Date) {
     month: 'short',
   }).format(date);
 }
+
+/** How far back the app lets you look / pick (today and the 29 days before). */
+export const HISTORY_WINDOW_DAYS = 30;
+
+/** yyyy-MM-dd bounds of the window: no future dates, nothing older than 30 days. */
+export function historyWindow(days = HISTORY_WINDOW_DAYS) {
+  const today = new Date();
+  const start = new Date(today);
+  start.setDate(start.getDate() - (days - 1));
+  return { min: toDateKey(start), max: toDateKey(today) };
+}
