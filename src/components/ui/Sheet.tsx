@@ -78,11 +78,19 @@ export function Sheet({
     }
 
     if (wasPresentedRef.current) {
+      Keyboard.dismiss();
       sheetRef.current?.dismiss();
     }
   }, [visible, sentryName]);
 
+  // Closing by swipe / backdrop / back button: put the keyboard away too, or it
+  // stays open over the screen behind (keyboardBlurBehavior="restore" keeps focus).
+  const handleAnimate = useCallback((_fromIndex: number, toIndex: number) => {
+    if (toIndex === -1) Keyboard.dismiss();
+  }, []);
+
   const handleDismiss = useCallback(() => {
+    Keyboard.dismiss();
     wasPresentedRef.current = false;
     addActionBreadcrumb("sheet", "dismissed", { name: sentryName ?? "unnamed" });
     onClose();
@@ -203,6 +211,7 @@ export function Sheet({
     <BottomSheetModal
       ref={sheetRef}
       onDismiss={handleDismiss}
+      onAnimate={handleAnimate}
       topInset={insets.top}
       enableDynamicSizing={enableDynamicSizing}
       enablePanDownToClose
