@@ -1,14 +1,13 @@
 import { ReactNode, forwardRef, useImperativeHandle, useRef } from 'react';
 import {
   Keyboard,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 
@@ -34,7 +33,7 @@ export const FullScreenForm = forwardRef<FullScreenFormHandle, FullScreenFormPro
 ) {
   const { colors } = useTheme();
   const { formMaxWidth } = useResponsive();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const constraint = formMaxWidth ? { maxWidth: formMaxWidth } : undefined;
 
   useImperativeHandle(
@@ -56,7 +55,7 @@ export const FullScreenForm = forwardRef<FullScreenFormHandle, FullScreenFormPro
           </Pressable>
         }
       />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={styles.flex}>
         {/*
          * Tap-outside-to-dismiss (canonical RN pattern): wrapping the whole
          * ScrollView means any tap not claimed by a real Input/Button
@@ -64,8 +63,9 @@ export const FullScreenForm = forwardRef<FullScreenFormHandle, FullScreenFormPro
          * still lets a Button fire on the first tap without swallowing it.
          */}
         <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-          <ScrollView
+          <KeyboardAwareScrollView
             ref={scrollRef}
+            bottomOffset={spacing.xl}
             style={styles.flex}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
@@ -73,14 +73,14 @@ export const FullScreenForm = forwardRef<FullScreenFormHandle, FullScreenFormPro
             showsVerticalScrollIndicator={false}
           >
             <View style={[styles.inner, constraint]}>{children}</View>
-          </ScrollView>
+          </KeyboardAwareScrollView>
         </TouchableWithoutFeedback>
         {footer ? (
           <View style={styles.footerHost}>
             <View style={[styles.footerConstraint, constraint]}>{footer}</View>
           </View>
         ) : null}
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 });

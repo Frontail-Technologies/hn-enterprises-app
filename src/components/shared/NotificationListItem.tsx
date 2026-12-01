@@ -104,9 +104,9 @@ function CategoryIcon({ category, color }: { category: NotificationCategory; col
 }
 
 function getCategoryTone(category: NotificationCategory, colors: ReturnType<typeof useTheme>['colors']) {
-  if (category === 'Attendance') return { color: colors.green, background: '#DCFCE7' };
+  if (category === 'Attendance') return { color: colors.green, background: colors.softGreen };
   if (category === 'Survey') return { color: colors.accent, background: colors.softBlue };
-  if (category === 'System') return { color: colors.muted, background: '#F1F5F9' };
+  if (category === 'System') return { color: colors.muted, background: colors.softSlate };
   return { color: colors.primary, background: colors.card };
 }
 

@@ -57,7 +57,7 @@ export default function ProfileScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.backButton}>
+    <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backButton}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

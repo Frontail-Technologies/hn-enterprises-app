@@ -63,7 +63,7 @@ export default function ComplaintsScreen() {
         title="Complaints"
         subtitle={formatCount(filteredComplaints.length, total, 'records')}
         left={
-          <Pressable onPress={() => router.back()} style={styles.headerAction}>
+          <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }
@@ -111,7 +111,7 @@ export default function ComplaintsScreen() {
                   setSearch('');
                   setSearchOpen(false);
                 }}
-                style={styles.headerAction}
+                style={styles.headerAction} hitSlop={8}
               >
                 <X size={20} color="#FFFFFF" />
               </Pressable>
@@ -128,7 +128,7 @@ export default function ComplaintsScreen() {
                   />
                 ))}
               </ScrollView>
-              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction}>
+              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction} hitSlop={8}>
                 <X size={20} color="#FFFFFF" />
               </Pressable>
             </View>

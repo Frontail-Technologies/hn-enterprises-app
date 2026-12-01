@@ -108,7 +108,7 @@ export default function NotificationsScreen() {
                 onOpenChange={setTypeSelectOpen}
                 onChange={setTypeFilter}
               />
-              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction}>
+              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction} hitSlop={8}>
                 <X size={20} color="#FFFFFF" />
               </Pressable>
             </View>
@@ -190,7 +190,7 @@ export default function NotificationsScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerAction}>
+    <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

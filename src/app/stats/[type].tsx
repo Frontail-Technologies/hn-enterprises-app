@@ -82,7 +82,7 @@ export default function StatDetailScreen() {
         bottomContent={
           searchOpen ? (
             <View style={styles.expandedRow}>
-              <Pressable onPress={() => setSearchOpen(false)} style={styles.headerButton}>
+              <Pressable onPress={() => setSearchOpen(false)} hitSlop={8} style={styles.headerButton}>
                 <ChevronLeft size={20} color="#FFFFFF" />
               </Pressable>
               <View style={styles.expandedContent}>
@@ -173,7 +173,7 @@ export default function StatDetailScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerButton}>
+    <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerButton}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

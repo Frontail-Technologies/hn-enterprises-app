@@ -112,26 +112,28 @@ export default function AttendanceHistoryScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerAction}>
+    <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );
 }
 
 function LegendDot({ label, color }: { label: string; color: string }) {
+  const { colors } = useTheme();
   return (
     <View style={styles.legendItem}>
       <View style={[styles.legendDot, { backgroundColor: color }]} />
-      <Text style={styles.legendText}>{label}</Text>
+      <Text style={[styles.legendText, { color: colors.muted }]}>{label}</Text>
     </View>
   );
 }
 
 function SmallStat({ label, value, color }: { label: string; value: string; color: string }) {
+  const { colors } = useTheme();
   return (
     <Card style={styles.smallStat}>
       <Text style={[styles.smallValue, { color }]}>{value}</Text>
-      <Text style={styles.smallLabel}>{label}</Text>
+      <Text style={[styles.smallLabel, { color: colors.muted }]}>{label}</Text>
     </Card>
   );
 }
@@ -142,7 +144,7 @@ function getDayStyle(status: string, colors: ReturnType<typeof useTheme>['colors
   if (status === 'Half Day') return { backgroundColor: colors.amber };
   if (status === 'Leave') return { backgroundColor: colors.blue };
   if (status === 'Absent') return { backgroundColor: colors.red };
-  if (status === 'Future') return { backgroundColor: '#F1F5F9' };
+  if (status === 'Future') return { backgroundColor: colors.softSlate };
   return { backgroundColor: 'transparent' };
 }
 
@@ -244,7 +246,6 @@ const styles = StyleSheet.create({
   },
   legendText: {
     ...typography.label,
-    color: '#64748B',
   },
   statsRow: {
     flexDirection: 'row',
@@ -263,6 +264,5 @@ const styles = StyleSheet.create({
   },
   smallLabel: {
     ...typography.label,
-    color: '#64748B',
   },
 });

@@ -101,7 +101,7 @@ export default function CustomerMapScreen() {
         title="Map"
         subtitle={query.isLoading ? "Loading..." : `${points.length} customer${points.length === 1 ? "" : "s"} with a location`}
         left={
-          <Pressable onPress={() => router.back()} style={styles.headerButton} accessibilityLabel="Go back">
+          <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerButton} accessibilityLabel="Go back">
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }

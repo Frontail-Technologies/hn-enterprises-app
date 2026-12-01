@@ -377,16 +377,16 @@ export function EvidenceUploader({
                 </View>
                 {readOnly ? null : (
                   <View style={styles.fileActions}>
-                    <Pressable onPress={() => replaceFile(file.id)} hitSlop={6}>
-                      <RefreshCcw size={16} color={colors.primary} />
+                    <Pressable onPress={() => replaceFile(file.id)} style={styles.fileAction} accessibilityLabel="Replace file">
+                      <RefreshCcw size={17} color={colors.primary} />
                     </Pressable>
                     {file.status === 'Failed' ? (
-                      <Pressable onPress={() => retryFile(file.id)} hitSlop={6}>
-                        <RotateCcw size={16} color={colors.red} />
+                      <Pressable onPress={() => retryFile(file.id)} style={styles.fileAction} accessibilityLabel="Retry upload">
+                        <RotateCcw size={17} color={colors.red} />
                       </Pressable>
                     ) : null}
-                    <Pressable onPress={() => setPendingRemoveId(file.id)} hitSlop={6}>
-                      <X size={16} color={colors.red} />
+                    <Pressable onPress={() => setPendingRemoveId(file.id)} style={styles.fileAction} accessibilityLabel="Remove file">
+                      <X size={18} color={colors.red} />
                     </Pressable>
                   </View>
                 )}
@@ -688,10 +688,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 17,
   },
+  // Side by side, 40dp each: stacked 16dp icons made it easy to hit Remove instead of Replace.
   fileActions: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingVertical: spacing.xs,
+  },
+  fileAction: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   previewBackdrop: {
     flex: 1,

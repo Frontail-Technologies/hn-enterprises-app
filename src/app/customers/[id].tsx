@@ -1,3 +1,4 @@
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { memo, ReactNode, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -23,7 +24,6 @@ import {
 import {
   Linking,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -92,7 +92,8 @@ function SectionPage({
 }) {
   return (
     <View style={styles.page}>
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.xl}
         style={styles.pageScroll}
         contentContainerStyle={styles.pageContent}
         nestedScrollEnabled
@@ -100,7 +101,7 @@ function SectionPage({
         keyboardShouldPersistTaps="handled"
       >
         <RevealGroup>{children}</RevealGroup>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       {footer}
     </View>
   );
@@ -626,8 +627,8 @@ function CustomerQuickActions({ customer }: { customer: CustomerRecord }) {
       label: "Call Customer",
       icon: Phone,
       onPress: () => {
-        if (connection.mobileNo)
-          void Linking.openURL(`tel:${connection.mobileNo}`);
+        if (connection.mobileNo) void Linking.openURL(`tel:${connection.mobileNo}`);
+        else showToast("No mobile number saved for this customer", "warning");
       },
     },
     {
@@ -806,7 +807,7 @@ function EmptyCustomer({ error, onRetry }: { error: unknown; onRetry: () => void
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerAction}>
+    <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

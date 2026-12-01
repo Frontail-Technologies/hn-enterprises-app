@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { Eye, FileText, Image as ImageIcon } from 'lucide-react-native';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { isImageFile } from '@/components/shared/EvidenceUploader';
+import { resolveMediaUrl } from '@/services/uploads.service';
 import { Card } from '@/components/ui/Card';
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -109,9 +110,20 @@ function DocumentSection({ customer }: { customer: CustomerRecord }) {
       {customer.documents.length ? (
         <View style={styles.documentList}>
           {customer.documents.map((document) => (
-            <View
+            <Pressable
               key={document.id}
-              style={[styles.documentRow, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
+              disabled={!document.evidence?.fileUrl && !document.evidence?.uri}
+              onPress={() => {
+                const url = resolveMediaUrl(document.evidence?.fileUrl) ?? document.evidence?.uri;
+                if (url) void Linking.openURL(url);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${document.fileName}`}
+              style={({ pressed }) => [
+                styles.documentRow,
+                { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
+                pressed && { opacity: 0.7 },
+              ]}
             >
               <View style={[styles.documentIcon, { backgroundColor: colors.softOrange }]}>
                 <FileText size={17} color={colors.primary} />
@@ -120,13 +132,18 @@ function DocumentSection({ customer }: { customer: CustomerRecord }) {
                 <Text style={[styles.documentTitle, { color: colors.text }]} numberOfLines={1}>
                   {document.fileName}
                 </Text>
-                <Text style={[typography.caption, { color: colors.muted }]}>Uploaded on {formatDate(customer.createdDate)}</Text>
+                <Text style={[typography.caption, { color: colors.muted }]} numberOfLines={1}>
+                  {[document.category, document.status, document.evidence?.uploadedOn ? formatDate(document.evidence.uploadedOn) : null]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
               </View>
-              <Text style={[typography.caption, { color: colors.muted }]}>180 KB</Text>
-              <View style={[styles.previewButton, { borderColor: colors.border }]}>
-                <Eye size={15} color={colors.accent} />
-              </View>
-            </View>
+              {document.evidence?.fileUrl || document.evidence?.uri ? (
+                <View style={[styles.previewButton, { borderColor: colors.border }]}>
+                  <Eye size={15} color={colors.accent} />
+                </View>
+              ) : null}
+            </Pressable>
           ))}
         </View>
       ) : (

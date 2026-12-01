@@ -106,7 +106,7 @@ export default function ActivityScreen() {
                 onOpenChange={setTypeSelectOpen}
                 onChange={setTypeFilter}
               />
-              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction}>
+              <Pressable onPress={() => setFilterOpen(false)} style={styles.headerAction} hitSlop={8}>
                 <X size={20} color="#FFFFFF" />
               </Pressable>
             </View>
@@ -167,7 +167,7 @@ export default function ActivityScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerAction}>
+    <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

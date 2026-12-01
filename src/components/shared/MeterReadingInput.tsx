@@ -49,6 +49,12 @@ export function MeterReadingInput({
             character={character}
             error={Boolean(error)}
             onChangeText={(nextValue) => handleChange(index, nextValue)}
+            onBackspaceEmpty={() => {
+              // Backspace in an empty box: clear the previous digit and go back to it.
+              if (index === 0) return;
+              handleChange(index - 1, '');
+              inputRefs.current[index - 1]?.focus();
+            }}
             inputRef={(node) => {
               inputRefs.current[index] = node;
             }}
@@ -64,11 +70,13 @@ function MeterDigitInput({
   character,
   error,
   onChangeText,
+  onBackspaceEmpty,
   inputRef,
 }: {
   character: string;
   error: boolean;
   onChangeText: (value: string) => void;
+  onBackspaceEmpty: () => void;
   inputRef: (node: TextInput | null) => void;
 }) {
   const { colors } = useTheme();
@@ -83,6 +91,9 @@ function MeterDigitInput({
       onFocus={onFocus}
       value={character === ' ' ? '' : character}
       onChangeText={onChangeText}
+      onKeyPress={(event) => {
+        if (event.nativeEvent.key === 'Backspace' && (character === ' ' || character === '')) onBackspaceEmpty();
+      }}
       keyboardType="number-pad"
       maxLength={1}
       selectTextOnFocus

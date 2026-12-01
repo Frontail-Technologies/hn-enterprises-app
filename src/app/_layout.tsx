@@ -13,6 +13,7 @@ import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -48,6 +49,7 @@ function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
       <SafeAreaProvider>
         <ThemeProvider>
           <ToastProvider>
@@ -74,6 +76,7 @@ function RootLayout() {
           </ToastProvider>
         </ThemeProvider>
       </SafeAreaProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

@@ -5,32 +5,26 @@ import {
   isValidElement,
   useCallback,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import {
   Keyboard,
-  KeyboardAvoidingView,
   LayoutChangeEvent,
   Platform,
   RefreshControl,
-  ScrollView,
   StyleProp,
   StyleSheet,
   TouchableWithoutFeedback,
   View,
   ViewStyle,
 } from "react-native";
-import { Edge, SafeAreaView } from "react-native-safe-area-context";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
+import { Edge, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { pagePadding, spacing } from "@/constants/spacing";
 import { ScrollIntoViewProvider } from "@/context/ScrollIntoViewContext";
 import { useTheme } from "@/context/ThemeContext";
 import { Reveal, getChildFlexStyle } from "./Reveal";
-
-type KeyboardScrollTarget = Parameters<
-  InstanceType<typeof ScrollView>["scrollResponderScrollNativeHandleToKeyboard"]
->[0];
 
 type ContentInset = "page" | "compact" | "none";
 
@@ -82,9 +76,9 @@ export function Screen({
   revealContent = true,
 }: ScreenProps) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const [footerHeight, setFooterHeight] = useState(0);
-  const scrollViewRef = useRef<ScrollView>(null);
   // Scrolling tab screens: room under the last item. Non-scrolling ones host
   // their own list (FlashList / ScrollView), which owns its bottom space, so
   // the body adds none: padding there showed as a band that cut the list off.
@@ -101,6 +95,8 @@ export function Screen({
 
   const safeEdges = edges.filter((edge) => {
     if (tabBarAware && edge === "bottom") return false;
+    // A footer paints the area behind the gesture bar itself (no two-tone strip).
+    if (bottomAccessory && edge === "bottom") return false;
     if (shouldStickFirstChild && edge === "top") return false;
     return true;
   });
@@ -145,29 +141,16 @@ export function Screen({
     setFooterHeight(event.nativeEvent.layout.height);
   }, []);
 
-  const scrollIntoView = useCallback(
-    (node: unknown) => {
-      if (!node) return;
-      scrollViewRef.current?.scrollResponderScrollNativeHandleToKeyboard(
-        node as KeyboardScrollTarget,
-        footerHeight + 24,
-        true,
-      );
-    },
-    [footerHeight],
-  );
 
   return (
     <SafeAreaView
       style={[styles.safeArea, { backgroundColor: colors.background }]}
       edges={safeEdges}
     >
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <View style={styles.flex}>
         {headerChild ? <View>{headerChild}</View> : null}
-        <ScrollIntoViewProvider value={scrollIntoView}>
+        {/* The keyboard-aware scroll view scrolls focused inputs into view itself. */}
+        <ScrollIntoViewProvider value={null}>
           {scroll ? (
             // Tap-outside-to-dismiss (canonical RN pattern): wrapping the
             // whole ScrollView means a tap anywhere in the visible scroll
@@ -183,8 +166,8 @@ export function Screen({
               }}
               accessible={false}
             >
-              <ScrollView
-                ref={scrollViewRef}
+              <KeyboardAwareScrollView
+                bottomOffset={spacing.xl}
                 style={styles.flex}
                 contentContainerStyle={[
                   styles.growContent,
@@ -209,7 +192,7 @@ export function Screen({
                 keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
               >
                 {revealedChildren}
-              </ScrollView>
+              </KeyboardAwareScrollView>
             </TouchableWithoutFeedback>
           ) : (
             // No TouchableWithoutFeedback here (unlike the `scroll` branch
@@ -235,9 +218,18 @@ export function Screen({
           )}
         </ScrollIntoViewProvider>
         {bottomAccessory ? (
-          <View onLayout={handleFooterLayout}>{bottomAccessory}</View>
+          <View
+            onLayout={handleFooterLayout}
+            style={
+              edges.includes("bottom")
+                ? { paddingBottom: insets.bottom, backgroundColor: colors.surface }
+                : undefined
+            }
+          >
+            {bottomAccessory}
+          </View>
         ) : null}
-      </KeyboardAvoidingView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -10,7 +10,7 @@ import type { ComplaintPriority, ComplaintRecord } from '@/services/complaints.s
 import { getRelativeTime } from '@/utils/date';
 
 function priorityTone(priority: ComplaintPriority, colors: ReturnType<typeof useTheme>['colors']) {
-  if (priority === 'high') return { color: colors.red, background: '#FEE2E2' };
+  if (priority === 'high') return { color: colors.red, background: colors.softRed };
   if (priority === 'medium') return { color: colors.primary, background: colors.softOrange };
   return { color: colors.blue, background: colors.softBlue };
 }

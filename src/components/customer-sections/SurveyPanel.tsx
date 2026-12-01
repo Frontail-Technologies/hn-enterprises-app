@@ -1,3 +1,4 @@
+import type { AppColors } from '@/constants/colors';
 import { AlertCircle, CheckCircle2, MapPin, XCircle } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -176,13 +177,13 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
               style={[
                 styles.workableCard,
                 {
-                  backgroundColor: getWorkableTone(option).background,
-                  borderColor: values.workableStatus === option ? getWorkableTone(option).color : colors.border,
+                  backgroundColor: getWorkableTone(option, colors).background,
+                  borderColor: values.workableStatus === option ? getWorkableTone(option, colors).color : colors.border,
                 },
               ]}
             >
               <WorkableIcon option={option} active={values.workableStatus === option} />
-              <Text style={[styles.optionText, { color: getWorkableTone(option).color }]}>
+              <Text style={[styles.optionText, { color: getWorkableTone(option, colors).color }]}>
                 {option}
               </Text>
             </Pressable>
@@ -275,7 +276,8 @@ export function useSurveyPanel(customer: CustomerRecord, onRefetch?: () => Promi
 }
 
 function WorkableIcon({ option, active }: { option: (typeof workableOptions)[number]; active: boolean }) {
-  const tone = getWorkableTone(option);
+  const { colors } = useTheme();
+  const tone = getWorkableTone(option, colors);
   const size = active ? 18 : 16;
 
   if (option === 'Workable') return <CheckCircle2 size={size} color={tone.color} />;
@@ -283,10 +285,10 @@ function WorkableIcon({ option, active }: { option: (typeof workableOptions)[num
   return <XCircle size={size} color={tone.color} />;
 }
 
-function getWorkableTone(option: (typeof workableOptions)[number]) {
-  if (option === 'Workable') return { color: '#16A34A', background: '#F0FDF4' };
-  if (option === 'Partially Workable') return { color: '#EA580C', background: '#FFF7ED' };
-  return { color: '#DC2626', background: '#FEF2F2' };
+function getWorkableTone(option: (typeof workableOptions)[number], colors: AppColors) {
+  if (option === 'Workable') return { color: colors.green, background: colors.softGreen };
+  if (option === 'Partially Workable') return { color: colors.primary, background: colors.softOrange };
+  return { color: colors.red, background: colors.softRed };
 }
 
 const styles = StyleSheet.create({

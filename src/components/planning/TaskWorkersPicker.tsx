@@ -51,7 +51,7 @@ export function TaskWorkersPicker({
           </Text>
           {disabled ? null : (
             <Pressable
-              hitSlop={8}
+              hitSlop={12}
               onPress={() => onChange(workers.filter((row) => keyOf(row) !== keyOf(worker)))}
               accessibilityLabel={`Remove ${worker.name}`}
             >
@@ -63,6 +63,7 @@ export function TaskWorkersPicker({
       {disabled ? null : (
         <Pressable
           onPress={() => setOpen(true)}
+          hitSlop={8}
           style={({ pressed }) => [styles.add, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
           accessibilityLabel={`Choose plumber or labour for ${taskLabel}`}
         >
@@ -126,8 +127,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: "dashed",
     borderRadius: radius.pill,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     paddingVertical: 3,
+    minHeight: 30,
   },
   addText: { ...typography.caption, fontSize: 12 },
   list: { gap: 0 },

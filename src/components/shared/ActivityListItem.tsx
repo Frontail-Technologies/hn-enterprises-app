@@ -190,10 +190,10 @@ function CategoryIcon({ category, color }: { category: ActivityDisplayCategory; 
 function getCategoryTone(category: ActivityDisplayCategory, colors: ReturnType<typeof useTheme>['colors']) {
   if (category === 'Survey') return { color: colors.accent, background: colors.softBlue };
   if (category === 'Customer') return { color: colors.accent, background: colors.softBlue };
-  if (category === 'DPR') return { color: colors.green, background: '#DCFCE7' };
-  if (category === 'Expense') return { color: colors.green, background: '#DCFCE7' };
-  if (category === 'Complaint') return { color: '#B91C1C', background: '#FEE2E2' };
-  if (category === 'System') return { color: colors.muted, background: '#F1F5F9' };
+  if (category === 'DPR') return { color: colors.green, background: colors.softGreen };
+  if (category === 'Expense') return { color: colors.green, background: colors.softGreen };
+  if (category === 'Complaint') return { color: colors.red, background: colors.softRed };
+  if (category === 'System') return { color: colors.muted, background: colors.softSlate };
   return { color: colors.primary, background: colors.softOrange };
 }
 

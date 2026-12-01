@@ -197,7 +197,7 @@ export default function ExpensesScreen() {
                     onRightIconPress={() => setSearch("")}
                   />
                 </View>
-                <Pressable onPress={() => setSearchOpen(false)} style={styles.headerAction}>
+                <Pressable onPress={() => setSearchOpen(false)} style={styles.headerAction} hitSlop={8}>
                   <X size={20} color="#FFFFFF" />
                 </Pressable>
               </View>

@@ -40,7 +40,7 @@ export default function WorkProgressUpdateScreen() {
         <AppHeader
           title="Update Work"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -58,7 +58,7 @@ export default function WorkProgressUpdateScreen() {
         <AppHeader
           title="Update Work"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -84,7 +84,7 @@ export default function WorkProgressUpdateScreen() {
         <AppHeader
           title="Update Work"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -149,7 +149,7 @@ function WorkProgressUpdateForm({
         title="Update Work"
         subtitle={`${record.customerName} : ${record.currentStage}`}
         left={
-          <Pressable onPress={() => router.back()} style={styles.headerAction}>
+          <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }

@@ -1,3 +1,4 @@
+import { useKeyboardState } from 'react-native-keyboard-controller';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react-native';
 import { PropsWithChildren, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
@@ -57,6 +58,8 @@ export function ToastProvider({ children }: PropsWithChildren) {
   }, [current, opacity, advance]);
 
   const value = useMemo(() => ({ showToast }), [showToast]);
+  // Above the keyboard while typing, so save errors in a form are seen.
+  const keyboardHeight = useKeyboardState((state) => (state.isVisible ? state.height : 0));
   const tone = current?.tone ?? 'info';
   const toneColor =
     tone === 'success'
@@ -74,7 +77,7 @@ export function ToastProvider({ children }: PropsWithChildren) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Animated.View pointerEvents="none" style={[styles.container, { opacity, bottom: insets.bottom + 84 }]}>
+      <Animated.View pointerEvents="none" style={[styles.container, { opacity, bottom: keyboardHeight > 0 ? keyboardHeight + 16 : insets.bottom + 84 }]}>
         {current ? (
           <View
             style={[

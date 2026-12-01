@@ -240,7 +240,7 @@ export default function DprScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerButton} accessibilityLabel="Go back">
+    <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerButton} accessibilityLabel="Go back">
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

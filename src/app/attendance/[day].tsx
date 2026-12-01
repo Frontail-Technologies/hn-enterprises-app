@@ -49,7 +49,7 @@ export default function AttendanceDayDetailScreen() {
       <AppHeader
         title={isToday ? "Today's Attendance" : 'Attendance Detail'}
         left={
-          <Pressable onPress={() => router.back()} style={styles.backButton}>
+          <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backButton}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }
@@ -123,7 +123,7 @@ function getStatusColor(status: string, colors: ReturnType<typeof useTheme>['col
 }
 
 function getStatusSoftColor(status: string, colors: ReturnType<typeof useTheme>['colors']) {
-  if (status === 'Absent') return '#FEE2E2';
+  if (status === 'Absent') return colors.softRed;
   if (status === 'Late') return colors.softOrange;
   if (status === 'Half Day') return colors.softOrange;
   if (status === 'Leave') return colors.softBlue;

@@ -62,7 +62,7 @@ export default function WorkQueueScreen() {
         title="Work Queue"
         subtitle={formatCount(records.length, total, 'work-progress records')}
         left={
-          <Pressable onPress={() => router.back()} style={styles.headerAction}>
+          <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }

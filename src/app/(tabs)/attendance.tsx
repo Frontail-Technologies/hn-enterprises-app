@@ -162,7 +162,7 @@ export default function AttendanceScreen() {
             onPress={() =>
               guardNavigation(() => router.push("/attendance/history"))
             }
-            style={styles.headerAction}
+            style={styles.headerAction} hitSlop={8}
           >
             <CalendarDays size={21} color="#FFFFFF" />
           </Pressable>
@@ -185,7 +185,7 @@ export default function AttendanceScreen() {
       ) : isCheckedInToday && checkInLocation ? (
         <View style={styles.content}>
           <Card style={styles.markedCard}>
-            <View style={[styles.successIcon, { backgroundColor: "#DCFCE7" }]}>
+            <View style={[styles.successIcon, { backgroundColor: colors.softGreen }]}>
               <CheckCircle2 size={24} color={colors.green} />
             </View>
             <View style={styles.copy}>

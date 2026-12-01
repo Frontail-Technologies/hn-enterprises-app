@@ -53,7 +53,7 @@ export default function AllStatsScreen() {
 
 function BackButton() {
   return (
-    <Pressable onPress={() => router.back()} style={styles.headerButton}>
+    <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerButton}>
       <ArrowLeft size={22} color="#FFFFFF" />
     </Pressable>
   );

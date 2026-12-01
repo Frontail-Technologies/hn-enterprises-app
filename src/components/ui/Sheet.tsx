@@ -212,7 +212,10 @@ export function Sheet({
       animationConfigs={animationConfigs}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
+      // Not "adjustResize": the app is edge-to-edge, so Android never resizes
+      // the window and the sheet would stay under the keyboard. In the default
+      // (pan) mode the sheet lifts itself by the keyboard height.
+      android_keyboardInputMode="adjustPan"
       backdropComponent={renderBackdrop}
       handleComponent={renderHandle}
       footerComponent={renderFooter}

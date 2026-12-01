@@ -84,7 +84,7 @@ export function Input({
           <TextInput ref={ref} {...fieldProps} />
         )}
         {rightIcon ? (
-          <Pressable style={styles.iconRight} onPress={onRightIconPress}>
+          <Pressable style={styles.iconRight} onPress={onRightIconPress} hitSlop={6}>
             {rightIcon}
           </Pressable>
         ) : null}
@@ -133,6 +133,9 @@ const styles = StyleSheet.create({
     width: 40,
   },
   iconRight: {
-    paddingRight: 14,
+    alignSelf: 'stretch',
+    minWidth: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

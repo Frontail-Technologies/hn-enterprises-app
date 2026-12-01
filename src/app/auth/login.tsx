@@ -1,3 +1,4 @@
+import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { Redirect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -40,13 +41,13 @@ export default function LoginScreen() {
           <>
             <LoginForm onForgotPassword={() => setResetMode(true)} />
             <Text style={[styles.supportText, { color: colors.muted }]}>
-              Need help? <Text style={{ color: colors.accent }}>Contact Support</Text>
+              Need help? Contact your admin or site manager.
             </Text>
           </>
         )}
       </Card>
 
-      <Text style={[styles.version, { color: colors.muted }]}>v 1.0.0</Text>
+      <Text style={[styles.version, { color: colors.muted }]}>v {Constants.expoConfig?.version ?? ""}</Text>
     </Screen>
   );
 }

@@ -104,10 +104,10 @@ function getPipeDisplayStatus(pipe: LmcPipeRecord) {
 }
 
 function getPipeTone(status: string, colors: ReturnType<typeof useTheme>['colors']) {
-  if (status === 'Completed') return { color: colors.green, background: '#DCFCE7' };
+  if (status === 'Completed') return { color: colors.green, background: colors.softGreen };
   if (status === 'In Progress' || status === 'Testing Done') return { color: colors.accent, background: colors.softBlue };
   if (status === 'Laying' || status === 'Pending') return { color: colors.primary, background: colors.softOrange };
-  return { color: colors.muted, background: '#F1F5F9' };
+  return { color: colors.muted, background: colors.softSlate };
 }
 
 const styles = StyleSheet.create({

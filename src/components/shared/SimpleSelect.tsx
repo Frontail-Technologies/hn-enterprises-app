@@ -148,7 +148,7 @@ export function SimpleSelect<T extends string>({
                       pressed && { opacity: 0.7 },
                     ]}
                   >
-                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]}>
+                    <Text style={[styles.optionText, { color: active ? colors.primary : colors.text }]} numberOfLines={2}>
                       {option.label}
                     </Text>
                     {active ? <Check size={18} color={colors.primary} /> : null}
@@ -217,5 +217,6 @@ const styles = StyleSheet.create({
   },
   optionText: {
     ...typography.body,
+    flex: 1,
   },
 });

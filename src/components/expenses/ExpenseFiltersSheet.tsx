@@ -110,7 +110,7 @@ export function ExpenseFiltersSheet({
                   pressed && { opacity: 0.7 },
                 ]}
               >
-                <Text style={[typography.body, { color: colors.text }]} numberOfLines={1}>
+                <Text style={[typography.body, { flex: 1, color: colors.text }]} numberOfLines={1}>
                   {value}
                 </Text>
                 {selected ? <Check size={17} color={colors.primary} /> : null}

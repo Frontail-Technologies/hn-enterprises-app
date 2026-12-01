@@ -50,7 +50,7 @@ export default function WorkProgressDetailScreen() {
         <AppHeader
           title="Work Detail"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -69,7 +69,7 @@ export default function WorkProgressDetailScreen() {
         <AppHeader
           title="Work Detail"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -90,7 +90,7 @@ export default function WorkProgressDetailScreen() {
         <AppHeader
           title="Work Detail"
           left={
-            <Pressable onPress={() => router.back()} style={styles.headerAction}>
+            <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
               <ArrowLeft size={22} color="#FFFFFF" />
             </Pressable>
           }
@@ -111,7 +111,7 @@ export default function WorkProgressDetailScreen() {
         title={record.currentStage}
         subtitle={`${record.customerName} : ${record.bpTrNumber}`}
         left={
-          <Pressable onPress={() => router.back()} style={styles.headerAction}>
+          <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8}>
             <ArrowLeft size={22} color="#FFFFFF" />
           </Pressable>
         }

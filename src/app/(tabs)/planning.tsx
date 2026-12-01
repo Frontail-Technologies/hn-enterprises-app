@@ -120,7 +120,7 @@ export default function PlanningOverviewScreen() {
                 <View style={styles.expandedContent}>
                   <PlanningDateNav date={date} onChange={setDate} />
                 </View>
-                <Pressable onPress={() => setDateOpen(false)} style={styles.headerAction} accessibilityLabel="Close date">
+                <Pressable onPress={() => setDateOpen(false)} style={styles.headerAction} hitSlop={8} accessibilityLabel="Close date">
                   <X size={20} color="#FFFFFF" />
                 </Pressable>
               </View>
