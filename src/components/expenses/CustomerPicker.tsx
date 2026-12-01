@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Input } from '@/components/ui/Input';
+import { FLOATING_FIELD_HEIGHT, FloatingLabel } from '@/components/ui/FloatingLabel';
 import { Sheet } from '@/components/ui/Sheet';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { radius, spacing } from '@/constants/spacing';
@@ -46,14 +47,20 @@ export function CustomerPicker({
   return (
     <>
       <Pressable onPress={() => onOpenChange(true)} style={styles.trigger}>
-        <View style={[styles.triggerBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View
+          style={[
+            styles.triggerBox,
+            { backgroundColor: colors.card, borderColor: open ? colors.primary : colors.border, borderWidth: open ? 1.5 : 1 },
+          ]}
+        >
           <View style={styles.triggerCopy}>
-            <Text style={[styles.label, { color: colors.muted }]}>Customer (optional)</Text>
-            <Text style={[styles.value, { color: value ? colors.text : colors.muted }]} numberOfLines={1}>
-              {value ? formatCustomerDisplay(value) : 'Select customer'}
+            <Text style={[styles.value, { color: colors.text }]} numberOfLines={1}>
+              {value ? formatCustomerDisplay(value) : ''}
             </Text>
           </View>
-          <ChevronDown size={17} color={colors.muted} />
+          <ChevronDown size={17} color={open ? colors.primary : colors.muted} />
+          {/* Same floating label as every other field. */}
+          <FloatingLabel label="Customer (optional)" raised={Boolean(value) || open} color={open ? colors.primary : colors.muted} />
         </View>
         {value ? (
           <Pressable onPress={onClear} hitSlop={8} style={styles.clearButton}>
@@ -134,7 +141,7 @@ const styles = StyleSheet.create({
   },
   triggerBox: {
     flex: 1,
-    minHeight: 48,
+    minHeight: FLOATING_FIELD_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -154,8 +161,8 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   value: {
-    ...typography.label,
-    fontSize: 13,
+    ...typography.body,
+    fontSize: 15,
   },
   clearButton: {
     paddingHorizontal: spacing.xs,

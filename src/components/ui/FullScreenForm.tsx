@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   },
   inner: {
     width: '100%',
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.md,
     gap: spacing.md,
   },
   footerHost: {
