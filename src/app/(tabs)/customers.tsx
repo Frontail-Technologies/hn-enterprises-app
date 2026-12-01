@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { guardNavigation } from "@/lib/navigation";
 import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, UserPlus, X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View, RefreshControl } from "react-native";
 
 import { AppHeader } from "@/components/shared/AppHeader";
 import { PAGINATION_OVERLAY_SPACE, PaginationOverlay } from "@/components/shared/PaginationOverlay";
@@ -68,6 +68,16 @@ export default function CustomersScreen() {
   const noProjects = useHasNoProjects();
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  // Pull down on the list to reload it.
+  const [refreshing, setRefreshing] = useState(false);
+  const pullToRefresh = async () => {
+    setRefreshing(true);
+    try {
+      await refetch();
+    } finally {
+      setRefreshing(false);
+    }
+  };
   const hasQueryOrFilter = search.trim().length > 0 || activeFilterCount > 0;
   const showSpinner = filteredRows.length > 0 && isFetchingNextPage;
   const showRetry = filteredRows.length > 0 && !isFetchingNextPage && isError && hasNextPage;
@@ -212,6 +222,15 @@ export default function CustomersScreen() {
               contentContainerStyle={showPaginationFooter ? styles.listContentWithFooter : styles.listContent}
               onEndReachedThreshold={0.4}
               onEndReached={loadMore}
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={() => void pullToRefresh()}
+                  tintColor={colors.primaryDark}
+                  colors={[colors.primaryDark]}
+                  progressBackgroundColor={colors.card}
+                />
+              }
             />
           </ScrollableTable>
         )}
