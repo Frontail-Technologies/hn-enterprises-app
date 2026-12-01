@@ -4,7 +4,7 @@ import Svg, { Circle, Path, Rect } from "react-native-svg";
  * Bottom tab icons: an outline when the tab is idle, a solid (filled) shape
  * when it is the active tab. Drawn on a 24x24 grid.
  */
-export type TabIconName = "home" | "attendance" | "customers" | "planning" | "expenses";
+export type TabIconName = "home" | "attendance" | "explore" | "customers" | "planning" | "expenses";
 
 type Props = { name: TabIconName; active: boolean; color: string; size?: number; /** Tab bar background, used for details cut into a filled icon. */ cutColor?: string };
 
@@ -35,6 +35,15 @@ export function TabBarIcon({ name, active, color, size = 26, cutColor = "#ffffff
           <Path d="M8 3v4M16 3v4" fill="none" {...stroke} />
           <Path d="M3.5 9.8h17" fill="none" {...(active ? cut : stroke)} />
           <Path d="M8.6 14.6l2.2 2.2 4.6-4.6" fill="none" {...(active ? cut : stroke)} />
+        </>
+      ) : null}
+
+      {name === "explore" ? (
+        <>
+          <Rect x={3.5} y={3.5} width={7.4} height={7.4} rx={2} fill={active ? color : "none"} {...stroke} />
+          <Rect x={13.1} y={3.5} width={7.4} height={7.4} rx={2} fill={active ? color : "none"} {...stroke} />
+          <Rect x={3.5} y={13.1} width={7.4} height={7.4} rx={2} fill={active ? color : "none"} {...stroke} />
+          <Circle cx={16.8} cy={16.8} r={3.9} fill={active ? color : "none"} {...stroke} />
         </>
       ) : null}
 

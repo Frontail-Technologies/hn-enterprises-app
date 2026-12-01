@@ -24,7 +24,7 @@ import { expensesApi } from "@/services/expenses.service";
 
 const PREFETCH_PAGE_SIZE = 100;
 
-const ROOT_TABS = ["home", "attendance", "customers", "planning", "expenses"];
+const ROOT_TABS = ["home", "explore", "customers", "planning", "expenses"];
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
@@ -105,11 +105,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="attendance"
+        name="explore"
         options={{
-          title: "Attendance",
+          title: "Explore",
           tabBarIcon: ({ color, focused }) => (
-            <TabIcon focused={focused} name="attendance" color={color} />
+            <TabIcon focused={focused} name="explore" color={color} />
           ),
         }}
       />

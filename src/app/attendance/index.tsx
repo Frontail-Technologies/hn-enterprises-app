@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import {
+  ArrowLeft,
   CalendarDays,
   CheckCircle2,
   MapPin,
@@ -150,13 +151,17 @@ export default function AttendanceScreen() {
   return (
     <Screen
       scroll
-      tabBarAware
       edges={["bottom"]}
       contentStyle={styles.screen}
       onRefresh={refetch}
     >
       <AppHeader
         title="Attendance"
+        left={
+          <Pressable onPress={() => router.back()} style={styles.headerAction} hitSlop={8} accessibilityLabel="Go back">
+            <ArrowLeft size={22} color="#FFFFFF" />
+          </Pressable>
+        }
         right={
           <Pressable
             onPress={() =>

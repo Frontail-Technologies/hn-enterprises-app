@@ -7,10 +7,11 @@ import { useTheme } from "@/context/ThemeContext";
 type CardProps = PropsWithChildren<{
   style?: StyleProp<ViewStyle>;
   elevated?: boolean;
+  /** Kept for old call sites: cards have no border any more (white on the grey page). */
   flat?: boolean;
 }>;
 
-export function Card({ children, style, elevated, flat }: CardProps) {
+export function Card({ children, style, elevated }: CardProps) {
   const { colors } = useTheme();
 
   return (
@@ -18,7 +19,6 @@ export function Card({ children, style, elevated, flat }: CardProps) {
       style={[
         styles.card,
         { backgroundColor: colors.card },
-        flat ? null : { borderWidth: 1, borderColor: colors.border },
         elevated && styles.elevated,
         style,
       ]}
