@@ -452,6 +452,7 @@ export default function CustomerWorkspaceScreen() {
       name={params.name}
       trBp={params.trBp}
       project={params.project}
+      focused={Boolean(params.section)}
     />
   );
 }
@@ -510,6 +511,8 @@ function CustomerWorkspaceContent({
     isMounted,
     selectTab: handleTabChange,
   } = useSwipeableTabs(tabKeys, initialSection && tabKeys.includes(initialSection) ? initialSection : undefined);
+  // Opened from Field Activity: only that stage, no tab bar / swiping.
+  const focusedTab = initialSection ? tabs.find((tab) => tab.key === initialSection) : undefined;
 
   return (
     <Screen
@@ -520,11 +523,16 @@ function CustomerWorkspaceContent({
       <StickyHeaderGroup>
         <AppHeader
           title={connection.customerName}
-          subtitle={[connection.trBpNo, customer.projectName].filter(Boolean).join(" : ")}
+          subtitle={
+            focusedTab
+              ? [focusedTab.label, connection.trBpNo].filter(Boolean).join(" : ")
+              : [connection.trBpNo, customer.projectName].filter(Boolean).join(" : ")
+          }
           left={<BackButton />}
-          style={styles.header}
+          style={focusedTab ? undefined : styles.header}
         />
 
+        {focusedTab ? null : (
         <SectionTabBar
           tabs={tabs.map((tab) => {
             const completionKey = SECTION_COMPLETION_KEY[tab.key];
@@ -541,6 +549,7 @@ function CustomerWorkspaceContent({
           onChange={handleTabChange}
           surface
         />
+        )}
       </StickyHeaderGroup>
 
       {!canEdit ? (
@@ -552,18 +561,24 @@ function CustomerWorkspaceContent({
         </View>
       ) : null}
 
-      <PagerView
-        ref={pagerRef}
-        style={styles.pager}
-        initialPage={initialIndex}
-        onPageSelected={onPageSelected}
-      >
-        {tabs.map((tab) => (
-          <View key={tab.key} style={styles.page}>
-            {isMounted(tab.key) ? tab.render() : null}
-          </View>
-        ))}
-      </PagerView>
+      {focusedTab ? (
+        <View style={styles.pager}>
+          <View style={styles.page}>{focusedTab.render()}</View>
+        </View>
+      ) : (
+        <PagerView
+          ref={pagerRef}
+          style={styles.pager}
+          initialPage={initialIndex}
+          onPageSelected={onPageSelected}
+        >
+          {tabs.map((tab) => (
+            <View key={tab.key} style={styles.page}>
+              {isMounted(tab.key) ? tab.render() : null}
+            </View>
+          ))}
+        </PagerView>
+      )}
     </Screen>
   );
 }
@@ -572,10 +587,12 @@ function CustomerWorkspaceSkeleton({
   name,
   trBp,
   project,
+  focused,
 }: {
   name?: string;
   trBp?: string;
   project?: string;
+  focused?: boolean;
 }) {
   return (
     <Screen
@@ -591,6 +608,7 @@ function CustomerWorkspaceSkeleton({
           style={styles.header}
         />
 
+        {focused ? null : (
         <SectionTabBar
           tabs={FIXED_SECTIONS.map((section) => ({
             key: section.key,
@@ -601,6 +619,7 @@ function CustomerWorkspaceSkeleton({
           onChange={() => {}}
           surface
         />
+        )}
       </StickyHeaderGroup>
 
       <View style={styles.pager}>
