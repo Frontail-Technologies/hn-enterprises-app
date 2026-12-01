@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
   },
   skeletonCard: {
     gap: spacing.sm,
-    borderWidth: 1,
     borderRadius: 12,
     padding: spacing.md,
   },

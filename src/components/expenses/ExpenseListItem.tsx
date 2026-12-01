@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     gap: spacing.md,
-    borderWidth: 1,
     borderRadius: radius.sm,
     padding: spacing.md,
   },

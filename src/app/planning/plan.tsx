@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
   info: { gap: 2, paddingHorizontal: spacing.xs },
   infoTitle: { ...typography.bodyMedium, fontSize: 16, lineHeight: 22 },
   skeletonBlock: { gap: spacing.md },
-  taskList: { borderWidth: 1, borderRadius: radius.md, overflow: "hidden" },
+  taskList: { borderRadius: radius.md, overflow: "hidden" },
   taskRow: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   taskTop: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   taskLabel: { ...typography.bodyMedium, fontSize: 14, flex: 1 },

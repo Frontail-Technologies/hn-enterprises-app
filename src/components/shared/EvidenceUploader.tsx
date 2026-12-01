@@ -351,7 +351,7 @@ export function EvidenceUploader({
             const progress = progressById[file.id];
 
             return (
-              <View key={file.id} style={[styles.fileItem, { backgroundColor: colors.card, borderColor: colors.border }]}>
+              <View key={file.id} style={[styles.fileItem, { backgroundColor: colors.surfaceMuted }]}>
                 <Pressable onPress={() => setPreviewFile(file)} style={[styles.thumb, { backgroundColor: colors.surfaceMuted }]}>
                   {isImage && file.uri ? (
                     <Image source={{ uri: file.uri }} style={styles.thumbImage} contentFit="cover" />
@@ -662,7 +662,6 @@ const styles = StyleSheet.create({
     minHeight: 84,
     flexDirection: 'row',
     gap: spacing.sm,
-    borderWidth: 1,
     borderRadius: radius.md,
     padding: spacing.sm,
   },

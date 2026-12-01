@@ -25,7 +25,7 @@ export function useLmcPipelinePanel(customer: CustomerRecord, onRefetch?: () => 
             onPress={() => setEditingPipeId(pipe.id)}
             style={({ pressed }) => [
               styles.pipeCard,
-              { backgroundColor: colors.card, borderColor: colors.border },
+              { backgroundColor: colors.surfaceMuted },
               pressed && { opacity: 0.84 },
             ]}
           >
@@ -115,7 +115,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   pipeCard: {
-    borderWidth: 1,
     borderRadius: radius.sm,
     padding: spacing.sm,
   },
