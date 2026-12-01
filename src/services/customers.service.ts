@@ -728,3 +728,23 @@ export function scanMeterPhoto(photo: { uri: string; mimeType: string }, custome
   if (customerId) formData.append("customerId", customerId);
   return apiRequestFormData<MeterScanResult>("/customers/meter-scan", formData, { timeoutMs: 90000 });
 }
+
+export type FieldCustomerInput = {
+  projectId: string;
+  trBpNumber: string;
+  customerName: string;
+  mobileNumber?: string;
+  fullAddress?: string;
+  connectionType?: string;
+  houseType?: string;
+  scheme?: string;
+  plumberId?: string;
+};
+
+/** Mobile "Add customer": a supervisor adds a customer to one of their projects. */
+export function createFieldCustomer(input: FieldCustomerInput) {
+  return apiRequest<{ id: string; customerName: string; trBpNumber: string }>("/customers/field", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}

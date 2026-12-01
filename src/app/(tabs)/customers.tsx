@@ -1,7 +1,7 @@
 import { FlashList } from "@shopify/flash-list";
 import { router, type Href } from "expo-router";
 import { guardNavigation } from "@/lib/navigation";
-import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react-native";
+import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, UserPlus, X } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -81,6 +81,12 @@ export default function CustomersScreen() {
           searchOpen
             ? undefined
             : [
+                {
+                  key: 'add',
+                  icon: UserPlus,
+                  accessibilityLabel: 'Add customer',
+                  onPress: () => guardNavigation(() => router.push('/customers/new' as Href)),
+                },
                 {
                   key: 'search',
                   icon: Search,
