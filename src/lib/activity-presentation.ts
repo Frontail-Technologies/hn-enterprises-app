@@ -42,9 +42,7 @@ export function activityRoute(entry: ActivityEntry): Href | null {
   }
 
   if (entry.type === "work_progress" || entry.type === "survey") {
-    return customerId
-      ? ({ pathname: "/work/[id]", params: { id: customerId } } as Href)
-      : ({ pathname: "/work" } as Href);
+    return customerId ? ({ pathname: "/work/[id]", params: { id: customerId } } as Href) : null;
   }
 
   // customer / complaint / dpr / anything else with a customer → Customer Detail

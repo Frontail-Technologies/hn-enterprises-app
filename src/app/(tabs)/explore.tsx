@@ -16,7 +16,7 @@ type Tile = { icon: ExploreIconName; label: string; href: Href };
 const TILES: Tile[] = [
   { icon: "field", label: "Field Activity", href: "/field" as Href },
   { icon: "map", label: "Map", href: "/map" as Href },
-  { icon: "work", label: "Work Progress", href: "/work" as Href },
+  { icon: "customers", label: "Customers", href: "/customers" },
   { icon: "complaints", label: "Complaints", href: "/complaints" as Href },
   { icon: "stats", label: "Stats", href: "/stats" as Href },
   { icon: "attendance", label: "Attendance", href: "/attendance" as Href },
