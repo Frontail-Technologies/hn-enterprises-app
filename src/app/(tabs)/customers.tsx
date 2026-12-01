@@ -1,9 +1,10 @@
+import { CUSTOMER_STAGES, customerStage } from "@/constants/customerStages";
 import { FlashList } from "@shopify/flash-list";
 import { router, type Href } from "expo-router";
 import { guardNavigation } from "@/lib/navigation";
 import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, UserPlus, X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View, RefreshControl } from "react-native";
+import { Pressable, StyleSheet, Text, View, RefreshControl, ScrollView } from "react-native";
 
 import { AppHeader } from "@/components/shared/AppHeader";
 import { PAGINATION_OVERLAY_SPACE, PaginationOverlay } from "@/components/shared/PaginationOverlay";
@@ -149,6 +150,15 @@ export default function CustomersScreen() {
         {isLoading ? "Loading customers…" : formatCount(filteredRows.length, total, "customers")}
       </Text>
 
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.legendScroll} contentContainerStyle={styles.legend}>
+        {CUSTOMER_STAGES.map((stage) => (
+          <View key={stage.key} style={styles.legendItem}>
+            <View style={[styles.legendDot, { backgroundColor: stage.color }]} />
+            <Text style={[styles.legendText, { color: colors.muted }]}>{stage.label}</Text>
+          </View>
+        ))}
+      </ScrollView>
+
       <View style={styles.tableCard}>
         {isLoading ? (
           <TableSkeleton
@@ -293,6 +303,7 @@ function CustomerTableRow({
   verticalDivider: string;
 }) {
   const { colors } = useTheme();
+  const stage = customerStage(row.stage);
 
   return (
     <Pressable
@@ -307,6 +318,13 @@ function CustomerTableRow({
         },
       ]}
     >
+      {stage ? (
+        <>
+          {/* Work stage: light tint over the row and a stripe on its left edge. */}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `${stage.color}14` }]} />
+          <View pointerEvents="none" style={[styles.stageStripe, { backgroundColor: stage.color }]} />
+        </>
+      ) : null}
       {CUSTOMER_TABLE_COLUMNS.map((column, index) => {
         const emphasized = EMPHASIZED_COLUMN_STYLE[column.key];
 
@@ -336,6 +354,35 @@ function CustomerTableRow({
 }
 
 const styles = StyleSheet.create({
+  stageStripe: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+  },
+  // flexGrow 0: a horizontal ScrollView would otherwise take the column's spare height.
+  legendScroll: {
+    flexGrow: 0,
+  },
+  legend: {
+    gap: spacing.md,
+    paddingVertical: 2,
+    paddingRight: spacing.md,
+  },
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+  },
+  legendDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 3,
+  },
+  legendText: {
+    fontSize: 11,
+  },
   screen: {
     flex: 1,
     gap: spacing.md,

@@ -34,6 +34,7 @@ export function useCustomersGrid() {
     () =>
       customers.map((customer) => ({
         id: customer.id,
+        stage: customer.stage ?? null,
         trBpNo: customer.customerConnection.trBpNo,
         customerName: customer.customerConnection.customerName,
         fullAddress: customer.customerConnection.fullAddress,

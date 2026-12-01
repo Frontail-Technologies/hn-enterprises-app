@@ -2,6 +2,8 @@ import type { EvidenceFile } from '@/types/evidence';
 
 export type CustomerGridRow = {
   id: string;
+  /** Furthest work stage (row colour). */
+  stage?: string | null;
   trBpNo: string;
   customerName: string;
   fullAddress: string;
@@ -272,6 +274,8 @@ export type CustomerRecord = {
   createdDate: string;
   /** Who added the customer (user id). */
   createdBy?: string | null;
+  /** Furthest work stage, from the list endpoint (row colour). */
+  stage?: string | null;
   customerConnection: CustomerConnectionDetails;
   survey: CustomerSurvey;
   giMeasurements: GiMeasurements;

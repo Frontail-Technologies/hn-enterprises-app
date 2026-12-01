@@ -127,6 +127,8 @@ type BackendCustomer = {
   status: BackendCustomerStatus;
   createdAt: string;
   createdBy?: string | null;
+  /** Furthest work stage (list rows). */
+  stage?: string | null;
   survey: Record<string, unknown> | null;
   giMeasurements: Record<string, unknown> | null;
   valvesRegulators: Record<string, unknown> | null;
@@ -398,6 +400,7 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     city: raw.city ?? "",
     createdDate: toDateOnly(raw.createdAt),
     createdBy: raw.createdBy ?? null,
+    stage: raw.stage ?? null,
     customerConnection: connection,
     survey: survey
       ? {
