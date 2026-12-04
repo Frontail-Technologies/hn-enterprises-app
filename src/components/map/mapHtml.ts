@@ -33,12 +33,12 @@ export function buildCustomerMapHtml() {
   var PINS = ${JSON.stringify(pins)};
   var COLORS = ${JSON.stringify(colors)};
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
-  // Locked to India: no panning outside it, no zooming out past all of India.
+  // Shown when there are no pins to fit. The map itself moves and zooms freely.
   var INDIA = L.latLngBounds([5.5, 67.5], [37.8, 98]);
-  var map = L.map('map', { zoomControl: false, maxZoom: 19, maxBounds: INDIA, maxBoundsViscosity: 1 }).fitBounds(INDIA);
-  function lockZoom() { map.setMinZoom(Math.max(map.getBoundsZoom(INDIA, true), 3)); }
-  lockZoom();
-  map.on('resize', lockZoom);
+  var map = L.map('map', { zoomControl: false, minZoom: 3, maxZoom: 19, worldCopyJump: true }).fitBounds(INDIA);
+  // Pins that arrived before the WebView had its size: fit them once it does.
+  var refit = false;
+  map.on('resize', function () { if (refit) window.hnMap.fitAll(); });
   var layers = {
     clean: L.layerGroup([
       L.tileLayer(ESRI + '/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 19, attribution: 'Esri, OpenStreetMap' }),
@@ -63,6 +63,8 @@ export function buildCustomerMapHtml() {
       markers.clearLayers();
       lastPoints = [];
       points.forEach(function (p) {
+        // One bad location must not stop the other pins.
+        if (typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat + p.lng)) return;
         var done = stageKey ? p.done.indexOf(stageKey) >= 0 : false;
         if (stageKey && ((done && !showDone) || (!done && !showPending))) return;
         var kind = !stageKey ? 'customer' : done ? 'done' : 'pending';
@@ -75,6 +77,9 @@ export function buildCustomerMapHtml() {
       if (fit) window.hnMap.fitAll();
     },
     fitAll: function () {
+      var size = map.getSize();
+      refit = !size.x || !size.y;
+      if (refit) return;
       if (lastPoints.length) map.fitBounds(lastPoints, { padding: [48, 48], maxZoom: 17 });
       else map.fitBounds(INDIA);
     },

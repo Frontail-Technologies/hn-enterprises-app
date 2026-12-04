@@ -20,7 +20,7 @@ import { useToast } from "@/context/ToastContext";
 import { useAuthGuard } from "@/hooks/useAuthGuard";
 import { useCurrentLocation } from "@/hooks/useCurrentLocation";
 import { guardNavigation } from "@/lib/navigation";
-import { useCustomerMapQuery } from "@/queries";
+import { useCustomerMapQuery, useCustomerTotalQuery } from "@/queries";
 import { MAP_STAGES, type CustomerMapPoint } from "@/services/customerMap.service";
 
 const LAYERS = ["clean", "street", "satellite"] as const;
@@ -48,6 +48,7 @@ export default function CustomerMapScreen() {
   const hasNoProjects = useHasNoProjects();
 
   const query = useCustomerMapQuery();
+  const { data: total } = useCustomerTotalQuery();
   const points = useMemo(() => query.data ?? [], [query.data]);
   const html = useMemo(() => buildCustomerMapHtml(), []);
   const selected = points.find((point) => point.id === selectedId) ?? null;
@@ -99,7 +100,7 @@ export default function CustomerMapScreen() {
     <Screen scroll={false} edges={[]} contentInset="none" contentStyle={styles.screen} revealContent={false}>
       <AppHeader
         title="Map"
-        subtitle={query.isLoading ? "Loading..." : `${points.length} customer${points.length === 1 ? "" : "s"} with a location`}
+        subtitle={query.isLoading ? "Loading..." : `${points.length}${total === undefined ? "" : ` of ${total}`} customers have a location`}
         left={
           <Pressable onPress={() => router.back()} hitSlop={8} style={styles.headerButton} accessibilityLabel="Go back">
             <ArrowLeft size={22} color="#FFFFFF" />

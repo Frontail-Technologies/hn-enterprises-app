@@ -320,8 +320,8 @@ function CustomerTableRow({
     >
       {stage ? (
         <>
-          {/* Work stage: light tint over the row and a stripe on its left edge. */}
-          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `${stage.color}14` }]} />
+          {/* Work stage: tint over the row and a stripe on its left edge. */}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: `${stage.color}38` }]} />
           <View pointerEvents="none" style={[styles.stageStripe, { backgroundColor: stage.color }]} />
         </>
       ) : null}
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    width: 3,
+    width: 5,
   },
   // flexGrow 0: a horizontal ScrollView would otherwise take the column's spare height.
   legendScroll: {

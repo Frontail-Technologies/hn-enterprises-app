@@ -421,7 +421,8 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
           recommendedAction: survey.recommendedAction as string | undefined,
           expectedResolutionDate: toDateOnly(survey.expectedResolutionDate as string),
           gpsLocation:
-            survey.latitude != null && survey.longitude != null ? `${survey.latitude}, ${survey.longitude}` : "",
+            // 0, 0 = saved without a location.
+            Number(survey.latitude) && Number(survey.longitude) ? `${survey.latitude}, ${survey.longitude}` : "",
           photos: [],
           evidence: Array.isArray(survey.evidence)
             ? (survey.evidence as Record<string, unknown>[]).map((item, index) => mapEvidenceFile(item, index, "survey"))
@@ -548,10 +549,11 @@ export const customersService = {
   },
 
   async updateSurvey(id: string, survey: CustomerRecord["survey"]): Promise<CustomerRecord> {
-    const [latitude, longitude] = (survey.gpsLocation || "")
-      .split(",")
-      .map((part) => Number(part.trim()))
-      .filter((value) => !Number.isNaN(value));
+    // Left empty = no location (Number("") would be 0, i.e. a point in the sea).
+    const [lat, lng] = (survey.gpsLocation || "").split(",").map((part) => Number(part.trim()));
+    const hasLocation = Boolean(lat && lng);
+    const latitude = hasLocation ? lat : undefined;
+    const longitude = hasLocation ? lng : undefined;
 
     const raw = await updateCustomerSection(
       id,
