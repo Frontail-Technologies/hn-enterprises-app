@@ -23,9 +23,10 @@ const CATEGORY_TO_BACKEND: Record<string, string> = {
   "Survey Reasons": "survey_reasons",
 };
 
+/** For selectors: values made inactive in Masters are left out. */
 export async function fetchMasterValues(category: string): Promise<MasterValue[]> {
   const backendCategory = CATEGORY_TO_BACKEND[category] ?? category;
-  const data = await apiRequest<MasterValue[]>(`/masters/values?category=${encodeURIComponent(backendCategory)}`);
+  const data = await apiRequest<MasterValue[]>(`/masters/values?status=active&category=${encodeURIComponent(backendCategory)}`);
   return data;
 }
 
