@@ -230,7 +230,10 @@ export function useExpenseForm(expenseId?: string) {
     updateDraft,
     save,
     isEdit,
-    isLocked: detail?.isLocked ?? false,
+    /** Why a saved expense is view only: locked by an admin, or (supervisors) no longer a draft. */
+    viewOnly: detail?.isLocked ? ('locked' as const) : detail && !canReview && detail.status !== 'draft' ? ('submitted' as const) : null,
+    /** Saving now submits it, and after that the supervisor can't change it. */
+    submitIsFinal: !canReview && draft.status === 'submitted',
     isSaving,
     dirty,
     loading,

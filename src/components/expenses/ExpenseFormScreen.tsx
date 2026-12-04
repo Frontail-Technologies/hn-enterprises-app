@@ -30,7 +30,8 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     updateDraft,
     save,
     isEdit,
-    isLocked,
+    viewOnly,
+    submitIsFinal,
     isSaving,
     dirty,
     loading,
@@ -69,6 +70,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     refetchCustomers,
   } = useExpenseForm(expenseId);
 
+  const isLocked = viewOnly !== null;
   const formRef = useRef<FullScreenFormHandle>(null);
   const fieldY = useRef<Record<ExpenseFieldKey, number>>({ purpose: 0, amount: 0 });
   const allowLeaveRef = useRef(false);
@@ -164,7 +166,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             <View style={[styles.lockedNote, { backgroundColor: colors.softSlate }]}>
               <Lock size={16} color={colors.text} />
               <Text style={[typography.caption, styles.lockedText, { color: colors.text }]}>
-                Locked by admin. Ask them to unlock it to make changes.
+                {viewOnly === 'locked' ? 'Locked by admin. Ask them to unlock it to make changes.' : "Already submitted, so it can't be edited."}
               </Text>
             </View>
           ) : null}
@@ -303,6 +305,11 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             onChange={(value) => updateDraft('status', value)}
             disabled={statusLocked}
           />
+          {submitIsFinal && !isLocked ? (
+            <Text style={[typography.caption, styles.customerAddress, { color: colors.muted }]}>
+              You can&apos;t edit it after submitting.
+            </Text>
+          ) : null}
 
           <Input
             label="Remarks (Optional)"
