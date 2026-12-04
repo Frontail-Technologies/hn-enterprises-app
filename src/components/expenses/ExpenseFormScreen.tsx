@@ -1,4 +1,5 @@
 import { useNavigation } from 'expo-router';
+import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -29,6 +30,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     updateDraft,
     save,
     isEdit,
+    isLocked,
     isSaving,
     dirty,
     loading,
@@ -119,7 +121,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
   };
 
   const showForm = !loading && !loadError && !notFound;
-  const footer = showForm ? (
+  const footer = showForm && !isLocked ? (
     <StickyFooter>
       <Button
         label={isEdit ? 'Save Expense' : 'Add Expense'}
@@ -133,7 +135,7 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
   return (
     <FullScreenForm
       ref={formRef}
-      title={isEdit ? 'Edit Expense' : 'Add Expense'}
+      title={isLocked ? 'Expense' : isEdit ? 'Edit Expense' : 'Add Expense'}
       onBack={() => navigation.goBack()}
       footer={footer}
     >
@@ -158,6 +160,16 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
         </View>
       ) : (
         <>
+          {isLocked ? (
+            <View style={[styles.lockedNote, { backgroundColor: colors.softSlate }]}>
+              <Lock size={16} color={colors.text} />
+              <Text style={[typography.caption, styles.lockedText, { color: colors.text }]}>
+                Locked by admin. Ask them to unlock it to make changes.
+              </Text>
+            </View>
+          ) : null}
+          {/* Locked: the fields can be read but not touched. */}
+          <View style={styles.fields} pointerEvents={isLocked ? 'none' : 'auto'}>
           <FormRow>
             <SimpleSelect
               label="Category"
@@ -300,7 +312,10 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
             multiline
           />
 
+          </View>
+
           <EvidenceUploader
+            readOnly={isLocked}
             title="Receipt / Proof"
             initialFiles={draft.evidence}
             module="expenses"
@@ -337,6 +352,19 @@ const styles = StyleSheet.create({
   notFound: {
     gap: spacing.sm,
     paddingVertical: spacing.xxl,
+  },
+  lockedNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.input,
+    padding: spacing.md,
+  },
+  lockedText: {
+    flex: 1,
+  },
+  fields: {
+    gap: spacing.md,
   },
   customerAddress: {
     marginTop: -spacing.xs,

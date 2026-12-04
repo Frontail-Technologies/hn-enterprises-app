@@ -230,6 +230,7 @@ export function useExpenseForm(expenseId?: string) {
     updateDraft,
     save,
     isEdit,
+    isLocked: detail?.isLocked ?? false,
     isSaving,
     dirty,
     loading,

@@ -73,6 +73,8 @@ export type ExpenseRecord = {
   evidence: EvidenceFile[];
   supervisorName: string;
   createdByName: string;
+  /** Locked by an admin: view only until it is unlocked. */
+  isLocked: boolean;
 };
 
 export type BackendPayment = {
@@ -99,6 +101,7 @@ export type BackendPayment = {
   evidence?: Record<string, unknown>[] | null;
   supervisorName?: string | null;
   createdByName?: string | null;
+  lockedAt?: string | null;
 };
 
 function mapEvidenceFile(item: Record<string, unknown>, index: number): EvidenceFile {
@@ -133,6 +136,7 @@ export function mapExpense(raw: BackendPayment): ExpenseRecord {
     evidence: (raw.evidence ?? []).map((item, index) => mapEvidenceFile(item, index)),
     supervisorName: raw.supervisorName ?? "",
     createdByName: raw.createdByName ?? "",
+    isLocked: Boolean(raw.lockedAt),
   };
 }
 

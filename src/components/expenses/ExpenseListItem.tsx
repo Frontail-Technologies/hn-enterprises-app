@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Lock } from 'lucide-react-native';
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -62,7 +62,10 @@ export const ExpenseListItem = memo(function ExpenseListItem({
         </Text>
 
         <View style={styles.bottomRow}>
-          <StatusPill status={expense.status} />
+          <View style={styles.pills}>
+            <StatusPill status={expense.status} />
+            {expense.isLocked ? <Lock size={13} color={colors.muted} accessibilityLabel="Locked" /> : null}
+          </View>
           <ChevronRight size={16} color={colors.muted} />
         </View>
       </View>
@@ -142,6 +145,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
     marginTop: 2,
+  },
+  pills: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   pill: {
     alignSelf: 'flex-start',
