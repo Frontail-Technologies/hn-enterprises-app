@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import * as ImagePicker from "expo-image-picker";
+import { Camera } from "expo-camera";
 import { Image } from "expo-image";
 import { AlertTriangle, Sparkles } from "lucide-react-native";
 
@@ -13,6 +13,7 @@ import { typography } from "@/constants/typography";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { processEvidenceImage } from "@/services/imageProcessing";
+import { MeterCamera, type CapturedPhoto } from "./MeterCamera";
 import { scanMeterPhoto, type MeterScanConfidence, type MeterScanResult } from "@/services/customers.service";
 import { normalizeError } from "@/utils/normalizeError";
 
@@ -41,29 +42,36 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
   const [draft, setDraft] = useState<Draft>({ meterNo: "", meterReading: "", meterType: "", regulatorNo: "", regulatorPressure: "" });
   const [keepPhoto, setKeepPhoto] = useState(true);
 
+  const [cameraOpen, setCameraOpen] = useState(false);
+
   const scan = async () => {
     try {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
+      const permission = await Camera.requestCameraPermissionsAsync();
       if (!permission.granted) {
         showToast("Allow camera access to scan the meter", "error");
         return;
       }
-      const picked = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.85 });
-      const asset = picked.canceled ? null : picked.assets[0];
-      if (!asset) return;
+      setCameraOpen(true);
+    } catch (error) {
+      showToast(normalizeError(error, "Couldn't open the camera"), "error");
+    }
+  };
 
-      setBusy(true);
+  const read = async (asset: CapturedPhoto) => {
+    setCameraOpen(false);
+    setBusy(true);
+    try {
       const processed = await processEvidenceImage(asset.uri, { width: asset.width, height: asset.height });
       const shot = { uri: processed.uri, mimeType: processed.mimeType, capturedAt: new Date().toISOString() };
-      const read = await scanMeterPhoto(shot, customerId);
+      const scanned = await scanMeterPhoto(shot, customerId);
       setPhoto(shot);
-      setResult(read);
+      setResult(scanned);
       setDraft({
-        meterNo: read.meterNo,
-        meterReading: read.reading,
-        meterType: read.meterType,
-        regulatorNo: read.regulatorNo,
-        regulatorPressure: read.regulatorPressure ?? "",
+        meterNo: scanned.meterNo,
+        meterReading: scanned.reading,
+        meterType: scanned.meterType,
+        regulatorNo: scanned.regulatorNo,
+        regulatorPressure: scanned.regulatorPressure ?? "",
       });
       setKeepPhoto(true);
     } catch (error) {
@@ -99,6 +107,16 @@ export function AiMeterScan({ customerId, onApply }: { customerId: string; onApp
         loading={busy}
         disabled={busy}
         fullWidth
+      />
+
+      <MeterCamera
+        visible={cameraOpen}
+        onCapture={(asset) => void read(asset)}
+        onClose={() => setCameraOpen(false)}
+        onError={(error) => {
+          setCameraOpen(false);
+          showToast(normalizeError(error, "Couldn't take the photo - please try again"), "error");
+        }}
       />
 
       <Sheet

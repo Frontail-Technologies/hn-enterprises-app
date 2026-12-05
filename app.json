@@ -67,6 +67,14 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow HN Enterprises to take meter photos.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Allow HN Enterprises to select field photos and upload evidence.",
