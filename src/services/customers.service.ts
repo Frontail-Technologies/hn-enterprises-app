@@ -3,6 +3,7 @@ import { resolveMediaUrl, toFormDataFilePart } from "./uploads.service";
 import type {
   BillingCompletion,
   CommissioningConversion,
+  CustomerSignature,
   CustomerConnectionDetails,
   CompletionSectionKey,
   CustomerCompletionAudit,
@@ -144,6 +145,8 @@ type BackendCustomer = {
   site?: { id: string; name: string } | null;
   sectionCompletion?: CustomerSectionCompletion;
   completionAudit?: CustomerCompletionAudit;
+  lockedAt?: string | null;
+  lockedByName?: string | null;
 };
 
 type BackendLmcPipeRecord = {
@@ -377,6 +380,7 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     meterReading: commissioning.meterReading ?? "",
     nonConversionRemark: commissioning.nonConversionRemark ?? "",
     evidence: mapEvidenceArray((commissioning as Record<string, unknown>).evidence, "commissioning"),
+    customerSignature: mapSignature((commissioning as Record<string, unknown>).customerSignature),
   };
 
   const billing = (raw.billingCompletion as Partial<BillingCompletion> | null) ?? {};
@@ -399,6 +403,8 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     projectName: raw.project?.name ?? "",
     city: raw.city ?? "",
     createdDate: toDateOnly(raw.createdAt),
+    isLocked: Boolean(raw.lockedAt),
+    lockedByName: raw.lockedByName ?? "",
     createdBy: raw.createdBy ?? null,
     stage: raw.stage ?? null,
     customerConnection: connection,
@@ -450,6 +456,19 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     customFields: (raw.customFields as Record<string, string | boolean> | null) ?? {},
     sectionCompletion: raw.sectionCompletion,
     completionAudit: raw.completionAudit,
+  };
+}
+
+function mapSignature(raw: unknown): CustomerSignature | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Partial<CustomerSignature>;
+  if (!Array.isArray(value.paths) || !value.paths.length) return null;
+  return {
+    paths: value.paths.filter((path): path is string => typeof path === "string"),
+    width: Number(value.width) || 300,
+    height: Number(value.height) || 150,
+    signerName: typeof value.signerName === "string" ? value.signerName : "",
+    signedAt: typeof value.signedAt === "string" ? value.signedAt : "",
   };
 }
 
@@ -661,6 +680,12 @@ export const customersService = {
   async updateCommissioningConversion(id: string, values: CommissioningConversion): Promise<CustomerRecord> {
     const { evidence, ...fields } = values;
     const raw = await updateCustomerSection(id, "commissioningConversion", fields, evidence);
+    return mapCustomer(raw);
+  },
+
+  /** Saves only the signature: the server merges it into the meter & commissioning section. */
+  async saveCustomerSignature(id: string, signature: CustomerSignature | null): Promise<CustomerRecord> {
+    const raw = await updateCustomerSection(id, "commissioningConversion", { customerSignature: signature });
     return mapCustomer(raw);
   },
 

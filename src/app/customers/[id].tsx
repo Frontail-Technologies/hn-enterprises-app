@@ -70,6 +70,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { successHaptic } from "@/lib/haptics";
 import { addActionBreadcrumb } from "@/lib/sentry";
 import { useSwipeableTabs } from "@/hooks/useSwipeableTabs";
+import { LockBanner, useLockAccess } from "@/components/shared/LockBanner";
 import {
   queryKeys,
   useCreateCustomerNoteMutation,
@@ -481,6 +482,8 @@ function CustomerWorkspaceContent({
    * what" is tracked via Recent Activity, not a restrictive owner field.
    */
   const canEdit = user?.role === "super_admin" || user?.role === "admin" || user?.role === "supervisor";
+  // Locked by an admin: saving is refused by the server until the PIN opens it (LockBanner).
+  const lockAccess = useLockAccess("customer", customer.id, Boolean(customer.isLocked));
 
   const customFieldGroupTabs = useCustomFieldsPanel(customer, onRefetch);
 
@@ -556,6 +559,8 @@ function CustomerWorkspaceContent({
         />
         )}
       </StickyHeaderGroup>
+
+      <LockBanner type="customer" id={customer.id} access={lockAccess} lockedByName={customer.lockedByName} />
 
       {!canEdit ? (
         <View style={[styles.readOnlyBanner, { backgroundColor: colors.softOrange }]}>

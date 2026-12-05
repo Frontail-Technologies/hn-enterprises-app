@@ -2,6 +2,7 @@ import { useNavigation } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LockBanner, useLockAccess } from "@/components/shared/LockBanner";
 
 import { CustomerPicker } from '@/components/expenses/CustomerPicker';
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';
@@ -70,7 +71,9 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
     refetchCustomers,
   } = useExpenseForm(expenseId);
 
-  const isLocked = viewOnly !== null;
+  // Locked by an admin: view only, unless opened with the lock's PIN (then editable for the lock's time).
+  const lockAccess = useLockAccess("expense", expenseId ?? "", viewOnly === "locked" && Boolean(expenseId));
+  const isLocked = viewOnly === "locked" ? !lockAccess.open : viewOnly !== null;
   const formRef = useRef<FullScreenFormHandle>(null);
   const fieldY = useRef<Record<ExpenseFieldKey, number>>({ purpose: 0, amount: 0 });
   const allowLeaveRef = useRef(false);
@@ -162,11 +165,13 @@ export function ExpenseFormScreen({ expenseId }: { expenseId?: string }) {
         </View>
       ) : (
         <>
-          {isLocked ? (
+          {viewOnly === 'locked' && expenseId ? (
+            <LockBanner type="expense" id={expenseId} access={lockAccess} />
+          ) : isLocked ? (
             <View style={[styles.lockedNote, { backgroundColor: colors.softSlate }]}>
               <Lock size={16} color={colors.text} />
               <Text style={[typography.caption, styles.lockedText, { color: colors.text }]}>
-                {viewOnly === 'locked' ? 'Locked by admin. Ask them to unlock it to make changes.' : "Already submitted, so it can't be edited."}
+                Already submitted, so it can&apos;t be edited.
               </Text>
             </View>
           ) : null}

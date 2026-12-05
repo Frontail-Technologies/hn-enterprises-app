@@ -2,6 +2,8 @@ import { useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { AiMeterScan, type AppliedMeterScan } from "@/components/scan/AiMeterScan";
+import { SignaturePad, SignaturePreview } from "@/components/signature/SignaturePad";
+import { Button } from "@/components/ui/Button";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { InlineFieldError } from "@/components/ui/InlineFieldError";
@@ -20,13 +22,14 @@ import { useToast } from "@/context/ToastContext";
 import { useDraftForm } from "@/hooks/useDraftForm";
 import {
   useMasterValuesQuery,
+  useSaveCustomerSignatureMutation,
   useUpdateCommissioningConversionMutation,
 } from "@/queries";
 import { useScrollIntoViewOnFocus } from "@/hooks/useScrollIntoViewOnFocus";
 import { isEvidenceDirty } from "@/utils/evidenceSnapshot";
 import { normalizeError } from "@/utils/normalizeError";
 import { getRequiredFieldErrors } from "@/utils/validateRequired";
-import type { CustomerRecord } from "@/types/customers";
+import type { CustomerRecord, CustomerSignature } from "@/types/customers";
 import type { EvidenceFile } from "@/types/evidence";
 
 const DEFAULT_REGULATOR_PRESSURE = "21 mbar";
@@ -40,6 +43,21 @@ export function useMeterCommissioningPanel(
   const updateCommissioningMutation = useUpdateCommissioningConversionMutation(
     customer.id,
   );
+  const saveSignatureMutation = useSaveCustomerSignatureMutation(customer.id);
+  const [signing, setSigning] = useState(false);
+  const signature = customer.commissioningConversion?.customerSignature ?? null;
+
+  /** Saved straight away, on its own: it doesn't wait for the form's Submit. */
+  const saveSignature = async (next: CustomerSignature) => {
+    try {
+      await saveSignatureMutation.mutateAsync(next);
+      setSigning(false);
+      await onRefetch?.();
+      showToast("Customer signature saved", "success");
+    } catch (error) {
+      showToast(normalizeError(error, "Couldn't save the signature - please try again"), "error");
+    }
+  };
   const [evidence, setEvidence] = useState<EvidenceFile[]>(
     customer.commissioningConversion?.evidence ?? [],
   );
@@ -294,6 +312,39 @@ export function useMeterCommissioningPanel(
           onChange={setEvidence}
           deferUpload
         />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Customer Signature
+        </Text>
+        {signature ? (
+          <View style={styles.fieldGroup}>
+            <SignaturePreview signature={signature} />
+            <Text style={[typography.caption, { color: colors.muted }]}>
+              {[signature.signerName || "Customer", signature.signedAt ? new Date(signature.signedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : ""]
+                .filter(Boolean)
+                .join(" · ")}
+            </Text>
+            <Button label="Sign again" variant="outline" onPress={() => setSigning(true)} />
+          </View>
+        ) : (
+          <View style={styles.fieldGroup}>
+            <Text style={[typography.caption, { color: colors.muted }]}>
+              The customer signs on this phone once the connection is done.
+            </Text>
+            <Button label="Take customer signature" variant="outline" onPress={() => setSigning(true)} />
+          </View>
+        )}
+        {signing ? (
+          <SignaturePad
+            visible={signing}
+            defaultName={signature?.signerName || customer.customerConnection.customerName || ""}
+            saving={saveSignatureMutation.isPending}
+            onClose={() => setSigning(false)}
+            onSave={(next) => void saveSignature(next)}
+          />
+        ) : null}
       </Card>
     </View>
   );

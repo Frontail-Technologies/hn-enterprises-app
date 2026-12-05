@@ -6,6 +6,7 @@ import { nextPageParam } from "./pagination";
 import type {
   BillingCompletion,
   CommissioningConversion,
+  CustomerSignature,
   CompletionSectionKey,
   CustomerRecord,
   FittingsAccessories,
@@ -139,6 +140,13 @@ export function useUpdateCommissioningConversionMutation(customerId: string) {
   return useCustomerMutation<CommissioningConversion>(
     (values) => customersService.updateCommissioningConversion(customerId, values),
     "commissioning-conversion",
+  );
+}
+
+export function useSaveCustomerSignatureMutation(customerId: string) {
+  return useCustomerMutation<CustomerSignature | null>(
+    (signature) => customersService.saveCustomerSignature(customerId, signature),
+    "customer-signature",
   );
 }
 

@@ -175,6 +175,15 @@ export type MdpeFittings = {
   endCap90Mm: string;
 };
 
+/** Customer's signature, drawn on the phone: SVG paths on a width x height canvas. */
+export type CustomerSignature = {
+  paths: string[];
+  width: number;
+  height: number;
+  signerName: string;
+  signedAt: string;
+};
+
 export type CommissioningConversion = {
   meterNo: string;
   installationDate: string;
@@ -188,6 +197,7 @@ export type CommissioningConversion = {
   evidence?: EvidenceFile[];
   approvalStatus?: 'draft' | 'submitted' | 'approved';
   approvalComments?: string;
+  customerSignature?: CustomerSignature | null;
 };
 
 export type BillingCompletion = {
@@ -276,6 +286,9 @@ export type CustomerRecord = {
   createdBy?: string | null;
   /** Furthest work stage, from the list endpoint (row colour). */
   stage?: string | null;
+  /** Admin lock: editable only after opening it with the lock's PIN. */
+  isLocked?: boolean;
+  lockedByName?: string;
   customerConnection: CustomerConnectionDetails;
   survey: CustomerSurvey;
   giMeasurements: GiMeasurements;

@@ -15,3 +15,4 @@ export * from "./planning.queries";
 
 export * from "./plumbers.queries";
 export * from "./useMasters";export * from "./customerMap.queries";
+export * from "./locks.queries";
