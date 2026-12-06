@@ -102,6 +102,17 @@ export function usePipeEditForm(
 
   const submit = async () => {
     if (!isDirty) return;
+    // Laying -> testing -> purging (the server checks this too).
+    const layingDone = values.layingStatus === "Completed" || values.layingStatus === "Not Required";
+    const testingDone = values.testingStatus === "Passed" || values.testingStatus === "Not Required";
+    if (["In Progress", "Passed", "Failed"].includes(values.testingStatus) && !layingDone) {
+      showToast("Testing can start only after laying is completed", "error");
+      return;
+    }
+    if (["In Progress", "Completed"].includes(values.purgingStatus) && !testingDone) {
+      showToast("Purging can start only after testing has passed", "error");
+      return;
+    }
 
     try {
       const updated = await upsertLmcPipeMutation.mutateAsync({
@@ -156,17 +167,29 @@ export function usePipeEditForm(
         <DateField
           label="Laying Date"
           value={values.layingDate}
-          onChangeText={(value) => updateField("layingDate", value)}
+          onChangeText={(value) => {
+            updateField("layingDate", value);
+            // A date marks the stage done.
+            if (value && ["Not Started", "In Progress"].includes(values.layingStatus)) updateField("layingStatus", "Completed");
+          }}
         />
         <DateField
           label="Testing Date"
           value={values.testingDate}
-          onChangeText={(value) => updateField("testingDate", value)}
+          onChangeText={(value) => {
+            updateField("testingDate", value);
+            // A date marks the stage done.
+            if (value && ["Pending", "In Progress"].includes(values.testingStatus)) updateField("testingStatus", "Passed");
+          }}
         />
         <DateField
           label="Purging Date"
           value={values.purgingDate}
-          onChangeText={(value) => updateField("purgingDate", value)}
+          onChangeText={(value) => {
+            updateField("purgingDate", value);
+            // A date marks the stage done.
+            if (value && ["Pending", "In Progress"].includes(values.purgingStatus)) updateField("purgingStatus", "Completed");
+          }}
         />
       </Card>
 
