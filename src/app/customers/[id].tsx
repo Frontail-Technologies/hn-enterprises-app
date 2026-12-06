@@ -31,7 +31,6 @@ import {
   View,
 } from "react-native";
 import PagerView from "react-native-pager-view";
-import Animated, { FadeIn } from "react-native-reanimated";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 
 import { useBillingRemarksPanel } from "@/components/customer-sections/BillingRemarksPanel";
@@ -58,7 +57,6 @@ import { StickyHeaderGroup } from "@/components/ui/StickyHeaderGroup";
 import { deleteFieldCustomer } from "@/services/customers.service";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Sheet } from "@/components/ui/Sheet";
-import { motion } from "@/constants/motion";
 import { spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
 import { useAuth } from "@/context/AuthContext";
@@ -66,22 +64,19 @@ import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { useCustomerRecord } from "@/hooks/useCustomerRecord";
 import { recordErrorCopy } from "@/utils/recordError";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { successHaptic } from "@/lib/haptics";
 import { addActionBreadcrumb } from "@/lib/sentry";
 import { useSwipeableTabs } from "@/hooks/useSwipeableTabs";
 import { LockBanner, useLockAccess } from "@/components/shared/LockBanner";
+import { SectionReviewBanner } from "@/components/shared/SectionReviewBanner";
+import { isReviewLocked, type SectionReview } from "@/utils/sectionReview";
 import {
   queryKeys,
   useCreateCustomerNoteMutation,
   useCustomerNotesQuery,
-  useSetSectionCompletionMutation,
 } from "@/queries";
 import type {
-  CompletionSectionKey,
   CustomerRecord,
   CustomerSectionCompletion,
-  SectionCompletionResult,
 } from "@/types/customers";
 import { formatDate, formatTime } from "@/utils/format";
 import { normalizeError } from "@/utils/normalizeError";
@@ -91,10 +86,14 @@ type PanelProps = { customer: CustomerRecord; onRefetch: () => Promise<void> };
 function SectionPage({
   children,
   footer,
+  review,
 }: {
   children: ReactNode;
   footer?: ReactNode;
+  /** Section approval: while it waits for an admin or once approved it is read only (no Submit). */
+  review?: SectionReview;
 }) {
+  const locked = isReviewLocked(review);
   return (
     <View style={styles.page}>
       <KeyboardAwareScrollView
@@ -105,109 +104,18 @@ function SectionPage({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <RevealGroup>{children}</RevealGroup>
+        <RevealGroup>
+          {review && review.state !== "draft" ? <SectionReviewBanner review={review} /> : null}
+          {locked ? (
+            <View pointerEvents="none" style={styles.readOnly}>
+              {children}
+            </View>
+          ) : (
+            children
+          )}
+        </RevealGroup>
       </KeyboardAwareScrollView>
-      {footer}
-    </View>
-  );
-}
-
-function SectionCompletionBar({
-  customerId,
-  sectionKey,
-  sectionLabel,
-  result,
-}: {
-  customerId: string;
-  sectionKey: CompletionSectionKey;
-  sectionLabel: string;
-  result?: SectionCompletionResult;
-}) {
-  const { colors } = useTheme();
-  const { showToast } = useToast();
-  const mutation = useSetSectionCompletionMutation(customerId);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const isDone = result?.status === "DONE";
-  const tone =
-    result?.status === "DONE"
-      ? colors.green
-      : result?.status === "IN_PROGRESS"
-        ? colors.amber
-        : colors.muted;
-  const label = result
-    ? result.status === "DONE"
-      ? "Done"
-      : result.status === "IN_PROGRESS"
-        ? "In Progress"
-        : "Not Started"
-    : "";
-
-  const run = (completed: boolean) => {
-    if (mutation.isPending) return;
-    addActionBreadcrumb("customer", "section_completion_started", { sectionKey, completed });
-    mutation.mutate(
-      { sectionKey, completed },
-      {
-        onSuccess: () => {
-          setConfirmOpen(false);
-          if (completed) successHaptic();
-          addActionBreadcrumb("customer", "section_completion_succeeded", { sectionKey, completed });
-          showToast(
-            completed
-              ? `${sectionLabel} marked complete.`
-              : `${sectionLabel} reopened.`,
-            "success",
-          );
-        },
-        onError: (error) => {
-          setConfirmOpen(false);
-          addActionBreadcrumb("customer", "section_completion_failed", { sectionKey, completed });
-          showToast(
-            error instanceof Error
-              ? error.message
-              : "Unable to update completion",
-            "error",
-          );
-        },
-      },
-    );
-  };
-
-  return (
-    <View
-      style={[
-        styles.completionBar,
-        { backgroundColor: colors.card, borderColor: colors.border },
-      ]}
-    >
-      <Animated.View
-        key={label}
-        entering={reduceMotion ? undefined : FadeIn.duration(motion.duration.fast)}
-        style={styles.completionStatus}
-      >
-        <View style={[styles.completionDot, { backgroundColor: tone }]} />
-        <Text style={[styles.completionLabel, { color: colors.text }]}>
-          {label}
-        </Text>
-      </Animated.View>
-      <Button
-        label={isDone ? "Reopen" : "Mark Complete"}
-        variant="outline"
-        size="compact"
-        fullWidth={false}
-        loading={mutation.isPending}
-        onPress={() => (isDone ? setConfirmOpen(true) : run(true))}
-      />
-      <ConfirmSheet
-        visible={confirmOpen}
-        title={`Reopen ${sectionLabel}?`}
-        message="This will mark the section as In Progress. Existing data will be kept."
-        confirmLabel="Reopen"
-        cancelLabel="Cancel"
-        onConfirm={() => run(false)}
-        onCancel={() => setConfirmOpen(false)}
-      />
+      {locked ? null : footer}
     </View>
   );
 }
@@ -256,19 +164,13 @@ function CustomerNotesSection({ customerId }: { customerId: string }) {
 
 function SurveyPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useSurveyPanel(customer, onRefetch);
-  return <SectionPage footer={footer}>{content}</SectionPage>;
+  return <SectionPage footer={footer} review={customer.reviews?.survey}>{content}</SectionPage>;
 }
 
 function GiPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useGiMeasurementsPanel(customer, onRefetch);
   return (
-    <SectionPage footer={footer}>
-      <SectionCompletionBar
-        customerId={customer.id}
-        sectionKey="giMeasurements"
-        sectionLabel="GI Measurements"
-        result={customer.sectionCompletion?.giMeasurements}
-      />
+    <SectionPage footer={footer} review={customer.reviews?.giMeasurements}>
       {content}
     </SectionPage>
   );
@@ -277,13 +179,7 @@ function GiPanelPage({ customer, onRefetch }: PanelProps) {
 function IsolationPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useIsolationRegulatorsPanel(customer, onRefetch);
   return (
-    <SectionPage footer={footer}>
-      <SectionCompletionBar
-        customerId={customer.id}
-        sectionKey="valvesRegulators"
-        sectionLabel="Isolation & Regulators"
-        result={customer.sectionCompletion?.valvesRegulators}
-      />
+    <SectionPage footer={footer} review={customer.reviews?.valvesRegulators}>
       {content}
     </SectionPage>
   );
@@ -292,13 +188,7 @@ function IsolationPanelPage({ customer, onRefetch }: PanelProps) {
 function FittingsPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useFittingsAccessoriesPanel(customer, onRefetch);
   return (
-    <SectionPage footer={footer}>
-      <SectionCompletionBar
-        customerId={customer.id}
-        sectionKey="fittingsAccessories"
-        sectionLabel="Fittings & Accessories"
-        result={customer.sectionCompletion?.fittingsAccessories}
-      />
+    <SectionPage footer={footer} review={customer.reviews?.fittingsAccessories}>
       {content}
     </SectionPage>
   );
@@ -311,19 +201,13 @@ function LmcPanelPage({ customer, onRefetch }: PanelProps) {
 
 function CivilPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useCivilWorkForm(customer, onRefetch);
-  return <SectionPage footer={footer}>{content}</SectionPage>;
+  return <SectionPage footer={footer} review={customer.reviews?.lmcPipelineWork}>{content}</SectionPage>;
 }
 
 function MdpePanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useMdpeFittingsPanel(customer, onRefetch);
   return (
-    <SectionPage footer={footer}>
-      <SectionCompletionBar
-        customerId={customer.id}
-        sectionKey="mdpeFittings"
-        sectionLabel="MDPE Fittings"
-        result={customer.sectionCompletion?.mdpeFittings}
-      />
+    <SectionPage footer={footer} review={customer.reviews?.mdpeFittings}>
       {content}
     </SectionPage>
   );
@@ -331,12 +215,12 @@ function MdpePanelPage({ customer, onRefetch }: PanelProps) {
 
 function MeterPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useMeterCommissioningPanel(customer, onRefetch);
-  return <SectionPage footer={footer}>{content}</SectionPage>;
+  return <SectionPage footer={footer} review={customer.reviews?.commissioningConversion}>{content}</SectionPage>;
 }
 
 function BillingPanelPage({ customer, onRefetch }: PanelProps) {
   const { content, footer } = useBillingRemarksPanel(customer, onRefetch);
-  return <SectionPage footer={footer}>{content}</SectionPage>;
+  return <SectionPage footer={footer} review={customer.reviews?.billingCompletion}>{content}</SectionPage>;
 }
 
 function DocumentsPanelPage({ customer }: PanelProps) {
@@ -906,36 +790,16 @@ const styles = StyleSheet.create({
   pageScroll: {
     flex: 1,
   },
+  /** A section waiting for approval or approved: shown, not editable. Same gap as the page. */
+  readOnly: {
+    gap: spacing.md,
+    opacity: 0.6,
+  },
   pageContent: {
     flexGrow: 1,
     gap: spacing.md,
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
-  },
-  completionBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
-  },
-  completionStatus: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  completionDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  completionLabel: {
-    ...typography.bodyMedium,
-    fontSize: 13,
-    lineHeight: 17,
   },
   headerAction: {
     width: 36,

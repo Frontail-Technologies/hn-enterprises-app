@@ -22,6 +22,7 @@ import type {
   MdpeFittings,
 } from "../types/customers";
 import type { EvidenceFile } from "../types/evidence";
+import { REVIEW_SECTION_KEYS, sectionReviewOf } from "../utils/sectionReview";
 
 type BackendCustomerStatus = "draft" | "pending" | "active" | "inactive" | "on_hold" | "completed" | "archived";
 
@@ -405,6 +406,9 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
     createdDate: toDateOnly(raw.createdAt),
     isLocked: Boolean(raw.lockedAt),
     lockedByName: raw.lockedByName ?? "",
+    reviews: Object.fromEntries(
+      REVIEW_SECTION_KEYS.map((key) => [key, sectionReviewOf((raw as unknown as Record<string, unknown>)[key])]),
+    ),
     createdBy: raw.createdBy ?? null,
     stage: raw.stage ?? null,
     customerConnection: connection,
@@ -584,7 +588,8 @@ export const customersService = {
         latitude,
         longitude,
         workableStatus: survey.workableStatus,
-        approvalStatus: survey.approvalStatus,
+        // Saving from the app sends it for approval (utils/sectionReview.ts).
+        approvalStatus: "Submitted",
         initialMeasurements: survey.initialMeasurements,
         siteAccessibility: survey.siteAccessibility,
         meterPlacement: survey.meterPlacement,
@@ -603,7 +608,7 @@ export const customersService = {
 
   async updateGiMeasurements(id: string, giMeasurements: GiMeasurements): Promise<CustomerRecord> {
     const { evidence, ...fields } = giMeasurements;
-    const raw = await updateCustomerSection(id, "giMeasurements", fields, evidence);
+    const raw = await updateCustomerSection(id, "giMeasurements", { ...fields, approvalStatus: "submitted" }, evidence);
     return mapCustomer(raw);
   },
 
@@ -625,7 +630,7 @@ export const customersService = {
     >,
   ): Promise<CustomerRecord> {
     const { evidence, ...fields } = values;
-    const raw = await updateCustomerSection(id, "valvesRegulators", fields, evidence);
+    const raw = await updateCustomerSection(id, "valvesRegulators", { ...fields, approvalStatus: "submitted" }, evidence);
     return mapCustomer(raw);
   },
 
@@ -649,6 +654,7 @@ export const customersService = {
         plugHalfInch: values.plugHalfInch,
         fittingsOneAndHalfInchQuantity: values.fittingsOneAndHalfInch,
         fittingsTwoInchQuantity: values.fittingsTwoInch,
+        approvalStatus: "submitted",
       },
       values.evidence,
     );
@@ -657,14 +663,14 @@ export const customersService = {
 
   async updateCivilWork(id: string, values: Omit<LmcPipelineWork, "pipeRecords">): Promise<CustomerRecord> {
     const { civilEvidence, ...fields } = values;
-    const raw = await updateCustomerSection(id, "lmcPipelineWork", fields, civilEvidence, "civilEvidence");
+    const raw = await updateCustomerSection(id, "lmcPipelineWork", { ...fields, approvalStatus: "submitted" }, civilEvidence, "civilEvidence");
     return mapCustomer(raw);
   },
 
   async updateMdpeFittings(id: string, mdpeFittings: MdpeFittings): Promise<CustomerRecord> {
     const raw = await apiRequest<BackendCustomer>(`/customers/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ mdpeFittings }),
+      body: JSON.stringify({ mdpeFittings: { ...mdpeFittings, approvalStatus: "submitted" } }),
     });
     return mapCustomer(raw);
   },
@@ -679,7 +685,7 @@ export const customersService = {
 
   async updateCommissioningConversion(id: string, values: CommissioningConversion): Promise<CustomerRecord> {
     const { evidence, ...fields } = values;
-    const raw = await updateCustomerSection(id, "commissioningConversion", fields, evidence);
+    const raw = await updateCustomerSection(id, "commissioningConversion", { ...fields, approvalStatus: "submitted" }, evidence);
     return mapCustomer(raw);
   },
 
@@ -691,7 +697,7 @@ export const customersService = {
 
   async updateBilling(id: string, values: BillingCompletion): Promise<CustomerRecord> {
     const { evidence, ...fields } = values;
-    const raw = await updateCustomerSection(id, "billingCompletion", fields, evidence);
+    const raw = await updateCustomerSection(id, "billingCompletion", { ...fields, approvalStatus: "submitted" }, evidence);
     return mapCustomer(raw);
   },
 

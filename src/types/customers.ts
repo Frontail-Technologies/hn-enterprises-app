@@ -1,3 +1,4 @@
+import type { ReviewSectionKey, SectionReview } from "@/utils/sectionReview";
 import type { EvidenceFile } from '@/types/evidence';
 
 export type CustomerGridRow = {
@@ -288,6 +289,8 @@ export type CustomerRecord = {
   stage?: string | null;
   /** Admin lock: editable only after opening it with the lock's PIN. */
   isLocked?: boolean;
+  /** Approval of each section a supervisor submits (utils/sectionReview.ts). */
+  reviews?: Partial<Record<ReviewSectionKey, SectionReview>>;
   lockedByName?: string;
   customerConnection: CustomerConnectionDetails;
   survey: CustomerSurvey;
