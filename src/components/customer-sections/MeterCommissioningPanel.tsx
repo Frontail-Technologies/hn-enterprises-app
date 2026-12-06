@@ -5,6 +5,7 @@ import { AiMeterScan, type AppliedMeterScan } from "@/components/scan/AiMeterSca
 import { SignaturePad, SignaturePreview } from "@/components/signature/SignaturePad";
 import { Button } from "@/components/ui/Button";
 import { EvidenceUploader } from "@/components/shared/EvidenceUploader";
+import { FilterChip } from "@/components/shared/FilterChip";
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { InlineFieldError } from "@/components/ui/InlineFieldError";
 import { MeterReadingInput } from "@/components/shared/MeterReadingInput";
@@ -33,6 +34,18 @@ import type { CustomerRecord, CustomerSignature } from "@/types/customers";
 import type { EvidenceFile } from "@/types/evidence";
 
 const DEFAULT_REGULATOR_PRESSURE = "21 mbar";
+
+/** Conversion checklist (printed on the conversion report). */
+const CHECKS = [
+  { key: "checkLeakTest", label: "Leak test with soap solution - no leakage" },
+  { key: "checkMeterFixed", label: "Meter & regulator fixed, isolation valve working" },
+  { key: "checkApplianceHose", label: "Appliance valve, rubber hose & clamps fitted" },
+  { key: "checkFlame", label: "Burner flame blue and steady" },
+  { key: "checkBriefed", label: "Customer briefed on safe use of PNG" },
+  { key: "checkEmergencyNo", label: "Emergency contact sticker given" },
+  { key: "checkWarningPlate", label: "Warning plate fixed" },
+] as const;
+const ANSWERS = ["Yes", "No", "NA"] as const;
 
 export function useMeterCommissioningPanel(
   customer: CustomerRecord,
@@ -86,6 +99,14 @@ export function useMeterCommissioningPanel(
   } = useDraftForm(`customer:${customer.id}:meter`, {
     ...meter,
     meterReading: meter.meterReading.replace(/\D/g, ""),
+    rfcVisitDate: meter.rfcVisitDate ?? "",
+    checkLeakTest: meter.checkLeakTest ?? "",
+    checkMeterFixed: meter.checkMeterFixed ?? "",
+    checkApplianceHose: meter.checkApplianceHose ?? "",
+    checkFlame: meter.checkFlame ?? "",
+    checkBriefed: meter.checkBriefed ?? "",
+    checkEmergencyNo: meter.checkEmergencyNo ?? "",
+    checkWarningPlate: meter.checkWarningPlate ?? "",
   });
   const isDirty = valuesDirty || isEvidenceDirty(evidence, initialEvidence);
   const { ref: remarkRef, onFocus: remarkOnFocus } = useScrollIntoViewOnFocus();
@@ -167,6 +188,14 @@ export function useMeterCommissioningPanel(
         meterType: values.meterType,
         meterReading: values.meterReading,
         nonConversionRemark: values.nonConversionRemark,
+        rfcVisitDate: values.rfcVisitDate,
+        checkLeakTest: values.checkLeakTest,
+        checkMeterFixed: values.checkMeterFixed,
+        checkApplianceHose: values.checkApplianceHose,
+        checkFlame: values.checkFlame,
+        checkBriefed: values.checkBriefed,
+        checkEmergencyNo: values.checkEmergencyNo,
+        checkWarningPlate: values.checkWarningPlate,
         evidence,
         approvalStatus: "submitted",
       });
@@ -279,6 +308,32 @@ export function useMeterCommissioningPanel(
           value={values.conversionDate}
           onChangeText={(value) => setField("conversionDate", value)}
         />
+        <DateField
+          label="RFC Visit Date"
+          value={values.rfcVisitDate}
+          onChangeText={(value) => updateField("rfcVisitDate", value)}
+        />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          Conversion Checklist
+        </Text>
+        {CHECKS.map((check) => (
+          <View key={check.key} style={styles.fieldGroup}>
+            <Text style={[typography.body, { color: colors.text }]}>{check.label}</Text>
+            <View style={styles.chips}>
+              {ANSWERS.map((answer) => (
+                <FilterChip
+                  key={answer}
+                  label={answer}
+                  active={values[check.key] === answer}
+                  onPress={() => updateField(check.key, values[check.key] === answer ? "" : answer)}
+                />
+              ))}
+            </View>
+          </View>
+        ))}
       </Card>
 
       <Card style={styles.formCard}>
@@ -374,6 +429,10 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   fieldGroup: {
+    gap: spacing.sm,
+  },
+  chips: {
+    flexDirection: "row",
     gap: spacing.sm,
   },
   textArea: {

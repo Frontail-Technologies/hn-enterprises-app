@@ -7,6 +7,7 @@ import { QuantityFieldRow } from '@/components/shared/QuantityFieldRow';
 import { SectionBodySkeleton } from '@/components/shared/SectionBodySkeleton';
 import { SectionFormFooter } from '@/components/shared/SectionFormFooter';
 import { Card } from '@/components/ui/Card';
+import { DateField } from '@/components/ui/DateField';
 import { Input } from '@/components/ui/Input';
 import { spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';
@@ -44,6 +45,18 @@ export function useGiMeasurementsPanel(customer: CustomerRecord, onRefetch?: () 
     giPipeOneInch: gi.giPipeOneInch,
     giPipeOneAndHalfInch: gi.giPipeOneAndHalfInch,
     giPipeTwoInch: gi.giPipeTwoInch,
+    giTestingDate: gi.giTestingDate ?? '',
+    giTestTime1: gi.giTestTime1 ?? '',
+    giTestPressure1: gi.giTestPressure1 ?? '',
+    giTestTime2: gi.giTestTime2 ?? '',
+    giTestPressure2: gi.giTestPressure2 ?? '',
+    giTestTime3: gi.giTestTime3 ?? '',
+    giTestPressure3: gi.giTestPressure3 ?? '',
+    giTestTime4: gi.giTestTime4 ?? '',
+    giTestPressure4: gi.giTestPressure4 ?? '',
+    commonRiserLength: gi.commonRiserLength ?? '',
+    commonRiserHouses: gi.commonRiserHouses ?? '',
+    commonRiserPerHouse: gi.commonRiserPerHouse ?? '',
     extraGiAbove10Metres: customer.isolationFittings.extraGiAbove10Metres ?? '',
     remarks: '',
   });
@@ -62,6 +75,18 @@ export function useGiMeasurementsPanel(customer: CustomerRecord, onRefetch?: () 
         giPipeOneInch: values.giPipeOneInch,
         giPipeOneAndHalfInch: values.giPipeOneAndHalfInch,
         giPipeTwoInch: values.giPipeTwoInch,
+        giTestingDate: values.giTestingDate,
+        giTestTime1: values.giTestTime1,
+        giTestPressure1: values.giTestPressure1,
+        giTestTime2: values.giTestTime2,
+        giTestPressure2: values.giTestPressure2,
+        giTestTime3: values.giTestTime3,
+        giTestPressure3: values.giTestPressure3,
+        giTestTime4: values.giTestTime4,
+        giTestPressure4: values.giTestPressure4,
+        commonRiserLength: values.commonRiserLength,
+        commonRiserHouses: values.commonRiserHouses,
+        commonRiserPerHouse: values.commonRiserPerHouse,
         evidence,
         approvalStatus: 'submitted',
       });
@@ -104,6 +129,28 @@ export function useGiMeasurementsPanel(customer: CustomerRecord, onRefetch?: () 
       </Card>
 
       <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Pressure Testing</Text>
+        <DateField label="GI Testing Date" value={values.giTestingDate} onChangeText={(value) => updateField('giTestingDate', value)} />
+        {([1, 2, 3, 4] as const).map((n) => (
+          <View key={n} style={styles.pair}>
+            <View style={styles.pairItem}>
+              <Input label={`Time ${n}`} placeholder="10:00 AM" value={values[`giTestTime${n}`]} onChangeText={(value) => updateField(`giTestTime${n}`, value)} />
+            </View>
+            <View style={styles.pairItem}>
+              <Input label={`Pressure ${n}`} placeholder="2.2 kg/cm2" value={values[`giTestPressure${n}`]} onChangeText={(value) => updateField(`giTestPressure${n}`, value)} />
+            </View>
+          </View>
+        ))}
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Common Riser</Text>
+        <QuantityFieldRow label="Riser length (regulator outlet to last point)" unit="Meter" value={values.commonRiserLength} onChangeText={(value) => updateField('commonRiserLength', value)} />
+        <QuantityFieldRow label="Houses on this riser" unit="Nos" value={values.commonRiserHouses} onChangeText={(value) => updateField('commonRiserHouses', value)} />
+        <QuantityFieldRow label="Riser length per house" unit="Meter" value={values.commonRiserPerHouse} onChangeText={(value) => updateField('commonRiserPerHouse', value)} />
+      </Card>
+
+      <Card style={styles.formCard}>
         <Input label="Remarks" value={values.remarks} onChangeText={(value) => updateField('remarks', value)} />
         <EvidenceUploader
           title="GI Photos"
@@ -131,6 +178,13 @@ const styles = StyleSheet.create({
   formCard: {
     gap: spacing.md,
     padding: spacing.sm,
+  },
+  pair: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  pairItem: {
+    flex: 1,
   },
   sectionTitle: {
     ...typography.bodyMedium,
