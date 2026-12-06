@@ -39,6 +39,33 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
     plugHalfInch: '0',
     fittingsOneAndHalfInch: '0',
     fittingsTwoInch: '0',
+    elbowThreeQuarterInch: '',
+    elbowOneInch: '',
+    teeThreeQuarterInch: '',
+    teeOneInch: '',
+    socketThreeQuarterInch: '',
+    socketOneInch: '',
+    plugThreeQuarterInch: '',
+    plugOneInch: '',
+    clampThreeQuarterInch: '',
+    clampOneInch: '',
+    heightClampHalfBy4Inch: '',
+    heightClampHalfBy6Inch: '',
+    meterAdapterSet: '',
+    unionThreeQuarterInch: '',
+    unionOneInch: '',
+    nippleThreeQuarterBy2Inch: '',
+    nippleThreeQuarterBy3Inch: '',
+    nippleThreeQuarterBy4Inch: '',
+    nippleOneBy2Inch: '',
+    nippleOneBy3Inch: '',
+    nippleOneBy4Inch: '',
+    reducerElbowOneToHalfInch: '',
+    reducerTeeThreeQuarterToOneInch: '',
+    reducerTeeThreeQuarterToHalfInch: '',
+    reducerSocketOneToThreeQuarterInch: '',
+    reducerSocketOneToHalfInch: '',
+    meterClamp: '',
     remarks: '',
     evidence: [] as EvidenceFile[],
   };
@@ -69,6 +96,33 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
         plugHalfInch: values.plugHalfInch,
         fittingsOneAndHalfInch: values.fittingsOneAndHalfInch,
         fittingsTwoInch: values.fittingsTwoInch,
+        elbowThreeQuarterInch: values.elbowThreeQuarterInch ?? '',
+        elbowOneInch: values.elbowOneInch ?? '',
+        teeThreeQuarterInch: values.teeThreeQuarterInch ?? '',
+        teeOneInch: values.teeOneInch ?? '',
+        socketThreeQuarterInch: values.socketThreeQuarterInch ?? '',
+        socketOneInch: values.socketOneInch ?? '',
+        plugThreeQuarterInch: values.plugThreeQuarterInch ?? '',
+        plugOneInch: values.plugOneInch ?? '',
+        clampThreeQuarterInch: values.clampThreeQuarterInch ?? '',
+        clampOneInch: values.clampOneInch ?? '',
+        heightClampHalfBy4Inch: values.heightClampHalfBy4Inch ?? '',
+        heightClampHalfBy6Inch: values.heightClampHalfBy6Inch ?? '',
+        meterAdapterSet: values.meterAdapterSet ?? '',
+        unionThreeQuarterInch: values.unionThreeQuarterInch ?? '',
+        unionOneInch: values.unionOneInch ?? '',
+        nippleThreeQuarterBy2Inch: values.nippleThreeQuarterBy2Inch ?? '',
+        nippleThreeQuarterBy3Inch: values.nippleThreeQuarterBy3Inch ?? '',
+        nippleThreeQuarterBy4Inch: values.nippleThreeQuarterBy4Inch ?? '',
+        nippleOneBy2Inch: values.nippleOneBy2Inch ?? '',
+        nippleOneBy3Inch: values.nippleOneBy3Inch ?? '',
+        nippleOneBy4Inch: values.nippleOneBy4Inch ?? '',
+        reducerElbowOneToHalfInch: values.reducerElbowOneToHalfInch ?? '',
+        reducerTeeThreeQuarterToOneInch: values.reducerTeeThreeQuarterToOneInch ?? '',
+        reducerTeeThreeQuarterToHalfInch: values.reducerTeeThreeQuarterToHalfInch ?? '',
+        reducerSocketOneToThreeQuarterInch: values.reducerSocketOneToThreeQuarterInch ?? '',
+        reducerSocketOneToHalfInch: values.reducerSocketOneToHalfInch ?? '',
+        meterClamp: values.meterClamp ?? '',
         evidence,
       });
       setInitialEvidence(updated.fittingsAccessories?.evidence ?? []);
@@ -113,6 +167,49 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
         <QuantityFieldRow label="Plug 1/2 inch" value={values.plugHalfInch} onChangeText={(value) => updateField('plugHalfInch', value)} />
         <QuantityFieldRow label="1.5 inch fittings quantity" value={values.fittingsOneAndHalfInch} onChangeText={(value) => updateField('fittingsOneAndHalfInch', value)} />
         <QuantityFieldRow label="2 inch fittings quantity" value={values.fittingsTwoInch} onChangeText={(value) => updateField('fittingsTwoInch', value)} />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>3/4 & 1 inch Fittings</Text>
+        <QuantityFieldRow label="Elbow 3/4 inch" value={values.elbowThreeQuarterInch ?? ''} onChangeText={(value) => updateField('elbowThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Elbow 1 inch" value={values.elbowOneInch ?? ''} onChangeText={(value) => updateField('elbowOneInch', value)} />
+        <QuantityFieldRow label="Equal Tee 3/4 inch" value={values.teeThreeQuarterInch ?? ''} onChangeText={(value) => updateField('teeThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Equal Tee 1 inch" value={values.teeOneInch ?? ''} onChangeText={(value) => updateField('teeOneInch', value)} />
+        <QuantityFieldRow label="Socket 3/4 inch" value={values.socketThreeQuarterInch ?? ''} onChangeText={(value) => updateField('socketThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Socket 1 inch" value={values.socketOneInch ?? ''} onChangeText={(value) => updateField('socketOneInch', value)} />
+        <QuantityFieldRow label="Plug 3/4 inch" value={values.plugThreeQuarterInch ?? ''} onChangeText={(value) => updateField('plugThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Plug 1 inch" value={values.plugOneInch ?? ''} onChangeText={(value) => updateField('plugOneInch', value)} />
+        <QuantityFieldRow label="Clamp 3/4 inch" value={values.clampThreeQuarterInch ?? ''} onChangeText={(value) => updateField('clampThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Clamp 1 inch" value={values.clampOneInch ?? ''} onChangeText={(value) => updateField('clampOneInch', value)} />
+        <QuantityFieldRow label="Union 3/4 inch" value={values.unionThreeQuarterInch ?? ''} onChangeText={(value) => updateField('unionThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Union 1 inch" value={values.unionOneInch ?? ''} onChangeText={(value) => updateField('unionOneInch', value)} />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Height Clamps & Meter</Text>
+        <QuantityFieldRow label="Height Clamp 1/2 x 4 inch" value={values.heightClampHalfBy4Inch ?? ''} onChangeText={(value) => updateField('heightClampHalfBy4Inch', value)} />
+        <QuantityFieldRow label="Height Clamp 1/2 x 6 inch" value={values.heightClampHalfBy6Inch ?? ''} onChangeText={(value) => updateField('heightClampHalfBy6Inch', value)} />
+        <QuantityFieldRow label="Meter Adapter Set 3/4 x 1/2 inch" value={values.meterAdapterSet ?? ''} onChangeText={(value) => updateField('meterAdapterSet', value)} />
+        <QuantityFieldRow label="Meter Clamp" value={values.meterClamp ?? ''} onChangeText={(value) => updateField('meterClamp', value)} />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Nipples 3/4 & 1 inch</Text>
+        <QuantityFieldRow label="Nipple 3/4 x 2 inch" value={values.nippleThreeQuarterBy2Inch ?? ''} onChangeText={(value) => updateField('nippleThreeQuarterBy2Inch', value)} />
+        <QuantityFieldRow label="Nipple 3/4 x 3 inch" value={values.nippleThreeQuarterBy3Inch ?? ''} onChangeText={(value) => updateField('nippleThreeQuarterBy3Inch', value)} />
+        <QuantityFieldRow label="Nipple 3/4 x 4 inch" value={values.nippleThreeQuarterBy4Inch ?? ''} onChangeText={(value) => updateField('nippleThreeQuarterBy4Inch', value)} />
+        <QuantityFieldRow label="Nipple 1 x 2 inch" value={values.nippleOneBy2Inch ?? ''} onChangeText={(value) => updateField('nippleOneBy2Inch', value)} />
+        <QuantityFieldRow label="Nipple 1 x 3 inch" value={values.nippleOneBy3Inch ?? ''} onChangeText={(value) => updateField('nippleOneBy3Inch', value)} />
+        <QuantityFieldRow label="Nipple 1 x 4 inch" value={values.nippleOneBy4Inch ?? ''} onChangeText={(value) => updateField('nippleOneBy4Inch', value)} />
+      </Card>
+
+      <Card style={styles.formCard}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Reducer Elbow / Tee / Socket</Text>
+        <QuantityFieldRow label="Reducer Elbow 1 inch-1/2 inch" value={values.reducerElbowOneToHalfInch ?? ''} onChangeText={(value) => updateField('reducerElbowOneToHalfInch', value)} />
+        <QuantityFieldRow label="Reducer Tee 3/4 inch-1 inch" value={values.reducerTeeThreeQuarterToOneInch ?? ''} onChangeText={(value) => updateField('reducerTeeThreeQuarterToOneInch', value)} />
+        <QuantityFieldRow label="Reducer Tee 3/4 inch-1/2 inch" value={values.reducerTeeThreeQuarterToHalfInch ?? ''} onChangeText={(value) => updateField('reducerTeeThreeQuarterToHalfInch', value)} />
+        <QuantityFieldRow label="Reducer Socket 1 inch-3/4 inch" value={values.reducerSocketOneToThreeQuarterInch ?? ''} onChangeText={(value) => updateField('reducerSocketOneToThreeQuarterInch', value)} />
+        <QuantityFieldRow label="Reducer Socket 1 inch-1/2 inch" value={values.reducerSocketOneToHalfInch ?? ''} onChangeText={(value) => updateField('reducerSocketOneToHalfInch', value)} />
       </Card>
 
       <Card style={styles.formCard}>
