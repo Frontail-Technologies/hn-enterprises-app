@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { memo, ReactNode, useEffect, useState } from "react";
+import { createContext, memo, ReactNode, useContext, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import {
   ArrowLeft,
@@ -83,6 +83,12 @@ import { normalizeError } from "@/utils/normalizeError";
 
 type PanelProps = { customer: CustomerRecord; onRefetch: () => Promise<void> };
 
+/**
+ * Read only for this user: the customer is locked by an admin (and not opened with the PIN), or
+ * they may not edit customers. Forms then can't be typed in, so nothing goes into a draft.
+ */
+const CustomerReadOnlyContext = createContext(false);
+
 function SectionPage({
   children,
   footer,
@@ -93,7 +99,9 @@ function SectionPage({
   /** Section approval: while it waits for an admin or once approved it is read only (no Submit). */
   review?: SectionReview;
 }) {
-  const locked = isReviewLocked(review);
+  // A form (it has a Save / Submit footer) is read only while the customer is locked for this user.
+  const readOnly = useContext(CustomerReadOnlyContext);
+  const locked = isReviewLocked(review) || (readOnly && footer !== undefined);
   return (
     <View style={styles.page}>
       <KeyboardAwareScrollView
@@ -445,7 +453,6 @@ function CustomerWorkspaceContent({
       </StickyHeaderGroup>
 
       <LockBanner type="customer" id={customer.id} access={lockAccess} lockedByName={customer.lockedByName} />
-
       {!canEdit ? (
         <View style={[styles.readOnlyBanner, { backgroundColor: colors.softOrange }]}>
           <Info size={16} color={colors.primary} />
@@ -455,6 +462,7 @@ function CustomerWorkspaceContent({
         </View>
       ) : null}
 
+      <CustomerReadOnlyContext.Provider value={!canEdit || !lockAccess.editable}>
       {focusedTab ? (
         <View style={styles.pager}>
           <View style={styles.page}>{focusedTab.render()}</View>
@@ -473,6 +481,7 @@ function CustomerWorkspaceContent({
           ))}
         </PagerView>
       )}
+      </CustomerReadOnlyContext.Provider>
     </Screen>
   );
 }
