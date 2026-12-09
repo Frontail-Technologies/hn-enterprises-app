@@ -64,15 +64,9 @@ const basePayment: BackendPayment = {
 };
 
 describe('mapExpense', () => {
-  it('uses the saved name and flags a deleted customer', () => {
-    const row = mapExpense({ ...basePayment, customerNameSnapshot: 'Ram Das' });
-    expect(row.customerName).toBe('Ram Das');
-    expect(row.customerDeleted).toBe(true);
-  });
-
-  it('keeps the live customer name and the project', () => {
+  it('keeps the project; an old expense customer is not shown any more', () => {
     const row = mapExpense({ ...basePayment, customerId: 'c1', customerName: 'Sita', projectId: 'pr1', projectName: 'EOI' });
-    expect(row.customerDeleted).toBe(false);
+    expect('customerName' in row).toBe(false);
     expect(row.projectId).toBe('pr1');
     expect(row.projectName).toBe('EOI');
   });
@@ -84,7 +78,6 @@ describe('buildExpenseFormData', () => {
     purpose: 'Tea',
     paidTo: 'Shop',
     plumberId: '',
-    customerId: '',
     projectId: '',
     amount: '50',
     date: '2026-11-28',

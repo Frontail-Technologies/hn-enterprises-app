@@ -5,7 +5,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
 import {
   useCreateExpenseMutation,
-  useCustomerOptionsQuery,
   useExpenseQuery,
   useMasterValuesQuery,
   usePlumbersOptionsQuery,
@@ -13,7 +12,6 @@ import {
   useUpdateExpenseMutation,
 } from '@/queries';
 import { ApiError } from '@/services/apiClient';
-import type { CustomerOption } from '@/services/customers.service';
 import { plumberLabel } from '@/services/plumbers.service';
 import { expenseCategoryOptions, type ExpenseCategory, type ExpenseRecord, type ExpenseStatus } from '@/services/expenses.service';
 import type { ExpenseDraft } from '@/types/expenses';
@@ -28,17 +26,12 @@ export type ExpenseFieldKey = 'purpose' | 'amount';
 /** Project picker value for "General / office (no project)" (stored as "" on the draft). */
 export const NO_PROJECT = 'none';
 
-function customerStub(id: string, name: string, projectId = ''): CustomerOption {
-  return { id, name, trBpNo: '', projectId, projectName: '', address: '' };
-}
-
 function emptyDraft(defaultCategory: ExpenseCategory): ExpenseDraft {
   return {
     category: defaultCategory,
     purpose: '',
     paidTo: '',
     plumberId: '',
-    customerId: '',
     projectId: '',
     amount: '',
     date: new Date().toISOString().slice(0, 10),
@@ -55,7 +48,6 @@ function toDraft(expense: ExpenseRecord): ExpenseDraft {
     purpose: expense.purpose,
     paidTo: expense.paidTo,
     plumberId: expense.plumberId,
-    customerId: expense.customerId,
     projectId: expense.projectId,
     amount: expense.amount,
     date: expense.date,
@@ -99,9 +91,7 @@ export function useExpenseForm(expenseId?: string) {
   const [draft, setDraft] = useState<ExpenseDraft>(() => (cached ? toDraft(cached) : emptyDraft(defaultCategory)));
   const [errors, setErrors] = useState<Partial<Record<ExpenseFieldKey, string>>>({});
 
-  // Project: the user's projects (server-scoped) + "General / office". A
-  // customer belongs to one project, so picking a customer fills the project
-  // and picking a project narrows the customers.
+  // Project: the user's projects (server-scoped) + "General / office".
   const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data]);
   const projectOptions = useMemo(
     () => [
@@ -111,13 +101,6 @@ export function useExpenseForm(expenseId?: string) {
     [projects],
   );
 
-  const [customerSearch, setCustomerSearch] = useState('');
-  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
-  const [selectedCustomer, setSelectedCustomer] = useState<CustomerOption | null>(() =>
-    cached?.customerId ? customerStub(cached.customerId, cached.customerName, cached.projectId) : null,
-  );
-  const customerOptionsQuery = useCustomerOptionsQuery(customerSearch, draft.projectId || undefined);
-  const customerOptions = customerOptionsQuery.data ?? [];
   // Plumbers / labour on the chosen project (everyone the user may pick when none).
   const plumbersQuery = usePlumbersOptionsQuery(draft.projectId ? { projectId: draft.projectId } : {});
   const mountPlaceholder = useRef<ExpenseDraft>(cached ? toDraft(cached) : emptyDraft(defaultCategory));
@@ -131,9 +114,6 @@ export function useExpenseForm(expenseId?: string) {
     setDraft((current) =>
       JSON.stringify(current) === JSON.stringify(mountPlaceholder.current) ? seeded : current,
     );
-    if (detailQuery.data.customerId) {
-      setSelectedCustomer(customerStub(detailQuery.data.customerId, detailQuery.data.customerName, detailQuery.data.projectId));
-    }
   }, [detailQuery.data]);
 
   // New expense, user on exactly one project: start with it chosen.
@@ -260,30 +240,7 @@ export function useExpenseForm(expenseId?: string) {
     onChangeProject: (value: string) => {
       const projectId = value === NO_PROJECT ? '' : value;
       if (projectId === draft.projectId) return;
-      // A customer from another project (or any customer for "general") no longer fits.
-      const keepCustomer = Boolean(projectId) && selectedCustomer?.projectId === projectId;
-      if (!keepCustomer) setSelectedCustomer(null);
-      setDraft((current) => ({ ...current, projectId, customerId: keepCustomer ? current.customerId : '' }));
+      setDraft((current) => ({ ...current, projectId }));
     },
-    /** Old expense whose customer was deleted: the name saved on it. */
-    deletedCustomerName: detail?.customerDeleted && !draft.customerId ? detail.customerName : '',
-    selectedCustomer,
-    onSelectCustomer: (option: CustomerOption) => {
-      setSelectedCustomer(option);
-      // The customer's project wins (the server stores it that way too).
-      setDraft((current) => ({ ...current, customerId: option.id, projectId: option.projectId || current.projectId }));
-    },
-    onClearCustomer: () => {
-      setSelectedCustomer(null);
-      updateDraft('customerId', '');
-    },
-    customerOptions,
-    customerSearch,
-    onCustomerSearchChange: setCustomerSearch,
-    customerPickerOpen,
-    setCustomerPickerOpen,
-    customersLoading: customerOptionsQuery.isLoading,
-    customersError: customerOptionsQuery.isError,
-    refetchCustomers: customerOptionsQuery.refetch,
   };
 }

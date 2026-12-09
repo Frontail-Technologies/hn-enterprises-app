@@ -48,15 +48,6 @@ export const ExpenseListItem = memo(function ExpenseListItem({
           </Text>
         </View>
 
-        {/* Only when the expense is actually linked to a customer - most
-            categories (worker/rent/material) never carry one, and an empty
-            row here would just be dead space. */}
-        {expense.customerName ? (
-          <Text style={[styles.customerName, { color: colors.text }]} numberOfLines={1}>
-            {expense.customerDeleted ? `Deleted customer (${expense.customerName})` : expense.customerName}
-          </Text>
-        ) : null}
-
         <Text style={[styles.meta, { color: colors.muted }]} numberOfLines={1}>
           {formatExpenseCategory(expense.category)} • {formatDate(expense.date)} • {formatExpenseMode(expense.paymentMode)}
         </Text>
@@ -129,11 +120,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontVariant: ['tabular-nums'],
-  },
-  customerName: {
-    ...typography.label,
-    fontSize: 12.5,
-    lineHeight: 17,
   },
   meta: {
     ...typography.caption,

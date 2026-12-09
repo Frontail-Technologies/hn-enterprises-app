@@ -12,7 +12,6 @@ export type ExpenseDraft = {
   purpose: string;
   paidTo: string;
   plumberId: string;
-  customerId: string;
   /** "" = general / office (no project). */
   projectId: string;
   amount: string;

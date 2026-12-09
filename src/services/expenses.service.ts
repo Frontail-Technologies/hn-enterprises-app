@@ -58,10 +58,6 @@ export type ExpenseRecord = {
   purpose: string;
   paidTo: string;
   plumberId: string;
-  customerId: string;
-  customerName: string;
-  /** The customer was deleted; customerName is the name saved on the expense. */
-  customerDeleted: boolean;
   /** "" = general / office (no project). */
   projectId: string;
   projectName: string;
@@ -123,9 +119,6 @@ export function mapExpense(raw: BackendPayment): ExpenseRecord {
     purpose: raw.purpose ?? "",
     paidTo: raw.paidTo ?? "",
     plumberId: raw.plumberId ?? "",
-    customerId: raw.customerId ?? "",
-    customerName: raw.customerName ?? raw.customerNameSnapshot ?? "",
-    customerDeleted: raw.customerDeleted ?? (!raw.customerId && Boolean(raw.customerNameSnapshot)),
     projectId: raw.projectId ?? "",
     projectName: raw.projectName ?? "",
     amount: raw.amount,
@@ -145,8 +138,7 @@ export type ExpenseInput = {
   purpose: string;
   paidTo: string;
   plumberId: string;
-  customerId: string;
-  /** "" = general / office; the server takes the customer's project when a customer is set. */
+  /** "" = general / office. */
   projectId: string;
   amount: string;
   date: string;
@@ -162,7 +154,6 @@ export function buildExpenseFormData(input: ExpenseInput) {
   if (input.purpose) formData.append("purpose", input.purpose);
   if (input.paidTo) formData.append("paidTo", input.paidTo);
   if (input.plumberId) formData.append("plumberId", input.plumberId);
-  if (input.customerId) formData.append("customerId", input.customerId);
   // Always sent: "" = General / office (on edit this clears an old project).
   formData.append("projectId", input.projectId ?? "");
   formData.append("amount", input.amount);
