@@ -1,4 +1,4 @@
-import { fittingMaterials, isFittingMaterial, materialQty } from "@/utils/fittings";
+import { fittingMaterials, isFittingMaterial, isMdpeMaterial, materialQty, mdpeMaterials } from "@/utils/fittings";
 import { apiRequest, apiRequestFormData, apiRequestPaginated, type PaginationMeta } from "./apiClient";
 import { resolveMediaUrl, toFormDataFilePart } from "./uploads.service";
 import type {
@@ -358,21 +358,7 @@ export function mapCustomer(raw: BackendCustomer): CustomerRecord {
   };
 
   const mdpe = (raw.mdpeFittings as Partial<MdpeFittings> | null) ?? {};
-  const mdpeFittings: MdpeFittings = {
-    saddle90To32Mm: mdpe.saddle90To32Mm ?? "",
-    saddle63To32Mm: mdpe.saddle63To32Mm ?? "",
-    saddle32To20Mm: mdpe.saddle32To20Mm ?? "",
-    tee90Mm: mdpe.tee90Mm ?? "",
-    tee32Mm: mdpe.tee32Mm ?? "",
-    tee20Mm: mdpe.tee20Mm ?? "",
-    reducerCoupler90To63Mm: mdpe.reducerCoupler90To63Mm ?? "",
-    reducerCoupler63To32Mm: mdpe.reducerCoupler63To32Mm ?? "",
-    reducerCoupler32To20Mm: mdpe.reducerCoupler32To20Mm ?? "",
-    coupler90Mm: mdpe.coupler90Mm ?? "",
-    coupler32Mm: mdpe.coupler32Mm ?? "",
-    coupler20Mm: mdpe.coupler20Mm ?? "",
-    endCap90Mm: mdpe.endCap90Mm ?? "",
-  };
+  const mdpeFittings: MdpeFittings = { materials: mdpeMaterials(mdpe as Record<string, unknown>) };
 
   const commissioning = (raw.commissioningConversion as Partial<CommissioningConversion> | null) ?? {};
   const commissioningConversion: CommissioningConversion = {
@@ -666,7 +652,13 @@ export const customersService = {
   /** The stock master's materials a customer's fittings are picked from. */
   async fittingMaterials(): Promise<{ id: string; name: string; unit: string; category: string | null }[]> {
     const rows = await apiRequest<{ id: string; name: string; unit: string; category: string | null }[]>("/customers/fitting-materials");
-    return rows.filter((row) => isFittingMaterial(row.name));
+    return rows.filter((row) => isFittingMaterial(row.name) && !isMdpeMaterial(row));
+  },
+
+  /** Stock materials that are MDPE fittings (saddles, couplers, tees... in mm). */
+  async mdpeMaterials(): Promise<{ id: string; name: string; unit: string; category: string | null }[]> {
+    const rows = await apiRequest<{ id: string; name: string; unit: string; category: string | null }[]>("/customers/fitting-materials");
+    return rows.filter((row) => isMdpeMaterial(row));
   },
 
   async updateCivilWork(id: string, values: Omit<LmcPipelineWork, "pipeRecords">): Promise<CustomerRecord> {
@@ -678,7 +670,7 @@ export const customersService = {
   async updateMdpeFittings(id: string, mdpeFittings: MdpeFittings): Promise<CustomerRecord> {
     const raw = await apiRequest<BackendCustomer>(`/customers/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ mdpeFittings: { ...mdpeFittings, approvalStatus: "submitted" } }),
+      body: JSON.stringify({ mdpeFittings: { materials: mdpeFittings.materials, approvalStatus: "submitted" } }),
     });
     return mapCustomer(raw);
   },

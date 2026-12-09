@@ -162,19 +162,8 @@ export type LmcPipelineWork = {
 };
 
 export type MdpeFittings = {
-  saddle90To32Mm: string;
-  saddle63To32Mm: string;
-  saddle32To20Mm: string;
-  tee90Mm: string;
-  tee32Mm: string;
-  tee20Mm: string;
-  reducerCoupler90To63Mm: string;
-  reducerCoupler63To32Mm: string;
-  reducerCoupler32To20Mm: string;
-  coupler90Mm: string;
-  coupler32Mm: string;
-  coupler20Mm: string;
-  endCap90Mm: string;
+  /** Stock-master material name -> qty (old fixed fields are read into it). */
+  materials: Record<string, string>;
 };
 
 /** Customer's signature, drawn on the phone: SVG paths on a width x height canvas. */

@@ -116,10 +116,21 @@ export function useUpdateFittingsAccessoriesMutation(customerId: string) {
 }
 
 /** Stock materials to pick a customer's fittings from. */
-export function useFittingMaterialsQuery() {
+export function useFittingMaterialsQuery(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["customers", "fitting-materials"],
     queryFn: () => customersService.fittingMaterials(),
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** Stock materials to pick a customer's MDPE fittings from. */
+export function useMdpeMaterialsQuery(enabled = true) {
+  return useQuery({
+    enabled,
+    queryKey: ["customers", "mdpe-materials"],
+    queryFn: () => customersService.mdpeMaterials(),
     staleTime: 10 * 60_000,
   });
 }

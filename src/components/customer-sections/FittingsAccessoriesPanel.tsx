@@ -17,7 +17,7 @@ import { typography } from '@/constants/typography';
 import { useTheme } from '@/context/ThemeContext';
 import { useToast } from '@/context/ToastContext';
 import { useDraftForm } from '@/hooks/useDraftForm';
-import { useFittingMaterialsQuery, useUpdateFittingsAccessoriesMutation } from '@/queries';
+import { useFittingMaterialsQuery, useMdpeMaterialsQuery, useUpdateFittingsAccessoriesMutation } from '@/queries';
 import { materialKey, materialQty } from '@/utils/fittings';
 import { isEvidenceDirty } from '@/utils/evidenceSnapshot';
 import { normalizeError } from '@/utils/normalizeError';
@@ -129,11 +129,13 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
   return { content, footer };
 }
 
-/** Pick a stock material (search by name). */
-function MaterialPickerSheet({ visible, taken, onClose, onPick }: { visible: boolean; taken: string[]; onClose: () => void; onPick: (name: string) => void }) {
+/** Pick a stock material (search by name). `kind` "mdpe": the MDPE fittings list. */
+export function MaterialPickerSheet({ visible, taken, onClose, onPick, kind = 'gi' }: { visible: boolean; taken: string[]; onClose: () => void; onPick: (name: string) => void; kind?: 'gi' | 'mdpe' }) {
   const { colors } = useTheme();
   const [search, setSearch] = useState('');
-  const { data = [], isLoading, isError } = useFittingMaterialsQuery();
+  const gi = useFittingMaterialsQuery(kind === 'gi');
+  const mdpe = useMdpeMaterialsQuery(kind === 'mdpe');
+  const { data = [], isLoading, isError } = kind === 'mdpe' ? mdpe : gi;
   const takenKeys = new Set(taken.map(materialKey));
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = data.filter((item) => !takenKeys.has(materialKey(item.name)) && words.every((word) => item.name.toLowerCase().includes(word)));
@@ -144,7 +146,7 @@ function MaterialPickerSheet({ visible, taken, onClose, onPick }: { visible: boo
         <BottomSheetTextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Search (tee, nipple 3/4, gutka...)"
+          placeholder={kind === 'mdpe' ? 'Search (saddle 63, coupler 32...)' : 'Search (tee, nipple 3/4, gutka...)'}
           placeholderTextColor={colors.muted}
           style={[styles.search, { color: colors.text, borderColor: colors.border, backgroundColor: colors.card }]}
         />

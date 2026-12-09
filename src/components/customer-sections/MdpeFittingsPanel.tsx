@@ -1,9 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Plus, Trash2 } from "lucide-react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { QuantityFieldRow } from "@/components/shared/QuantityFieldRow";
 import { SectionBodySkeleton } from "@/components/shared/SectionBodySkeleton";
 import { SectionFormFooter } from "@/components/shared/SectionFormFooter";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";
@@ -11,25 +14,13 @@ import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { useDraftForm } from "@/hooks/useDraftForm";
 import { useUpdateMdpeFittingsMutation } from "@/queries";
+import { materialQty } from "@/utils/fittings";
 import { normalizeError } from "@/utils/normalizeError";
 import type { CustomerRecord } from "@/types/customers";
 
-const mdpeFields = [
-  ["saddle90To32Mm", "Saddle 90-32 mm"],
-  ["saddle63To32Mm", "Saddle 63-32 mm"],
-  ["saddle32To20Mm", "Saddle 32-20 mm"],
-  ["tee90Mm", "Tee 90 mm"],
-  ["tee32Mm", "Tee 32 mm"],
-  ["tee20Mm", "Tee 20 mm"],
-  ["reducerCoupler90To63Mm", "Reducer Coupler 90-63 mm"],
-  ["reducerCoupler63To32Mm", "Reducer Coupler 63-32 mm"],
-  ["reducerCoupler32To20Mm", "Reducer Coupler 32-20 mm"],
-  ["coupler90Mm", "Coupler 90 mm"],
-  ["coupler32Mm", "Coupler 32 mm"],
-  ["coupler20Mm", "Coupler 20 mm"],
-  ["endCap90Mm", "End Cap 90 mm"],
-] as const;
+import { MaterialPickerSheet } from "./FittingsAccessoriesPanel";
 
+/** MDPE fittings: a list of stock materials (saddles, tees, couplers... in mm) with qty. */
 export function useMdpeFittingsPanel(
   customer: CustomerRecord,
   onRefetch?: () => Promise<void>,
@@ -38,30 +29,23 @@ export function useMdpeFittingsPanel(
   const { showToast } = useToast();
   const updateMdpeFittingsMutation = useUpdateMdpeFittingsMutation(customer.id);
   const { values, updateField, clearDraft, draftState, loadingDraft, isDirty } =
-    useDraftForm(
-      `customer:${customer.id}:mdpe`,
-      customer.mdpeFittings ?? {
-        saddle90To32Mm: "",
-        saddle63To32Mm: "",
-        saddle32To20Mm: "",
-        tee90Mm: "",
-        tee32Mm: "",
-        tee20Mm: "",
-        reducerCoupler90To63Mm: "",
-        reducerCoupler63To32Mm: "",
-        reducerCoupler32To20Mm: "",
-        coupler90Mm: "",
-        coupler32Mm: "",
-        coupler20Mm: "",
-        endCap90Mm: "",
-      },
-    );
+    useDraftForm(`customer:${customer.id}:mdpe-list`, customer.mdpeFittings ?? { materials: {} });
+  const [picking, setPicking] = useState(false);
+  const materials = values.materials ?? {};
+  const names = Object.keys(materials).sort((a, b) => a.localeCompare(b));
+
+  const setQty = (name: string, qty: string) => updateField("materials", { ...materials, [name]: qty });
+  const remove = (name: string) => {
+    const next = { ...materials };
+    delete next[name];
+    updateField("materials", next);
+  };
 
   const submit = async () => {
     if (!isDirty) return;
 
     try {
-      await updateMdpeFittingsMutation.mutateAsync(values);
+      await updateMdpeFittingsMutation.mutateAsync({ materials });
       await clearDraft();
       await onRefetch?.();
       showToast("MDPE fittings submitted", "success");
@@ -82,18 +66,34 @@ export function useMdpeFittingsPanel(
       <FormStateBanner state={draftState} />
 
       <Card style={styles.formCard}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>
-          Fitting Quantities
-        </Text>
-        {mdpeFields.map(([key, label]) => (
-          <QuantityFieldRow
-            key={key}
-            label={label}
-            value={values[key]}
-            onChangeText={(value) => updateField(key, value)}
-          />
-        ))}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>MDPE Fittings</Text>
+        {names.length ? (
+          names.map((name) => (
+            <View key={name} style={styles.materialRow}>
+              <View style={styles.materialQty}>
+                <QuantityFieldRow label={name} value={materials[name] ?? ""} onChangeText={(value) => setQty(name, value)} />
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${name}`} onPress={() => remove(name)} hitSlop={8} style={styles.removeButton}>
+                <Trash2 size={18} color={colors.red} />
+              </Pressable>
+            </View>
+          ))
+        ) : (
+          <Text style={[typography.caption, { color: colors.muted }]}>No MDPE fittings yet. Add them from the stock list.</Text>
+        )}
+        <Button label="Add material" variant="outline" icon={<Plus size={18} color={colors.text} />} onPress={() => setPicking(true)} />
       </Card>
+
+      <MaterialPickerSheet
+        kind="mdpe"
+        visible={picking}
+        taken={names}
+        onClose={() => setPicking(false)}
+        onPick={(name) => {
+          setPicking(false);
+          if (!materialQty(materials, name)) updateField("materials", { ...materials, [name]: "1" });
+        }}
+      />
     </View>
   );
 
@@ -115,6 +115,17 @@ const styles = StyleSheet.create({
   formCard: {
     gap: spacing.md,
     padding: spacing.sm,
+  },
+  materialRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  materialQty: {
+    flex: 1,
+  },
+  removeButton: {
+    padding: spacing.xs,
   },
   sectionTitle: {
     ...typography.bodyMedium,

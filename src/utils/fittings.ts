@@ -103,3 +103,69 @@ export function isFittingMaterial(name: string) {
   if (upper === "METER") return false;
   return true;
 }
+
+/**
+ * MDPE fittings (main to TF) are a list of stock materials too (`mdpeFittings.materials`); the old
+ * fixed fields read as these names (same table as the backend).
+ */
+export const LEGACY_MDPE_NAMES: Record<string, string> = {
+  saddle90To32Mm: "SADDLE 90X32 MM",
+  saddle90Mm: "SADDLE 90 MM",
+  saddle63To32Mm: "SADDLE 63X32 MM",
+  saddle32To20Mm: "SADDLE 32X20 MM",
+  tee90Mm: "TEE 90 MM",
+  tee32Mm: "TEE 32 MM",
+  tee20Mm: "TEE 20 MM",
+  reducerCoupler90To63Mm: "REDUCER COUPLER 90X63 MM",
+  reducerCoupler63To32Mm: "REDUCER COUPLER 63X32 MM",
+  reducerCoupler32To20Mm: "REDUCER COUPLER 32X20 MM",
+  coupler90Mm: "COUPLER 90 MM",
+  coupler32Mm: "COUPLER 32 MM",
+  coupler20Mm: "COUPLER 20 MM",
+  endCap90Mm: "END CAP 90 MM",
+};
+
+/** The MDPE materials list of a raw section: its own list, else read from the old fields. */
+export function mdpeMaterials(section: Record<string, unknown> | null | undefined): Record<string, string> {
+  const own = section?.materials;
+  if (own && typeof own === "object" && !Array.isArray(own)) return fittingMaterials(section);
+  const out: Record<string, string> = {};
+  for (const [key, name] of Object.entries(LEGACY_MDPE_NAMES)) {
+    const qty = text(section?.[key]);
+    if (qty && Number(qty) !== 0) out[name] = qty;
+  }
+  return out;
+}
+
+/** An MDPE fitting's kind + sizes ("MDPE SADDLE 63MM X 32MM" -> "saddle:63x32"); null: not one. */
+export function mdpeSignature(name: string) {
+  const upper = name.toUpperCase();
+  const kind = /SADDLE/.test(upper)
+    ? "saddle"
+    : /END\s*CAP/.test(upper)
+      ? "endcap"
+      : /REDUC/.test(upper) && /COUPL|SOCKET/.test(upper)
+        ? "reducer"
+        : /TEE/.test(upper)
+          ? "tee"
+          : /ELBOW|BEND/.test(upper)
+            ? "elbow"
+            : /COUPL|SOCKET/.test(upper)
+              ? "coupler"
+              : /VALVE/.test(upper)
+                ? "valve"
+                : null;
+  if (!kind) return null;
+  const bare = upper.replace(/\b(?:PE|SDR|PN)\s*-?\s*\d+(?:\.\d+)?/g, " ");
+  const sizes = [...new Set((bare.match(/\d+(?:\.\d+)?/g) ?? []).map(Number))].sort((a, b) => b - a);
+  if (!sizes.length) return null;
+  return `${kind === "coupler" && sizes.length > 1 ? "reducer" : kind}:${sizes.join("x")}`;
+}
+
+/** A stock material that is an MDPE fitting (category "MDPE ...", or sized in mm). MDPE pipe is measured on its own. */
+export function isMdpeMaterial(item: { name: string; category?: string | null }) {
+  const upper = item.name.toUpperCase();
+  if (/PIPE|WARNING PLATE/.test(upper)) return false;
+  if (/MDPE/i.test(item.category ?? "") || /MDPE|SADDLE|END\s*CAP/.test(upper)) return true;
+  return /\d\s*MM\b/.test(upper) && !!mdpeSignature(upper);
+}
