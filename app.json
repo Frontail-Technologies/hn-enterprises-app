@@ -3,7 +3,7 @@
     "name": "HN Enterprises",
     "slug": "hn-enterprises-mobile",
     "owner": "frontail-technologies",
-    "version": "0.3.16",
+    "version": "0.3.17",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
     "scheme": "hnenterprises",
