@@ -66,6 +66,20 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
     reducerSocketOneToThreeQuarterInch: '',
     reducerSocketOneToHalfInch: '',
     meterClamp: '',
+    nippleThreeQuarterBy6Inch: '',
+    nippleOneBy5Inch: '',
+    nippleOneHalfBy2Inch: '',
+    mfElbowThreeQuarterInch: '',
+    reducerCouplerThreeQuarterToHalfInch: '',
+    redTeeOneByHalfInch: '',
+    redTeeOneByThreeQuarterInch: '',
+    reducerSocketOneHalfToThreeQuarterInch: '',
+    gutkaHalfInch: '',
+    gutkaThreeQuarterInch: '',
+    gutkaOneInch: '',
+    regulatorBushing: '',
+    regulatorAdaptor: '',
+    rccGuard: '',
     remarks: '',
     evidence: [] as EvidenceFile[],
   };
@@ -123,6 +137,20 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
         reducerSocketOneToThreeQuarterInch: values.reducerSocketOneToThreeQuarterInch ?? '',
         reducerSocketOneToHalfInch: values.reducerSocketOneToHalfInch ?? '',
         meterClamp: values.meterClamp ?? '',
+        nippleThreeQuarterBy6Inch: values.nippleThreeQuarterBy6Inch ?? '',
+        nippleOneBy5Inch: values.nippleOneBy5Inch ?? '',
+        nippleOneHalfBy2Inch: values.nippleOneHalfBy2Inch ?? '',
+        mfElbowThreeQuarterInch: values.mfElbowThreeQuarterInch ?? '',
+        reducerCouplerThreeQuarterToHalfInch: values.reducerCouplerThreeQuarterToHalfInch ?? '',
+        redTeeOneByHalfInch: values.redTeeOneByHalfInch ?? '',
+        redTeeOneByThreeQuarterInch: values.redTeeOneByThreeQuarterInch ?? '',
+        reducerSocketOneHalfToThreeQuarterInch: values.reducerSocketOneHalfToThreeQuarterInch ?? '',
+        gutkaHalfInch: values.gutkaHalfInch ?? '',
+        gutkaThreeQuarterInch: values.gutkaThreeQuarterInch ?? '',
+        gutkaOneInch: values.gutkaOneInch ?? '',
+        regulatorBushing: values.regulatorBushing ?? '',
+        regulatorAdaptor: values.regulatorAdaptor ?? '',
+        rccGuard: values.rccGuard ?? '',
         evidence,
       });
       setInitialEvidence(updated.fittingsAccessories?.evidence ?? []);
@@ -191,6 +219,20 @@ export function useFittingsAccessoriesPanel(customer: CustomerRecord, onRefetch?
         <QuantityFieldRow label="Height Clamp 1/2 x 6 inch" value={values.heightClampHalfBy6Inch ?? ''} onChangeText={(value) => updateField('heightClampHalfBy6Inch', value)} />
         <QuantityFieldRow label="Meter Adapter Set 3/4 x 1/2 inch" value={values.meterAdapterSet ?? ''} onChangeText={(value) => updateField('meterAdapterSet', value)} />
         <QuantityFieldRow label="Meter Clamp" value={values.meterClamp ?? ''} onChangeText={(value) => updateField('meterClamp', value)} />
+        <QuantityFieldRow label={'Nipple 3/4" x 6"'} value={values.nippleThreeQuarterBy6Inch ?? ''} onChangeText={(value) => updateField('nippleThreeQuarterBy6Inch', value)} />
+        <QuantityFieldRow label={'Nipple 1" x 5"'} value={values.nippleOneBy5Inch ?? ''} onChangeText={(value) => updateField('nippleOneBy5Inch', value)} />
+        <QuantityFieldRow label={'Nipple 1.5" x 2"'} value={values.nippleOneHalfBy2Inch ?? ''} onChangeText={(value) => updateField('nippleOneHalfBy2Inch', value)} />
+        <QuantityFieldRow label={'M/F Elbow 3/4"'} value={values.mfElbowThreeQuarterInch ?? ''} onChangeText={(value) => updateField('mfElbowThreeQuarterInch', value)} />
+        <QuantityFieldRow label={'Reducer Coupler 3/4"-1/2"'} value={values.reducerCouplerThreeQuarterToHalfInch ?? ''} onChangeText={(value) => updateField('reducerCouplerThreeQuarterToHalfInch', value)} />
+        <QuantityFieldRow label={'GI Red Tee 1" x 1/2"'} value={values.redTeeOneByHalfInch ?? ''} onChangeText={(value) => updateField('redTeeOneByHalfInch', value)} />
+        <QuantityFieldRow label={'GI Red Tee 1" x 3/4"'} value={values.redTeeOneByThreeQuarterInch ?? ''} onChangeText={(value) => updateField('redTeeOneByThreeQuarterInch', value)} />
+        <QuantityFieldRow label={'Reducer Socket 1.5"-3/4"'} value={values.reducerSocketOneHalfToThreeQuarterInch ?? ''} onChangeText={(value) => updateField('reducerSocketOneHalfToThreeQuarterInch', value)} />
+        <QuantityFieldRow label={'Gutka 1/2"'} value={values.gutkaHalfInch ?? ''} onChangeText={(value) => updateField('gutkaHalfInch', value)} />
+        <QuantityFieldRow label={'Gutka 3/4"'} value={values.gutkaThreeQuarterInch ?? ''} onChangeText={(value) => updateField('gutkaThreeQuarterInch', value)} />
+        <QuantityFieldRow label={'Gutka 1"'} value={values.gutkaOneInch ?? ''} onChangeText={(value) => updateField('gutkaOneInch', value)} />
+        <QuantityFieldRow label="Regulator Brass Bushing G1.6" value={values.regulatorBushing ?? ''} onChangeText={(value) => updateField('regulatorBushing', value)} />
+        <QuantityFieldRow label="Regulator Adaptor 2.5G" value={values.regulatorAdaptor ?? ''} onChangeText={(value) => updateField('regulatorAdaptor', value)} />
+        <QuantityFieldRow label="RCC Guard" value={values.rccGuard ?? ''} onChangeText={(value) => updateField('rccGuard', value)} />
       </Card>
 
       <Card style={styles.formCard}>
