@@ -115,6 +115,15 @@ export function useUpdateFittingsAccessoriesMutation(customerId: string) {
   );
 }
 
+/** Stock materials to pick a customer's fittings from. */
+export function useFittingMaterialsQuery() {
+  return useQuery({
+    queryKey: ["customers", "fitting-materials"],
+    queryFn: () => customersService.fittingMaterials(),
+    staleTime: 10 * 60_000,
+  });
+}
+
 export function useUpdateCivilWorkMutation(customerId: string) {
   return useCustomerMutation<Omit<LmcPipelineWork, "pipeRecords">>(
     (values) => customersService.updateCivilWork(customerId, values),
