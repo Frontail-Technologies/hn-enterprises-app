@@ -4,7 +4,8 @@ import { router, type Href } from "expo-router";
 import { guardNavigation } from "@/lib/navigation";
 import { ChevronLeft, Map as MapIcon, Search, SlidersHorizontal, UserPlus, X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View, RefreshControl, ScrollView } from "react-native";
+import { Pressable, StyleSheet, View, RefreshControl, ScrollView } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { AppHeader } from "@/components/shared/AppHeader";
 import { PAGINATION_OVERLAY_SPACE, PaginationOverlay } from "@/components/shared/PaginationOverlay";

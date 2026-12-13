@@ -1,6 +1,7 @@
 import { router, type Href } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { FieldIcon } from "@/components/icons/FieldIcons";
 import { AppHeader } from "@/components/shared/AppHeader";

@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { ChevronRight, History, Lock } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { FieldIcon } from "@/components/icons/FieldIcons";
 import { STATUS_COLOR, STATUS_LABEL, StatusIcon, type FilingStatus } from "@/components/planning/PlanningIcons";

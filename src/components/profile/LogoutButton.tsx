@@ -1,5 +1,6 @@
 import { LogOut } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';

@@ -13,10 +13,10 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { Text } from "@/components/ui/AppText";
 import {
   BottomSheetBackdrop,
   BottomSheetFooter,

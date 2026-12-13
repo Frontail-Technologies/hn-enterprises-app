@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { Eye } from 'lucide-react-native';
 import { useState } from 'react';
-import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon';
 import { isImageFile } from '@/components/shared/EvidenceUploader';

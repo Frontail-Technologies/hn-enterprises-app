@@ -24,6 +24,7 @@ import { Edge, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-co
 import { pagePadding, spacing } from "@/constants/spacing";
 import { ScrollIntoViewProvider } from "@/context/ScrollIntoViewContext";
 import { useTheme } from "@/context/ThemeContext";
+import { useResponsive } from "@/hooks/useResponsive";
 import { Reveal, getChildFlexStyle } from "./Reveal";
 
 type ContentInset = "page" | "compact" | "none";
@@ -83,7 +84,11 @@ export function Screen({
   // their own list (FlashList / ScrollView), which owns its bottom space, so
   // the body adds none: padding there showed as a band that cut the list off.
   const tabBarAwarePadding = tabBarAware ? TAB_BAR_CONTENT_SPACE : 0;
-  const horizontalInset = CONTENT_INSET[contentInset];
+  // Tablets: the body keeps a readable width, centred (the header stays full width). Full-bleed
+  // screens (inset "none": map, camera) keep the whole width.
+  const { width, contentMaxWidth } = useResponsive();
+  const tabletInset = contentMaxWidth && contentInset !== "none" ? (width - contentMaxWidth) / 2 : 0;
+  const horizontalInset = Math.max(CONTENT_INSET[contentInset], tabletInset);
 
   const contentChildren = useMemo(() => Children.toArray(children), [children]);
   const shouldStickFirstChild =

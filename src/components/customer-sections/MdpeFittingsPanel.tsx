@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { FormStateBanner } from "@/components/shared/FormStateBanner";
 import { QuantityFieldRow } from "@/components/shared/QuantityFieldRow";

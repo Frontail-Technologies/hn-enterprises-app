@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, CheckCircle2, ClipboardList, Undo2 } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { WorkIcon, type WorkIconKey } from "@/components/icons";
 import { QtyInput } from "@/components/planning/QtyInput";

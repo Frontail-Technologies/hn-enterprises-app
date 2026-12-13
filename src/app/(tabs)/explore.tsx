@@ -1,5 +1,6 @@
 import { router, type Href } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { ExploreIcon, type ExploreIconName } from "@/components/icons/ExploreIcons";
 import { AppHeader } from "@/components/shared/AppHeader";

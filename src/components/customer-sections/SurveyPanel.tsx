@@ -1,7 +1,8 @@
 import type { AppColors } from '@/constants/colors';
 import { AlertCircle, CheckCircle2, MapPin, XCircle } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';
 import { FilterChip } from '@/components/shared/FilterChip';

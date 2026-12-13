@@ -1,6 +1,7 @@
 import { Check, Plus, X } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { WorkerIcon } from "@/components/icons";
 import { Sheet } from "@/components/ui/Sheet";

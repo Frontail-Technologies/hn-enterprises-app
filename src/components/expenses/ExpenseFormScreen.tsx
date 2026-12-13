@@ -1,7 +1,8 @@
 import { useNavigation } from 'expo-router';
 import { Lock } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { LockBanner, useLockAccess } from "@/components/shared/LockBanner";
 
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';

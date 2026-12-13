@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Bell, CircleHelp, Info, LockKeyhole, ShieldCheck } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { ChangePasswordSheet } from "@/components/auth/ChangePasswordSheet";
 import { AccountMenuDivider, AccountMenuRow } from "@/components/profile/AccountMenuRow";

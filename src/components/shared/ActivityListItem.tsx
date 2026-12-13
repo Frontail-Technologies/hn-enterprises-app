@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { ChevronRight, ClipboardList, FileText, Info, ReceiptText, TriangleAlert, UserRound, Wrench } from 'lucide-react-native';
 import { memo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';

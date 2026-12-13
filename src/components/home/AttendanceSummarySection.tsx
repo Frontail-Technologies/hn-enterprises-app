@@ -2,7 +2,8 @@ import { useMaintenanceOn } from '@/hooks/useMaintenanceOn';
 import { router } from 'expo-router';
 import { LockKeyhole } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { AttendanceReminderModal } from '@/components/shared/AttendanceReminderModal';
 import { Card } from '@/components/ui/Card';

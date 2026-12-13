@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import { X } from 'lucide-react-native';
-import { Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { ExpenseCardSkeleton } from '@/components/expenses/ExpenseCardSkeleton';
 import { ExpenseListItem } from '@/components/expenses/ExpenseListItem';

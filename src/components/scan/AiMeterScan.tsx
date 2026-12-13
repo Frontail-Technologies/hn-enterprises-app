@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 import { Camera } from "expo-camera";
 import { Image } from "expo-image";
 import { AlertTriangle, Sparkles } from "lucide-react-native";

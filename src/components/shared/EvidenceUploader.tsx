@@ -3,7 +3,8 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera, FileText, ImageIcon, Plus, RefreshCcw, RotateCcw, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 
 import { FileTypeIcon } from '@/components/icons/FileTypeIcon';

@@ -2,7 +2,8 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ArrowLeft, Search, SlidersHorizontal, X } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { ComplaintBoxSkeleton } from '@/components/shared/ComplaintBoxSkeleton';

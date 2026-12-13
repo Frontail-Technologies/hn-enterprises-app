@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { ArrowLeft, CheckCircle2, Users } from "lucide-react-native";
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/components/ui/AppText";
 
 import { WorkerIcon, WorkIcon, type WorkIconKey } from "@/components/icons";
 import { QtyInput } from "@/components/planning/QtyInput";

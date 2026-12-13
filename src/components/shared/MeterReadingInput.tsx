@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { TextInput } from '@/components/ui/AppText';
 
 import { radius, spacing } from '@/constants/spacing';
 import { typography } from '@/constants/typography';

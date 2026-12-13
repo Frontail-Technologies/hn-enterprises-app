@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react-native';
 import type { ComponentType } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { PressableScale } from '@/components/ui/PressableScale';
 import { spacing } from '@/constants/spacing';

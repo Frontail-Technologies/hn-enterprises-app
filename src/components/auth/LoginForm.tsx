@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { Check, Eye, EyeOff, Lock, UserRound } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/Button";

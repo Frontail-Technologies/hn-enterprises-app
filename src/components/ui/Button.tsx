@@ -3,10 +3,10 @@ import {
   ActivityIndicator,
   StyleProp,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { controlHeight, radius, spacing } from "@/constants/spacing";
 import { typography } from "@/constants/typography";

@@ -1,5 +1,6 @@
 import { ArrowRight, CalendarClock, Camera } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Card } from '@/components/ui/Card';

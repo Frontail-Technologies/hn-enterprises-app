@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react-native';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { AnimatedPressable } from '@/components/ui/AnimatedPressable';
 import { typography } from '@/constants/typography';

@@ -1,4 +1,5 @@
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { DonutChart } from '@/components/expenses/DonutChart';
 import { ExpenseListItem } from '@/components/expenses/ExpenseListItem';

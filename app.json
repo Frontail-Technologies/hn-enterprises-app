@@ -11,7 +11,7 @@
     "ios": {
       "bundleIdentifier": "com.hnenterprises.mobile",
       "icon": "./assets/ios/iTunesArtwork@2x.png",
-      "supportsTablet": true,
+      "supportsTablet": false,
       "infoPlist": {
         "NSCameraUsageDescription": "Allow HN Enterprises to capture field evidence photos.",
         "NSPhotoLibraryUsageDescription": "Allow HN Enterprises to select field photos and upload evidence.",

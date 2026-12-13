@@ -1,5 +1,6 @@
 import { SlidersHorizontal } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { radius } from '@/constants/spacing';
 import { typography } from '@/constants/typography';

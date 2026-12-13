@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/Button';

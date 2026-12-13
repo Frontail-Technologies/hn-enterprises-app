@@ -2,7 +2,8 @@ import { FlashList } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import { ArrowLeft, SlidersHorizontal, X } from 'lucide-react-native';
 import { useState } from 'react';
-import { Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { ComplaintBoxSkeleton } from '@/components/shared/ComplaintBoxSkeleton';

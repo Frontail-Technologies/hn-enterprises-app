@@ -1,5 +1,6 @@
 import { ArrowLeft, Check, ChevronRight, Search } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { Button } from '@/components/ui/Button';
 import { DateField } from '@/components/ui/DateField';

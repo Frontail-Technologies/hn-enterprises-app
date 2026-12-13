@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, Clock3, ClipboardList, MapPin } from 'lucide-react-native';
 import { useCallback } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { Card } from '@/components/ui/Card';

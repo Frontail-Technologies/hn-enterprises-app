@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { statusToneColors, StatusTone } from '@/constants/status';
 import { radius, spacing } from '@/constants/spacing';

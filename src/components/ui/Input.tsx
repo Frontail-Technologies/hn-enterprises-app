@@ -1,5 +1,6 @@
 import { ReactNode, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { Pressable, StyleSheet, TextInputProps, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 import { BottomSheetTextInput, useBottomSheetInternal } from '@gorhom/bottom-sheet';
 
 import { radius, spacing } from '@/constants/spacing';

@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { PieChart, Plus, Receipt, Search, SlidersHorizontal, X } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 import PagerView from "react-native-pager-view";
 import { useCallback, useMemo, useState } from "react";
 

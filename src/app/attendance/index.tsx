@@ -11,10 +11,9 @@ import {
   ActivityIndicator,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "@/components/ui/AppText";
 
 import { AppHeader } from "@/components/shared/AppHeader";
 import { LocationMapView } from "@/components/shared/LocationMapView";

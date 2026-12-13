@@ -1,6 +1,7 @@
 import { Pencil } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { usePipeEditForm } from '@/components/customer-sections/LmcPipeEditForm';

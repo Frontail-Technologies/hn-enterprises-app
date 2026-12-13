@@ -1,7 +1,8 @@
 import { useKeyboardState } from 'react-native-keyboard-controller';
 import { AlertTriangle, CheckCircle2, Info, XCircle } from 'lucide-react-native';
 import { PropsWithChildren, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/constants/spacing';

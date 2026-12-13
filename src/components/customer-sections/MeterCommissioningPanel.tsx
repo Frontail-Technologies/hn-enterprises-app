@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/components/ui/AppText";
 
 import { AiMeterScan, type AppliedMeterScan } from "@/components/scan/AiMeterScan";
 import { SignaturePad, SignaturePreview } from "@/components/signature/SignaturePad";

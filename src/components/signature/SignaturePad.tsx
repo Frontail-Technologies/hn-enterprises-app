@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Modal, PanResponder, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { Modal, PanResponder, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { Text } from "@/components/ui/AppText";
 import Svg, { Path } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 

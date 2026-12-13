@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, CheckCircle2, ListChecks, Upload } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/AppText';
 
 import { AppHeader } from '@/components/shared/AppHeader';
 import { EvidenceUploader } from '@/components/shared/EvidenceUploader';

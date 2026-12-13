@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Search } from 'lucide-react-native';
 import { useMemo, useRef, useState } from 'react';
-import { Keyboard, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Keyboard, Modal, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { radius, spacing } from '@/constants/spacing';

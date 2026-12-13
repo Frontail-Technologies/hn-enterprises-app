@@ -1,6 +1,7 @@
 import { Moon, Sun } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '@/components/ui/AppText';
 
 import { SimpleSelect } from '@/components/shared/SimpleSelect';
 import { spacing } from '@/constants/spacing';

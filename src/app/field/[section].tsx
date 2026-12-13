@@ -2,7 +2,8 @@ import { FlashList } from "@shopify/flash-list";
 import { router, useLocalSearchParams } from "expo-router";
 import { ArrowLeft, ChevronRight, Search } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/AppText";
 
 import { FieldIcon } from "@/components/icons/FieldIcons";
 import { AppHeader } from "@/components/shared/AppHeader";
