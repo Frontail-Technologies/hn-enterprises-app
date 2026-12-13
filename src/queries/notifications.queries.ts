@@ -5,10 +5,12 @@ import { notificationsApi } from "@/services/notifications.service";
 import type { Notification } from "@/types/notifications";
 import { queryKeys } from "./keys";
 
-export function useNotificationsQuery() {
+/** The user's notifications; `enabled` is false until someone is logged in. */
+export function useNotificationsQuery(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: queryKeys.notifications.all,
     queryFn: () => notificationsApi.list(),
+    enabled: options?.enabled ?? true,
   });
 }
 

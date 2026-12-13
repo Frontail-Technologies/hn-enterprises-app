@@ -1,6 +1,7 @@
 import * as Notifications from "expo-notifications";
 import { PropsWithChildren, createContext, useCallback, useContext, useEffect, useMemo } from "react";
 
+import { useAuth } from "@/context/AuthContext";
 import {
   useDeleteNotificationMutation,
   useMarkAllNotificationsReadMutation,
@@ -24,7 +25,11 @@ type NotificationsContextValue = {
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
 
 export function NotificationsProvider({ children }: PropsWithChildren) {
-  const notificationsQuery = useNotificationsQuery();
+  // Only once logged in. Reading the auth state also re-renders this provider on login / logout,
+  // so after the cache is cleared it starts a fresh fetch instead of staying on the removed query
+  // (that left the Notifications screen on its skeleton).
+  const { isAuthenticated } = useAuth();
+  const notificationsQuery = useNotificationsQuery({ enabled: isAuthenticated });
   const markReadMutation = useMarkNotificationReadMutation();
   const markAllReadMutation = useMarkAllNotificationsReadMutation();
   const deleteMutation = useDeleteNotificationMutation();
