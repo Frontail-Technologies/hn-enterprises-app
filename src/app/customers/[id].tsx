@@ -14,7 +14,6 @@ import {
   MessageSquareWarning,
   Navigation,
   Phone,
-  Receipt,
   Route,
   Ruler,
   StickyNote,
@@ -33,7 +32,6 @@ import { Text } from "@/components/ui/AppText";
 import PagerView from "react-native-pager-view";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 
-import { useBillingRemarksPanel } from "@/components/customer-sections/BillingRemarksPanel";
 import { useCustomerComplaintsPanel } from "@/components/customer-sections/CustomerComplaintsPanel";
 import { useCustomFieldsPanel } from "@/components/customer-sections/CustomFieldsPanel";
 import { useCustomerInfoPanel } from "@/components/customer-sections/CustomerInfoPanel";
@@ -226,11 +224,6 @@ function MeterPanelPage({ customer, onRefetch }: PanelProps) {
   return <SectionPage footer={footer} review={customer.reviews?.commissioningConversion}>{content}</SectionPage>;
 }
 
-function BillingPanelPage({ customer, onRefetch }: PanelProps) {
-  const { content, footer } = useBillingRemarksPanel(customer, onRefetch);
-  return <SectionPage footer={footer} review={customer.reviews?.billingCompletion}>{content}</SectionPage>;
-}
-
 function DocumentsPanelPage({ customer }: PanelProps) {
   const { content } = useDocumentsPanel(customer);
   return <SectionPage>{content}</SectionPage>;
@@ -262,7 +255,6 @@ const LmcPanelPageMemo = memo(LmcPanelPage);
 const CivilPanelPageMemo = memo(CivilPanelPage);
 const MdpePanelPageMemo = memo(MdpePanelPage);
 const MeterPanelPageMemo = memo(MeterPanelPage);
-const BillingPanelPageMemo = memo(BillingPanelPage);
 const DocumentsPanelPageMemo = memo(DocumentsPanelPage);
 const ComplaintsPanelPageMemo = memo(ComplaintsPanelPage);
 
@@ -288,19 +280,13 @@ const FIXED_SECTIONS: {
     icon: Wrench,
   },
   { key: "lmc", label: "LMC Pipeline", Component: LmcPanelPageMemo, icon: Route },
-  { key: "civil-work", label: "Civil Work", Component: CivilPanelPageMemo, icon: Building2 },
-  { key: "mdpe-fittings", label: "MDPE Fittings", Component: MdpePanelPageMemo, icon: Link2 },
+  { key: "civil-work", label: "GC Work", Component: CivilPanelPageMemo, icon: Building2 },
+  { key: "mdpe-fittings", label: "GC Fittings", Component: MdpePanelPageMemo, icon: Link2 },
   {
     key: "meter-commissioning",
-    label: "Meter & Commissioning",
+    label: "Meter",
     Component: MeterPanelPageMemo,
     icon: Gauge,
-  },
-  {
-    key: "billing-remarks",
-    label: "JMR / Billing Remarks",
-    Component: BillingPanelPageMemo,
-    icon: Receipt,
   },
   {
     key: "documents",

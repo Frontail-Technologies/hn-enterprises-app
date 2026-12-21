@@ -19,10 +19,9 @@ export const FIELD_SECTIONS: FieldSection[] = [
   { key: "isolation-regulators", label: "Isolation & Regulators", icon: "valve", completion: "valvesRegulators" },
   { key: "fittings-accessories", label: "Fittings", icon: "fittings", completion: "fittingsAccessories" },
   { key: "lmc", label: "LMC Pipeline", icon: "lmc", completion: "lmc" },
-  { key: "civil-work", label: "Civil Work", icon: "civil", completion: "lmc" },
-  { key: "mdpe-fittings", label: "MDPE Fittings", icon: "mdpe", completion: "mdpeFittings" },
-  { key: "meter-commissioning", label: "Meter & Commissioning", icon: "meter", completion: "commissioning" },
-  { key: "billing-remarks", label: "JMR / Billing", icon: "billing" },
+  { key: "civil-work", label: "GC Work", icon: "civil", completion: "lmc" },
+  { key: "mdpe-fittings", label: "GC Fittings", icon: "mdpe", completion: "mdpeFittings" },
+  { key: "meter-commissioning", label: "Meter", icon: "meter", completion: "commissioning" },
   { key: "documents", label: "Photos / Documents", icon: "documents" },
 ];
 

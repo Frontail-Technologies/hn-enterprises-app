@@ -105,7 +105,7 @@ export function useCivilWorkForm(customer: CustomerRecord, onRefetch?: () => Pro
       <Card style={styles.formCard}>
         <Input label="Remarks" value={values.civilRemarks} onChangeText={(value) => updateField('civilRemarks', value)} />
         <EvidenceUploader
-          title="Civil Work Photos"
+          title="GC Work Photos"
           initialFiles={civil.civilEvidence}
           module="customers"
           recordId={customer.id}

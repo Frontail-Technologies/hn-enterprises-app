@@ -67,7 +67,7 @@ export function useMdpeFittingsPanel(
       <FormStateBanner state={draftState} />
 
       <Card style={styles.formCard}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>MDPE Fittings</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>GC Fittings</Text>
         {names.length ? (
           names.map((name) => (
             <View key={name} style={styles.materialRow}>
