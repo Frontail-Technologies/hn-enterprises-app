@@ -90,16 +90,16 @@ export function useCivilWorkForm(customer: CustomerRecord, onRefetch?: () => Pro
       <FormStateBanner state={draftState} />
 
       <Card style={styles.formCard}>
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Civil Quantities</Text>
-        <QuantityFieldRow label="4 Metres Under GC" unit="Meter" value={values.fourMetresUnderGc} onChangeText={(value) => updateField('fourMetresUnderGc', value)} />
-        <QuantityFieldRow label="4 Metres Above GC" unit="Meter" value={values.fourMetresAboveGc} onChangeText={(value) => updateField('fourMetresAboveGc', value)} />
-        <QuantityFieldRow label="TF 1/2 inch" value={values.tfHalfInch} onChangeText={(value) => updateField('tfHalfInch', value)} />
-        <QuantityFieldRow label="TF 1 inch" value={values.tfOneInch} onChangeText={(value) => updateField('tfOneInch', value)} />
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>GC Work</Text>
+        <QuantityFieldRow label="4 MTR Under GC" unit="Meter" value={values.fourMetresUnderGc} onChangeText={(value) => updateField('fourMetresUnderGc', value)} />
+        <QuantityFieldRow label="4 MTR Above GC" unit="Meter" value={values.fourMetresAboveGc} onChangeText={(value) => updateField('fourMetresAboveGc', value)} />
+        <QuantityFieldRow label='TF 1/2"' value={values.tfHalfInch} onChangeText={(value) => updateField('tfHalfInch', value)} />
+        <QuantityFieldRow label='TF 1"' value={values.tfOneInch} onChangeText={(value) => updateField('tfOneInch', value)} />
         <QuantityFieldRow label="PCC" value={values.pcc} onChangeText={(value) => updateField('pcc', value)} />
         <QuantityFieldRow label="RCC / Nala Crossing" value={values.rccNalaCrossing} onChangeText={(value) => updateField('rccNalaCrossing', value)} />
         <QuantityFieldRow label="Paver Blocks" value={values.paverBlocks} onChangeText={(value) => updateField('paverBlocks', value)} />
         <QuantityFieldRow label="Malwa" value={values.malua} onChangeText={(value) => updateField('malua', value)} />
-        <QuantityFieldRow label="Hard Rock" value={values.hardRock} onChangeText={(value) => updateField('hardRock', value)} />
+        <QuantityFieldRow label="Hard Rock (Cu M)" value={values.hardRock} onChangeText={(value) => updateField('hardRock', value)} />
       </Card>
 
       <Card style={styles.formCard}>
