@@ -54,8 +54,8 @@ export type SupervisorStatDetailRow = {
   helper: string;
 };
 
-/** Cards hidden for now: their ticks are no longer entered in the app (JMR / Billing Remarks removed). */
-const HIDDEN_STATS = new Set<string>(["jmr-done"]);
+/** Cards hidden for now: their ticks are no longer entered in the app (JMR / Billing Remarks and the milestones removed). */
+const HIDDEN_STATS = new Set<string>(["jmr-done", "valve-chamber", "pole-marker", "route-marker"]);
 
 export const statsApi = {
   /** All the user's projects, or just `projectId`. */
