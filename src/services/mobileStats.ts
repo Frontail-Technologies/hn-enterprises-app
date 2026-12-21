@@ -54,12 +54,16 @@ export type SupervisorStatDetailRow = {
   helper: string;
 };
 
+/** Cards hidden for now: their ticks are no longer entered in the app (JMR / Billing Remarks removed). */
+const HIDDEN_STATS = new Set<string>(["jmr-done"]);
+
 export const statsApi = {
   /** All the user's projects, or just `projectId`. */
   async getSummary(projectId?: string): Promise<SupervisorStat[]> {
-    return apiRequest<SupervisorStat[]>(
+    const stats = await apiRequest<SupervisorStat[]>(
       projectId ? `/stats/summary?projectId=${encodeURIComponent(projectId)}` : "/stats/summary",
     );
+    return stats.filter((stat) => !HIDDEN_STATS.has(stat.id));
   },
 
   async getDetailsPage(
