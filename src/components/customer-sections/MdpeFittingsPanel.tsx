@@ -49,13 +49,13 @@ export function useMdpeFittingsPanel(
       await updateMdpeFittingsMutation.mutateAsync({ materials });
       await clearDraft();
       await onRefetch?.();
-      showToast("MDPE fittings submitted", "success");
+      showToast("GC fittings submitted", "success");
     } catch (error) {
       console.error("[MdpeFittingsPanel] submit failed", {
         customerId: customer.id,
         error,
       });
-      const message = normalizeError(error, "Unable to submit MDPE fittings");
+      const message = normalizeError(error, "Unable to submit GC fittings");
       showToast(message, "error");
     }
   };
@@ -80,7 +80,7 @@ export function useMdpeFittingsPanel(
             </View>
           ))
         ) : (
-          <Text style={[typography.caption, { color: colors.muted }]}>No MDPE fittings yet. Add them from the stock list.</Text>
+          <Text style={[typography.caption, { color: colors.muted }]}>No GC fittings yet. Add them from the stock list.</Text>
         )}
         <Button label="Add material" variant="outline" icon={<Plus size={18} color={colors.text} />} onPress={() => setPicking(true)} />
       </Card>
