@@ -7,7 +7,10 @@ import { PIN_STYLE, pinSvg, type PinKind } from "./mapPins";
  * `{ type: "select", id }` back when a pin is tapped.
  */
 export function buildCustomerMapHtml() {
-  const pins: Record<PinKind, string> = { customer: pinSvg("customer"), done: pinSvg("done"), pending: pinSvg("pending") };
+  // Each pin is one shared picture (an <img> the WebView decodes once), not a full SVG with its
+  // own gradients copied into every marker: hundreds of inline SVGs made the map hang.
+  const url = (kind: PinKind) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pinSvg(kind))}`;
+  const pins: Record<PinKind, string> = { customer: url("customer"), done: url("done"), pending: url("pending") };
   const colors = { customer: PIN_STYLE.customer.color, done: PIN_STYLE.done.color, pending: PIN_STYLE.pending.color };
   return `<!DOCTYPE html>
 <html>
@@ -17,12 +20,9 @@ export function buildCustomerMapHtml() {
 <style>
   html, body, #map { margin: 0; padding: 0; height: 100%; width: 100%; background: #eef0f3; }
   .leaflet-control-attribution { font-size: 9px; }
-  .pin { position: relative; }
-  .pin svg { overflow: visible; }
-  .label { display: none; position: absolute; left: 30px; top: 8px; max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+  .label { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
     white-space: nowrap; padding: 2px 7px; border-left: 3px solid; border-radius: 6px; background: rgba(255,255,255,.96);
     color: #0f172a; font: 600 11px/1.4 -apple-system, Roboto, sans-serif; box-shadow: 0 2px 6px rgba(15,23,42,.18); }
-  .show-labels .label { display: block; }
   .me { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37,99,235,.2); }
 </style>
 </head>
@@ -50,30 +50,50 @@ export function buildCustomerMapHtml() {
   var current = 'clean';
   layers.clean.addTo(map);
   var markers = L.layerGroup().addTo(map);
+  // One <img> per pin; the same three icons are shared by every marker.
+  var ICONS = {};
+  Object.keys(PINS).forEach(function (kind) { ICONS[kind] = L.icon({ iconUrl: PINS[kind], iconSize: [34, 46], iconAnchor: [17, 43] }); });
+  // Names next to the pins: only when zoomed in, and only for the pins on screen.
+  // In a pane under the pins, so a name never covers a neighbouring pin.
+  map.createPane('labels').style.zIndex = 590;
+  var labels = L.layerGroup().addTo(map);
+  var shown = [];
   var me = null;
   var lastPoints = [];
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function post(msg) { if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(msg)); }
-  function updateLabels() { document.getElementById('map').classList.toggle('show-labels', map.getZoom() >= 15); }
-  map.on('zoomend', updateLabels);
+  function updateLabels() {
+    labels.clearLayers();
+    if (map.getZoom() < 15) return;
+    var view = map.getBounds().pad(0.2);
+    shown.forEach(function (s) {
+      if (!s.name || !view.contains(s.at)) return;
+      var html = '<span class="label" style="border-color:' + COLORS[s.kind] + '">' + esc(s.name) + '</span>';
+      L.marker(s.at, { icon: L.divIcon({ className: '', html: html, iconSize: null, iconAnchor: [-13, 35] }), interactive: false, keyboard: false, pane: 'labels' }).addTo(labels);
+    });
+  }
+  map.on('moveend', updateLabels);
 
   window.hnMap = {
     setPoints: function (points, stageKey, showDone, showPending, fit) {
-      markers.clearLayers();
+      // Built off the map and added in one go, so the page lays out once, not once per pin.
+      map.removeLayer(markers);
+      markers = L.layerGroup();
       lastPoints = [];
+      shown = [];
       points.forEach(function (p) {
         // One bad location must not stop the other pins.
         if (typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat + p.lng)) return;
         var done = stageKey ? p.done.indexOf(stageKey) >= 0 : false;
         if (stageKey && ((done && !showDone) || (!done && !showPending))) return;
         var kind = !stageKey ? 'customer' : done ? 'done' : 'pending';
-        var name = p.name || p.bpNo || '';
-        var html = '<div class="pin">' + PINS[kind] + (name ? '<span class="label" style="border-color:' + COLORS[kind] + '">' + esc(name) + '</span>' : '') + '</div>';
-        var icon = L.divIcon({ className: '', html: html, iconSize: [34, 46], iconAnchor: [17, 43] });
-        L.marker([p.lat, p.lng], { icon: icon }).on('click', function () { post({ type: 'select', id: p.id }); }).addTo(markers);
+        L.marker([p.lat, p.lng], { icon: ICONS[kind], keyboard: false }).on('click', function () { post({ type: 'select', id: p.id }); }).addTo(markers);
         lastPoints.push([p.lat, p.lng]);
+        shown.push({ at: L.latLng(p.lat, p.lng), kind: kind, name: p.name || p.bpNo || '' });
       });
+      markers.addTo(map);
+      updateLabels();
       if (fit) window.hnMap.fitAll();
     },
     fitAll: function () {
