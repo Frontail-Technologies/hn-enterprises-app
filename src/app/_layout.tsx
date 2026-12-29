@@ -13,7 +13,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import { Dimensions, StyleSheet, View } from "react-native";
+import { AppState, Dimensions, StatusBar as NativeStatusBar, StyleSheet, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -92,11 +92,30 @@ export default Sentry.wrap(RootLayout);
 
 /**
  * App-wide status bar: light icons, because every signed-in screen starts with
- * the coloured (blue / dark) header. Login and the splash, which sit on the page
- * background, mount their own theme-based StatusBar on top of this one.
+ * the coloured (blue / dark) header; on the login pages (page background) by the
+ * theme. The splash and maintenance screens mount their own on top while shown.
+ *
+ * Set again on every screen change and whenever the app comes back to the front:
+ * the declared style alone was lost on phones (Android's theme put dark icons back
+ * after the start, and React Native doesn't send a style it thinks is already set).
  */
 function ThemedStatusBar() {
-  return <StatusBar style="light" />;
+  const pathname = usePathname();
+  const { isDark } = useTheme();
+  const style = pathname.startsWith("/auth") ? (isDark ? "light" : "dark") : "light";
+  useEffect(() => {
+    const apply = () => NativeStatusBar.setBarStyle(style === "light" ? "light-content" : "dark-content");
+    // Now, and again once the screen change (and anything native it sets off) has settled.
+    const timers = [0, 400, 1500].map((ms) => setTimeout(apply, ms));
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") apply();
+    });
+    return () => {
+      timers.forEach(clearTimeout);
+      sub.remove();
+    };
+  }, [style, pathname]);
+  return <StatusBar style={style} />;
 }
 
 function ThemedRootBackground() {
