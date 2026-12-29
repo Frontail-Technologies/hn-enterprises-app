@@ -199,6 +199,13 @@ export type CommissioningConversion = {
   customerSignature?: CustomerSignature | null;
 };
 
+/** The Status tab: job card / JMR paper work (stored in the Billing & Remarks section). */
+export type StatusFlags = {
+  jobCardDone: boolean;
+  jmrDone: boolean;
+  jmrSubmittedInPbg: boolean;
+};
+
 export type BillingCompletion = {
   paymentStatus: string;
   paymentMode: string;

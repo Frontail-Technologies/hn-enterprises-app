@@ -9,6 +9,7 @@ import {
   ClipboardList,
   FileImage,
   Gauge,
+  ListChecks,
   Info,
   Link2,
   MessageSquareWarning,
@@ -33,6 +34,7 @@ import PagerView from "react-native-pager-view";
 import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 
 import { useCustomerComplaintsPanel } from "@/components/customer-sections/CustomerComplaintsPanel";
+import { useStatusPanel } from "@/components/customer-sections/StatusPanel";
 import { useCustomFieldsPanel } from "@/components/customer-sections/CustomFieldsPanel";
 import { useCustomerInfoPanel } from "@/components/customer-sections/CustomerInfoPanel";
 import { useDocumentsPanel } from "@/components/customer-sections/DocumentsPanel";
@@ -224,6 +226,11 @@ function MeterPanelPage({ customer, onRefetch }: PanelProps) {
   return <SectionPage footer={footer} review={customer.reviews?.commissioningConversion}>{content}</SectionPage>;
 }
 
+function StatusPanelPage({ customer, onRefetch }: PanelProps) {
+  const { content, footer } = useStatusPanel(customer, onRefetch);
+  return <SectionPage footer={footer} review={customer.reviews?.billingCompletion}>{content}</SectionPage>;
+}
+
 function DocumentsPanelPage({ customer }: PanelProps) {
   const { content } = useDocumentsPanel(customer);
   return <SectionPage>{content}</SectionPage>;
@@ -255,6 +262,7 @@ const LmcPanelPageMemo = memo(LmcPanelPage);
 const CivilPanelPageMemo = memo(CivilPanelPage);
 const MdpePanelPageMemo = memo(MdpePanelPage);
 const MeterPanelPageMemo = memo(MeterPanelPage);
+const StatusPanelPageMemo = memo(StatusPanelPage);
 const DocumentsPanelPageMemo = memo(DocumentsPanelPage);
 const ComplaintsPanelPageMemo = memo(ComplaintsPanelPage);
 
@@ -288,6 +296,7 @@ const FIXED_SECTIONS: {
     Component: MeterPanelPageMemo,
     icon: Gauge,
   },
+  { key: "status", label: "Status", Component: StatusPanelPageMemo, icon: ListChecks },
   {
     key: "documents",
     label: "Photos / Documents",

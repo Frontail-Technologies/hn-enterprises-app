@@ -7,6 +7,7 @@ export type SupervisorStatId =
   | "conversion-done"
   | "gi-done"
   | "jmr-done"
+  | "job-card-done"
   | "gc-done"
   | "site-expenses-done"
   | "laying"
@@ -55,7 +56,8 @@ export type SupervisorStatDetailRow = {
 };
 
 /** Cards hidden for now: their ticks are no longer entered in the app (JMR / Billing Remarks and the milestones removed). */
-const HIDDEN_STATS = new Set<string>(["jmr-done", "valve-chamber", "pole-marker", "route-marker"]);
+// JMR and job card are set from the customer's Status tab again.
+const HIDDEN_STATS = new Set<string>(["valve-chamber", "pole-marker", "route-marker"]);
 
 export const statsApi = {
   /** All the user's projects, or just `projectId`. */

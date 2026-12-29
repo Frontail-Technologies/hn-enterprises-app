@@ -5,6 +5,7 @@ import { customersService } from "@/services/customers.service";
 import { nextPageParam } from "./pagination";
 import type {
   BillingCompletion,
+  StatusFlags,
   CommissioningConversion,
   CustomerSignature,
   CompletionSectionKey,
@@ -167,6 +168,13 @@ export function useSaveCustomerSignatureMutation(customerId: string) {
   return useCustomerMutation<CustomerSignature | null>(
     (signature) => customersService.saveCustomerSignature(customerId, signature),
     "customer-signature",
+  );
+}
+
+export function useUpdateStatusFlagsMutation(customerId: string) {
+  return useCustomerMutation<StatusFlags>(
+    (values) => customersService.updateStatusFlags(customerId, values),
+    "billing",
   );
 }
 

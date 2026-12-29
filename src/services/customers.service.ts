@@ -3,6 +3,7 @@ import { apiRequest, apiRequestFormData, apiRequestPaginated, type PaginationMet
 import { resolveMediaUrl, toFormDataFilePart } from "./uploads.service";
 import type {
   BillingCompletion,
+  StatusFlags,
   CommissioningConversion,
   CustomerSignature,
   CustomerConnectionDetails,
@@ -692,6 +693,17 @@ export const customersService = {
   /** Saves only the signature: the server merges it into the meter & commissioning section. */
   async saveCustomerSignature(id: string, signature: CustomerSignature | null): Promise<CustomerRecord> {
     const raw = await updateCustomerSection(id, "commissioningConversion", { customerSignature: signature });
+    return mapCustomer(raw);
+  },
+
+  /** Only the three status flags; the server keeps the section's other fields (bills, payment, remark). */
+  async updateStatusFlags(id: string, values: StatusFlags): Promise<CustomerRecord> {
+    const raw = await updateCustomerSection(id, "billingCompletion", {
+      jobCardDone: values.jobCardDone ? "Yes" : "No",
+      jmrDone: values.jmrDone,
+      jmrSubmittedInPbg: values.jmrSubmittedInPbg,
+      approvalStatus: "submitted",
+    });
     return mapCustomer(raw);
   },
 
