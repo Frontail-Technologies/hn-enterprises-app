@@ -8,11 +8,12 @@ import {
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as Sentry from "@sentry/react-native";
 import { Stack, usePathname } from "expo-router";
+import * as ScreenOrientation from "expo-screen-orientation";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { Dimensions, StyleSheet, View } from "react-native";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -36,6 +37,12 @@ SplashScreen.preventAutoHideAsync();
 configureNotificationHandler();
 installGlobalErrorHandlers();
 initSentry();
+// Phones stay upright; tablets and big screens turn freely (Google Play asks that the app itself
+// doesn't lock the orientation, and Android 16 ignores such a lock on large screens anyway).
+{
+  const { width, height } = Dimensions.get("screen");
+  if (Math.min(width, height) < 600) void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined);
+}
 
 function RootLayout() {
   const [fontsLoaded] = useFonts({

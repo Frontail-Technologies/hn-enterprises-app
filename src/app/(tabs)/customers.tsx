@@ -134,7 +134,7 @@ export default function CustomersScreen() {
                   autoFocus
                   // Tapping anywhere else (keyboard closes) folds the search row away; the query stays applied.
                   onBlur={() => setSearchOpen(false)}
-                  placeholder="Search customer, BP/TR, mobile or address"
+                  placeholder="Search customer, BP/TR, mobile or meter no."
                   value={search}
                   onChangeText={setSearch}
                   leftIcon={<Search size={18} color={colors.muted} />}

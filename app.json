@@ -3,8 +3,8 @@
     "name": "HN Enterprises",
     "slug": "hn-enterprises-mobile",
     "owner": "frontail-technologies",
-    "version": "0.3.18",
-    "orientation": "portrait",
+    "version": "0.3.19",
+    "orientation": "default",
     "icon": "./assets/images/logo.png",
     "scheme": "hnenterprises",
     "userInterfaceStyle": "automatic",
@@ -96,7 +96,16 @@
         }
       ],
       "expo-image",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
