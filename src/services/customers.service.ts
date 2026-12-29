@@ -543,12 +543,13 @@ export const customersService = {
     return rows.map(mapCustomerOption).filter((option) => option.projectId);
   },
 
-  async listPage(params: { page: number; limit: number; search?: string }): Promise<{
+  async listPage(params: { page: number; limit: number; search?: string; stage?: string }): Promise<{
     customers: CustomerRecord[];
     pagination: PaginationMeta;
   }> {
     const query = new URLSearchParams({ page: String(params.page), limit: String(params.limit) });
     if (params.search) query.set("search", params.search);
+    if (params.stage) query.set("stage", params.stage);
     const { data, pagination } = await apiRequestPaginated<BackendCustomer[]>(`/customers?${query.toString()}`);
     const customers = (data ?? []).map(mapCustomer);
     return { customers, pagination: pagination ?? { page: params.page, limit: params.limit, total: customers.length, totalPages: 1 } };

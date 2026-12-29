@@ -12,6 +12,8 @@ const SEARCH_DEBOUNCE_MS = 350;
 export function useCustomersGrid() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  // Work stage: sent to the server, so it covers every customer, not only the pages loaded.
+  const [stage, setStage] = useState<string | null>(null);
   const openingRowRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function useCustomersGrid() {
 
   const { data, isLoading, isError, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } = useCustomerInfiniteListQuery(
     debouncedSearch || undefined,
+    stage ?? undefined,
   );
   const isFetchingRef = useRef(false);
   useEffect(() => {
@@ -99,6 +102,8 @@ export function useCustomersGrid() {
   return {
     search,
     setSearch,
+    stage,
+    setStage,
     isLoading,
     isError,
     isFetchingNextPage,

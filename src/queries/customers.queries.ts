@@ -37,10 +37,11 @@ export function useCustomerOptionsQuery(search?: string, projectId?: string) {
 
 const CUSTOMER_PAGE_SIZE = 100;
 
-export function useCustomerInfiniteListQuery(search?: string) {
+/** `stage`: the furthest work stage (survey / gi / gc / ...), filtered on the server over all customers. */
+export function useCustomerInfiniteListQuery(search?: string, stage?: string) {
   return useInfiniteQuery({
-    queryKey: queryKeys.customers.infiniteList(search),
-    queryFn: ({ pageParam }) => customersService.listPage({ page: pageParam, limit: CUSTOMER_PAGE_SIZE, search }),
+    queryKey: queryKeys.customers.infiniteList(search, stage),
+    queryFn: ({ pageParam }) => customersService.listPage({ page: pageParam, limit: CUSTOMER_PAGE_SIZE, search, stage }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => nextPageParam(lastPage.pagination),
     placeholderData: keepPreviousData,

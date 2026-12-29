@@ -41,6 +41,8 @@ export default function CustomersScreen() {
   const {
     search,
     setSearch,
+    stage: stageFilter,
+    setStage: setStageFilter,
     isLoading,
     isError,
     isFetchingNextPage,
@@ -80,7 +82,7 @@ export default function CustomersScreen() {
       setRefreshing(false);
     }
   };
-  const hasQueryOrFilter = search.trim().length > 0 || activeFilterCount > 0;
+  const hasQueryOrFilter = search.trim().length > 0 || activeFilterCount > 0 || Boolean(stageFilter);
   const showSpinner = filteredRows.length > 0 && isFetchingNextPage;
   const showRetry = filteredRows.length > 0 && !isFetchingNextPage && isError && hasNextPage;
   const showPaginationFooter = showSpinner || showRetry;
@@ -151,13 +153,23 @@ export default function CustomersScreen() {
         {isLoading ? "Loading customers…" : formatCount(filteredRows.length, total, "customers")}
       </Text>
 
+      {/* The stage colours, and a stage filter: tap one to show only those customers, tap again for all. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.legendScroll} contentContainerStyle={styles.legend}>
-        {CUSTOMER_STAGES.map((stage) => (
-          <View key={stage.key} style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: stage.color }]} />
-            <Text style={[styles.legendText, { color: colors.muted }]}>{stage.label}</Text>
-          </View>
-        ))}
+        {CUSTOMER_STAGES.filter((item) => item.key !== "billed").map((item) => {
+          const active = stageFilter === item.key;
+          return (
+            <Pressable
+              key={item.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => setStageFilter(active ? null : item.key)}
+              style={[styles.legendItem, { borderColor: active ? item.color : "transparent", backgroundColor: active ? `${item.color}22` : "transparent" }]}
+            >
+              <View style={[styles.legendDot, { backgroundColor: item.color }]} />
+              <Text style={[styles.legendText, { color: active ? colors.text : colors.muted, fontWeight: active ? "600" : "400" }]}>{item.label}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
 
       <View style={styles.tableCard}>
@@ -367,7 +379,7 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   legend: {
-    gap: spacing.md,
+    gap: spacing.xs,
     paddingVertical: 2,
     paddingRight: spacing.md,
   },
@@ -375,6 +387,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
   },
   legendDot: {
     width: 9,

@@ -28,8 +28,8 @@ export const queryKeys = {
     allOptions: CUSTOMERS_OPTIONS_PREFIX,
     list: (search?: string) =>
       [...CUSTOMERS_LIST_PREFIX, search ?? ""] as const,
-    infiniteList: (search?: string) =>
-      [...CUSTOMERS_LIST_PREFIX, search ?? "", "infinite"] as const,
+    infiniteList: (search?: string, stage?: string) =>
+      [...CUSTOMERS_LIST_PREFIX, search ?? "", stage ?? "", "infinite"] as const,
     options: (search?: string) =>
       [...CUSTOMERS_OPTIONS_PREFIX, search ?? ""] as const,
     detail: (id?: string) => ["customers", "detail", id ?? ""] as const,
